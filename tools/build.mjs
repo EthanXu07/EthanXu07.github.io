@@ -556,16 +556,22 @@ const tocList = (it) => it.objectives.map((o, n) =>
 interests.forEach((it, i) => {
   const prev = interests[(i - 1 + interests.length) % interests.length];
   const next = interests[(i + 1) % interests.length];
-  const sections = it.sections.map((s, n) => `        <section class="interest-section chapter">
-          <p class="chapter-num">Chapter ${n + 1}</p>
-          <h2>${esc(s.heading)}</h2>
-          ${s.body ? `<p>${esc([].concat(s.body)[0])}</p>` : `<p class="placeholder-note">✎ ${esc(s.placeholder)}</p>`}${s.list ? `
-          <ul class="chapter-list">
-${s.list.map((t) => `            <li>${esc(t)}</li>`).join('\n')}
-          </ul>` : ''}${[].concat(s.body || []).length > 1 ? `
-          <details class="chapter-more"><summary>Keep reading</summary>
-            ${[].concat(s.body).slice(1).map((t) => `<p>${esc(t)}</p>`).join('\n            ')}
-          </details>` : ''}
+  // A chapter: optional photo with caption (and credit when the licence asks for one), then the text.
+  // `after` paragraphs follow the list.
+  const sections = it.sections.map((s, n) => `        <section class="interest-section chapter${s.image ? ' has-fig' : ''}">${s.image ? `
+          <figure class="chapter-fig">
+            <img src="${esc(s.image)}" alt="${esc(s.alt || s.caption)}" loading="lazy" width="960" height="640">
+            <figcaption>${esc(s.caption)}${s.credit ? ` <span class="fig-credit">Photo: ${esc(s.credit)}</span>` : ''}</figcaption>
+          </figure>` : ''}
+          <div class="chapter-text">
+            <p class="chapter-num">Chapter ${n + 1}</p>
+            <h2>${esc(s.heading)}</h2>
+            ${s.body ? [].concat(s.body).map((t) => `<p>${esc(t)}</p>`).join('\n            ') : `<p class="placeholder-note">✎ ${esc(s.placeholder)}</p>`}${s.list ? `
+            <ul class="chapter-list">
+${s.list.map((t) => `              <li>${esc(t)}</li>`).join('\n')}
+            </ul>` : ''}${s.after ? `
+            ${[].concat(s.after).map((t) => `<p class="chapter-after">${esc(t)}</p>`).join('\n            ')}` : ''}
+          </div>
         </section>`).join('\n');
   const gallery = it.gallery.map((g, n) =>
     `        <img src="${esc(g)}" alt="${esc(it.title)} photo ${n + 1}" loading="lazy" width="960" height="720">`).join('\n');

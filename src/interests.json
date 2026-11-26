@@ -5,14 +5,14 @@
     "type": "Outdoors",
     "call": "796.51 XU",
     "spine": "#4f7a3a",
-    "tagline": "Trails, switchbacks and whatever view is waiting at the top.",
-    "description": "Hiking is how I hit reset: a steady climb, a few switchbacks, and a view that makes the week feel far away.",
+    "tagline": "Mostly the East Bay hills, sometimes something bigger.",
+    "description": "Hiking is how I get my phone out of my hand for a few hours. Near campus that means quick loops in the hills; on long weekends I go find something steeper.",
     "objectives": [
       "Find the trailhead, follow the switchbacks, earn the view",
       "Explore the Berkeley Hills and trails beyond the Bay",
       "Bring back summit photos for the gallery"
     ],
-    "rewards": "Fresh air · Views · Leg day",
+    "rewards": "Views · Leg day",
     "photo": "/assets/interests/photos/hiking-0.jpg",
     "gallery": [
       "/assets/interests/photos/hiking-1.jpg",
@@ -23,55 +23,62 @@
       {
         "heading": "Why I hike",
         "body": [
-          "It's the one place my phone stays in my pocket. A long climb leaves room to think through a problem or not think at all, and reaching the top always feels earned.",
-          "I like that every trail is a little different, and that the same trail is never the same twice. A loop I've done a dozen times looks completely new in fog, at sunset or after a rainy week, when everything is green and the creeks are actually running."
-        ]
+          "My phone stays in my pocket on a trail, which almost never happens otherwise. Sometimes I use the climb to think through a problem. Sometimes I don't think at all.",
+          "I don't mind repeating trails either. A loop I've done a dozen times looks different in fog, at sunset, or after a week of rain when the creeks are actually running.",
+          "With friends, a hike turns into one long conversation. Alone I go faster, and I've fixed more bugs on a trail than at my desk."
+        ],
+        "image": "/assets/interests/photos/hiking-ch1.jpg",
+        "caption": "Morning fog on a forest trail."
       },
       {
-        "heading": "Favorite trails",
+        "heading": "Trails I like",
         "body": [
-          "The best trails are the ones that make you work for it: a steady climb, a few false summits, then a ridge where the whole Bay opens up below.",
-          "Close to campus, the East Bay hills are perfect for a quick loop before or after class. On longer weekends I go looking for anything with real elevation gain and a view at the end: coastal bluffs, redwood groves, or a peak where you can see three counties at once."
+          "I like trails that make me work for it: a long climb, a couple of false summits, then a ridge where everything opens up.",
+          "Near campus that's the East Bay hills, usually a short steep loop before or after class. On longer weekends I look for real elevation gain, whether that's coastal bluffs, redwoods or a peak where you can see three counties."
         ],
         "list": [
-          "Short and steep: a fast climb to a viewpoint after class",
-          "Long and rolling: a full day out with friends and a packed lunch",
-          "Sunrise or golden hour: worth the early alarm or the walk down in the dark"
-        ]
+          "Short and steep, after class",
+          "A full day out with friends and a packed lunch",
+          "Sunrise, when I can get myself up for it"
+        ],
+        "image": "/assets/interests/photos/hiking-ch2.jpg",
+        "caption": "Ridgeline in the San Gabriel Mountains."
       },
       {
         "heading": "How I plan a hike",
         "body": [
-          "Most of the planning is about the boring stuff that makes the fun part possible: how long it is, how much climbing, where the water is, and when the sun goes down. I check the weather and the trail conditions before I leave, and I always tell someone where I'm going if I'm heading out alone.",
-          "Distance is easy to underestimate and elevation is easy to ignore, so I budget time by both: half an hour per mile plus half an hour per thousand feet of climbing (the trail planner below does the math). Then I set a turnaround time and stick to it, even if the summit is close."
-        ]
+          "Most of the planning is boring: distance, climbing, water, and when it gets dark. I check the weather and trail conditions, and if I'm going alone, someone knows where.",
+          "For time I use half an hour per mile plus half an hour per 1,000 ft of climbing (the planner at the bottom of this page does the math). Then I pick a turnaround time and actually turn around, even if the top is close."
+        ],
+        "image": "/assets/interests/photos/hiking-ch3.jpg",
+        "caption": "Park map of the Backbone Trail, Santa Monica Mountains."
       },
       {
         "heading": "What's in my pack",
         "body": [
-          "I like to keep it light, but there are a few things that always come with me, no matter how short the hike looks on the map."
+          "I keep it light, but a few things come every time, however short the hike looks on the map."
         ],
         "list": [
-          "More water than I think I'll need",
-          "A snack for the top (the view tastes better with one)",
-          "A light layer: the ridge is always windier than the trailhead",
-          "Sunscreen, a hat and a charged phone with an offline map",
-          "A small first-aid kit, just in case"
-        ]
-      },
-      {
-        "heading": "Hiking with friends vs. solo",
-        "body": [
-          "Hiking with friends turns a climb into a long conversation. Some of my best talks have happened halfway up a switchback, when everyone is too out of breath to be anything but honest.",
-          "Solo hikes are different: quieter, faster, and the best way I know to untangle a problem. I've worked out more bugs on a trail than at a desk. Whichever kind it is, I leave the trail how I found it: pack out what I pack in, stay on the path, and give way to people coming uphill."
-        ]
+          "More water than I think I need",
+          "A snack for the top",
+          "A light layer, because the ridge is always windier than the trailhead",
+          "Sunscreen, a hat, and a phone with an offline map",
+          "A small first-aid kit"
+        ],
+        "after": [
+          "And I leave the trail how I found it: pack out what I pack in, stay on the path, let people coming uphill go first."
+        ],
+        "image": "/assets/interests/photos/hiking-ch4.jpg",
+        "caption": "A daypack and a water bottle, the two things that always come."
       },
       {
         "heading": "Still to climb",
         "body": [
-          "The list of trails I want to do keeps getting longer. Next up: more long-distance day hikes, a first proper overnight backpacking trip, and more of the big national parks a few hours' drive from the Bay.",
-          "Eventually I want to stand on top of a real mountain, the kind where you start before sunrise and the trail ends above the tree line."
-        ]
+          "Next up are longer day hikes, a first overnight backpacking trip, and more of the national parks within driving distance of the Bay.",
+          "At some point I want to do a real mountain, the kind where you start in the dark and the trail ends above the tree line."
+        ],
+        "image": "/assets/interests/photos/hiking-ch5.jpg",
+        "caption": "View from Sepulcher Mountain, Yellowstone. That's the idea."
       }
     ],
     "lab": {
@@ -104,14 +111,14 @@
     "type": "Sports",
     "call": "796.34 XU",
     "spine": "#a8432c",
-    "tagline": "If there's a racket, a net and a rally, I'm in.",
-    "description": "If there's a racket, a net and a rally, I'm in. Every sport has its own rhythm, but they all reward quick feet and patience.",
+    "tagline": "Tennis, badminton, table tennis, pickleball. Whatever court is free.",
+    "description": "I'll play anything with a racket and a net. They all feel different, but quick feet and patience win in every one of them.",
     "objectives": [
       "Find a court and a rally partner",
       "Keep every rally going one shot longer",
       "Try every sport that comes with a racket"
     ],
-    "rewards": "Reflexes · Footwork · Friendly rivalries",
+    "rewards": "Reflexes · Rematches",
     "photo": "/assets/interests/photos/racket-sports-0.jpg",
     "gallery": [
       "/assets/interests/photos/racket-sports-1.jpg",
@@ -122,49 +129,56 @@
       {
         "heading": "Why I play",
         "body": [
-          "Racket sports are the perfect mix of exercise and strategy. A good rally is part reflexes, part chess: setting up a shot two or three hits ahead.",
-          "They're also easy to pick up anywhere. A free court, two rackets and someone willing to play is all it takes, and after one game everyone wants a rematch."
-        ]
+          "It's exercise that doesn't feel like exercise, because I'm too busy trying to win the point. A good rally is half reflexes and half setting up a shot two hits ahead.",
+          "It's also easy to make happen. A free court, two rackets and one other person is enough, and after the first game somebody always wants a rematch."
+        ],
+        "image": "/assets/interests/photos/racket-sports-ch1.jpg",
+        "caption": "Fresh tennis balls."
       },
       {
         "heading": "What I play",
         "body": [
-          "Tennis, badminton, table tennis and pickleball all make the rotation. They look similar from the outside, but each one asks for something different."
+          "Tennis, badminton, table tennis and pickleball are all in the rotation. From the outside they look alike. They really aren't."
         ],
         "list": [
-          "Tennis: the most physical. Long points, big swings, and matches won on footwork and consistency",
-          "Badminton: the fastest. Tiny windows to react and a lot of deception at the net",
-          "Table tennis: pure reflexes and spin. Reading the paddle angle matters more than power",
-          "Pickleball: the most social. Easy to learn, so a whole group can play at once"
-        ]
+          "Tennis is the most physical. Long points, won on footwork and consistency",
+          "Badminton is the fastest, with tiny reaction windows and a lot of deception at the net",
+          "Table tennis is reflexes and spin. Reading the paddle angle matters more than power",
+          "Pickleball is the social one. It's easy to learn, so a whole group can play"
+        ],
+        "image": "/assets/interests/photos/racket-sports-ch2.jpg",
+        "caption": "Badminton, the fastest of the four."
       },
       {
         "heading": "Footwork first",
         "body": [
-          "The biggest lesson across every racket sport is that most bad shots are really bad positioning. If I'm late to the ball, no swing can save it.",
-          "So I work on the unglamorous stuff: a split step as my opponent hits, small adjustment steps instead of lunging, and recovering to the middle after every shot. When the footwork is right, the shots get easy."
-        ]
+          "Most of my bad shots are really bad positioning. If I'm late to the ball, no swing saves it.",
+          "So I practise the unexciting parts: a split step as they hit, small adjustment steps instead of lunging, and getting back to the middle after every shot. When my feet are right, the shot is usually easy."
+        ],
+        "image": "/assets/interests/photos/racket-sports-ch3.jpg",
+        "caption": "Mid-serve. The feet set up everything else.",
+        "credit": "*highlimitzz (CC BY)"
       },
       {
         "heading": "Playing the opponent",
         "body": [
-          "Once the basics are there, the game becomes about the person across the net. Do they hate their backhand? Do they rush the net? Do they get impatient in long rallies?",
-          "I like finding the pattern and playing into it: keep feeding the weak side, change pace when they settle into a rhythm, and save the risky shot for when it actually wins the point. It's the same kind of reading I enjoy at the poker table, just with more running."
-        ]
+          "Once the basics are there, I start watching the other person. Do they avoid their backhand? Rush the net? Get impatient in long rallies?",
+          "Then I lean on it. Keep hitting to the weak side, change the pace when they get comfortable, and save the risky shot for when it actually wins the point. It's the same kind of reading I do at a poker table, with more running.",
+          "The points I remember are the ridiculous ones where everything keeps coming back, and the deuce games against friends that won't end."
+        ],
+        "image": "/assets/interests/photos/racket-sports-ch4.jpg",
+        "caption": "Table tennis at the Women's World Cup.",
+        "credit": "cm.yong (CC BY)"
       },
       {
-        "heading": "Best moments",
+        "heading": "Next: squash",
         "body": [
-          "The rallies I remember are the ones that go on far longer than they should: both players scrambling, every shot coming back, until someone finally finds the angle.",
-          "Close games against friends are the best of all. Nobody remembers the easy wins; everybody remembers the deuce game that went on forever, and the rematch is always the next day."
-        ]
-      },
-      {
-        "heading": "What I'm working on",
-        "body": [
-          "Keeping the ball in play under pressure, moving early instead of reaching, and placing shots on purpose rather than just getting them back.",
-          "The skills carry over between sports, so getting better at one usually helps the others. Next on the list is squash, the one racket sport I haven't properly tried yet."
-        ]
+          "Right now I'm working on keeping the ball in play under pressure and placing shots on purpose instead of just getting them back.",
+          "Most of that carries over between sports, so getting better at one helps the others. Squash is the one racket sport I haven't properly tried, so it's next."
+        ],
+        "image": "/assets/interests/photos/racket-sports-ch5.jpg",
+        "caption": "Squash, the one I haven't played yet.",
+        "credit": "pbkwee (CC BY)"
       }
     ],
     "lab": {
@@ -197,14 +211,14 @@
     "type": "Sports",
     "call": "796.334 XU",
     "spine": "#2f5d73",
-    "tagline": "Always down for a pickup game.",
-    "description": "Soccer is the sport I'll always say yes to, especially pickup until it's too dark to see the ball.",
+    "tagline": "Always down for pickup.",
+    "description": "Soccer is the sport I'll always say yes to, especially pickup that goes until it's too dark to see the ball.",
     "objectives": [
       "Show up for pickup games",
       "Win the ball back and play it forward",
       "Catch the big matches with friends"
     ],
-    "rewards": "Teamwork · Cardio · Bragging rights",
+    "rewards": "Cardio · Bragging rights",
     "photo": "/assets/interests/photos/soccer-0.jpg",
     "gallery": [
       "/assets/interests/photos/soccer-1.jpg",
@@ -215,49 +229,46 @@
       {
         "heading": "Why I play",
         "body": [
-          "It's the most social way I know to get a workout in. Ninety minutes of running doesn't feel like cardio when you're trying to win the ball back.",
-          "I love the teamwork too: the best goals come from a few good passes, not one person doing everything. A team that talks and moves together beats a team of better individual players more often than you'd think."
-        ]
-      },
-      {
-        "heading": "On the pitch",
-        "body": [
-          "Pickup is where I play the most: whatever field is free, whoever shows up, teams picked on the spot. I like being in the middle of the action, winning the ball back, keeping it moving and setting up the next pass.",
-          "In pickup everyone plays a bit of everything, which is half the fun. One minute you're the last defender, the next you're making a run into the box."
-        ]
+          "It's the most social workout I know. I can run for an hour and not notice, because I'm busy trying to win the ball back.",
+          "Most of my soccer is pickup: whatever field is free, whoever shows up, teams picked on the spot. I like being in the middle of it, winning the ball and moving it on, but in pickup everyone ends up playing every position.",
+          "The good goals nearly always come from a few passes. A team that talks beats a team of better players more often than you'd expect."
+        ],
+        "image": "/assets/interests/photos/soccer-ch1.jpg",
+        "caption": "Two players going for the same ball at sunset."
       },
       {
         "heading": "The pickup code",
         "body": [
-          "Pickup soccer runs on unwritten rules, and the games are better when everyone follows them."
+          "Pickup runs on rules nobody writes down, and the games go better when everyone sticks to them."
         ],
         "list": [
-          "Make the teams fair, then reshuffle if the score gets lopsided",
-          "Call your own fouls and don't argue too long about the out-of-bounds",
-          "Pass to the new person: that's how they come back next week",
-          "Next goal wins when it gets too dark to see the ball"
-        ]
+          "Make the teams fair, and reshuffle if it gets lopsided",
+          "Call your own fouls, and don't argue about the sideline for long",
+          "Pass to the new person. That's how they come back next week",
+          "Next goal wins once it's too dark to see"
+        ],
+        "image": "/assets/interests/photos/soccer-ch2.jpg",
+        "caption": "An empty goal, before anyone shows up."
       },
       {
         "heading": "Teams I follow",
         "body": [
-          "I keep up with the big leagues and never miss the major tournaments. A World Cup or a Champions League night is the best excuse to get a group together around a screen.",
-          "Watching the pros also makes me a better player. Seeing how a good midfielder scans before receiving the ball, or how a defence shifts as a unit, gives me something to try the next time I'm on the field. The arguments about the result last a lot longer than the match."
-        ]
+          "I keep up with the big leagues and never miss a major tournament. A World Cup or Champions League night is a good excuse to get everyone around one screen.",
+          "Watching helps my own game too. I'll notice how a midfielder checks over his shoulder before the ball arrives, or how a back line shifts together, and try it the next time I play. The arguments about the result last longer than the match."
+        ],
+        "image": "/assets/interests/photos/soccer-ch3.jpg",
+        "caption": "Cardiff City Stadium as the lights come on.",
+        "credit": "joncandy (CC BY-SA)"
       },
       {
         "heading": "What I'm working on",
         "body": [
-          "My weaker foot, first touch under pressure, and looking up before the ball arrives so I already know where it's going next.",
-          "Fitness is the quiet one: the last fifteen minutes of a pickup game are where the extra stamina from swimming and the gym actually shows up."
-        ]
-      },
-      {
-        "heading": "What it taught me",
-        "body": [
-          "Soccer is a team sport in the most literal way: one good pass is worth more than five dribbles. Moving off the ball, talking to teammates and making the simple play are habits that carry over to every group project I've worked on.",
-          "It also taught me to shake off mistakes quickly. Everyone gives the ball away; what matters is how fast you work to win it back."
-        ]
+          "My weaker foot, my first touch under pressure, and looking up before the ball gets to me so I already know where it's going.",
+          "Stamina too. The last fifteen minutes of pickup is where the swimming and the gym actually show up.",
+          "And moving on from mistakes faster. Everyone gives the ball away. What matters is how quickly you go and win it back."
+        ],
+        "image": "/assets/interests/photos/soccer-ch4.jpg",
+        "caption": "A ball on a dirt pitch."
       }
     ],
     "lab": {
@@ -290,14 +301,14 @@
     "type": "Sports",
     "call": "797.21 XU",
     "spine": "#3d7f9a",
-    "tagline": "Laps in the pool are my favorite way to reset.",
-    "description": "Laps are my favourite way to clear my head: just the black line, steady breathing and counting lengths.",
+    "tagline": "Laps, mostly freestyle. The best reset I know.",
+    "description": "Laps are how I clear my head: the black line, steady breathing, counting lengths.",
     "objectives": [
       "Swim laps to clear my head",
       "Keep sharpening stroke technique",
       "Beat a personal best"
     ],
-    "rewards": "Endurance · Recovery · Calm",
+    "rewards": "Endurance · Quiet",
     "photo": "/assets/interests/photos/swimming-0.jpg",
     "gallery": [
       "/assets/interests/photos/swimming-1.jpg",
@@ -308,48 +319,43 @@
       {
         "heading": "Why I swim",
         "body": [
-          "It's a full-body workout that's easy on the joints, so it balances out the running and lifting. After a heavy week at the gym, a swim is the best recovery I know.",
-          "Swimming is also technical in a way I enjoy: small fixes to a stroke or a turn make a real difference, so there's always something to work on."
-        ]
-      },
-      {
-        "heading": "In the water",
-        "body": [
-          "Freestyle is my default for long sets, and I mix in other strokes to keep things balanced. Pools are great for structure, but open water on a calm day is a completely different experience: no walls, no lane lines, just you and the horizon."
-        ]
+          "It works everything and it's easy on the joints, so it balances out lifting and soccer. After a heavy week at the gym, a swim is my recovery day.",
+          "Underwater there's nothing to check and nobody to reply to. It's the closest thing I have to meditation, and more than one problem I was stuck on has sorted itself out somewhere around lap forty."
+        ],
+        "image": "/assets/interests/photos/swimming-ch1.jpg",
+        "caption": "The view from the bottom of the deep end."
       },
       {
         "heading": "A typical session",
         "body": [
-          "I go in with a plan, even a loose one, so the session has a shape instead of just counting laps until I'm bored."
+          "I go in with a loose plan so the session has a shape and I'm not just counting laps until I get bored. Freestyle for the long sets, with other strokes mixed in."
         ],
         "list": [
-          "Warm-up: easy laps, mixing strokes, to loosen up",
-          "Drills: a few lengths focused on one part of the stroke",
-          "Main set: steady distance or intervals on a set rest",
-          "Cool-down: slow and easy, focusing on long breaths"
-        ]
+          "Warm-up: easy laps, mixed strokes",
+          "Drills: a few lengths on one part of the stroke",
+          "Main set: steady distance, or intervals on a set rest",
+          "Cool-down: slow, with long breaths"
+        ],
+        "image": "/assets/interests/photos/swimming-ch2.jpg",
+        "caption": "A long-course pool before a meet."
       },
       {
         "heading": "Technique I'm chasing",
         "body": [
-          "The goal is to swim easier, not harder. A longer stroke means fewer strokes per length, and a relaxed breathing rhythm means I'm not fighting for air halfway down the pool.",
-          "Right now that means rotating more from the hips, keeping my head still, and cleaning up flip turns so I come off the wall with real speed instead of losing it."
-        ]
+          "I'm trying to make swimming feel easier. A longer stroke means fewer strokes per length, and if my breathing is relaxed I'm not gasping halfway down the pool.",
+          "Right now that means rotating more from the hips, keeping my head still, and cleaning up my flip turns so I come off the wall faster than I went into it."
+        ],
+        "image": "/assets/interests/photos/swimming-ch3.jpg",
+        "caption": "Freestyle, mid-stroke."
       },
       {
-        "heading": "Goals",
+        "heading": "Someday: open water",
         "body": [
-          "Smoother technique first, speed second. Those small fixes make laps feel easier, which makes the longer sets possible.",
-          "Beating a personal best is the bonus. Someday I'd like to try an open-water race, where the pacing and navigation are as important as the swimming."
-        ]
-      },
-      {
-        "heading": "Why it resets me",
-        "body": [
-          "Underwater there's nothing to check and nobody to reply to. It's just breathing, counting and the black line on the bottom of the pool.",
-          "That makes it the closest thing I have to meditation. I almost always come out with a clearer head than I went in with, and more than one problem I'd been stuck on has solved itself somewhere around lap forty."
-        ]
+          "Technique first, speed second. The small fixes make laps feel easier, which makes longer sets possible, and a new personal best is the bonus.",
+          "Eventually I want to try an open-water race. No walls, no lane lines, and pacing and sighting matter as much as the stroke."
+        ],
+        "image": "/assets/interests/photos/swimming-ch4.jpg",
+        "caption": "An open-water swim."
       }
     ],
     "lab": {
@@ -382,14 +388,14 @@
     "type": "Sports",
     "call": "613.71 XU",
     "spine": "#4d555e",
-    "tagline": "Lifting, progressive overload and showing up even when I don't feel like it.",
-    "description": "The gym is where I build consistency: a little more weight or one more rep, every week.",
+    "tagline": "Lifting, logging it, and showing up when I don't feel like it.",
+    "description": "The gym is where I practise consistency: a bit more weight or one more rep than last week.",
     "objectives": [
       "Keep a consistent lifting split",
       "Add a little weight or a rep every week",
       "Never skip leg day (mostly)"
     ],
-    "rewards": "Strength · Discipline · Stress relief",
+    "rewards": "Strength · Stress relief",
     "photo": "/assets/interests/photos/gym-0.jpg",
     "gallery": [
       "/assets/interests/photos/gym-1.jpg",
@@ -400,54 +406,53 @@
       {
         "heading": "Why I lift",
         "body": [
-          "Lifting is the most honest feedback loop I know: put in the work and the numbers go up; skip it and they don't.",
-          "It's also my favourite way to deal with stress after a long day of classes or code. An hour with headphones in and a plan for the session resets everything."
-        ]
+          "I like that it's honest. If I put the work in, the numbers go up. If I skip, they don't.",
+          "It's also how I get rid of stress after a long day of class and code. An hour with headphones in and a plan for the session fixes most days."
+        ],
+        "image": "/assets/interests/photos/gym-ch1.jpg",
+        "caption": "Chalk, grip, pull."
       },
       {
         "heading": "My split",
         "body": [
-          "I train on a structured split so every muscle group gets work through the week, built around the big compound lifts with accessory work after. Each session has a plan before I walk in, and I log the numbers so I know exactly what to beat next time."
+          "My split is built around the big compound lifts, with accessories after. I know what I'm doing before I walk in, and I log every set so I know what to beat next time."
         ],
         "list": [
-          "Squat and deadlift for the lower body",
-          "Bench and overhead press for pushing",
-          "Rows and pull-ups for pulling",
-          "Accessories and core to round it out"
-        ]
+          "Squat and deadlift for legs",
+          "Bench and overhead press for push",
+          "Rows and pull-ups for pull",
+          "Accessories and core to finish"
+        ],
+        "image": "/assets/interests/photos/gym-ch2.jpg",
+        "caption": "Deadlift setup."
       },
       {
         "heading": "Progressive overload",
         "body": [
-          "The whole system comes down to one idea: do a little more than last time. One more rep, a little more weight, or the same weight with cleaner form.",
-          "It sounds slow, and week to week it is. But small increases compound, and looking back over a semester of logged sessions is one of the most satisfying things I know. It's the same reason I like training a model and watching the loss curve go down."
-        ]
-      },
-      {
-        "heading": "Personal records",
-        "body": [
-          "PRs are the scoreboard, but the real goal is steady progress without getting hurt. A record set with bad form doesn't count, and an injury costs far more than any single heavy day is worth.",
-          "Most weeks the win is small. Over a semester that adds up to a lot."
-        ]
+          "Every session I try to do a little more than last time: one more rep, a bit more weight, or the same weight with cleaner form.",
+          "Week to week it's slow. Looking back over a semester of logged sessions is really satisfying though, a bit like watching a loss curve go down.",
+          "PRs are fun, but staying healthy matters more. A lift with bad form doesn't count, and an injury costs more than any one heavy day is worth."
+        ],
+        "image": "/assets/interests/photos/gym-ch3.jpg",
+        "caption": "Loaded bars, waiting."
       },
       {
         "heading": "Outside the gym",
         "body": [
-          "Progress is made in the gym but built outside it. The things that move the numbers most are the least exciting."
+          "Most of the progress comes from the unexciting stuff that happens outside the gym."
         ],
         "list": [
-          "Sleep: the cheapest performance boost there is",
-          "Protein and enough food overall",
+          "Sleep, the cheapest boost there is",
+          "Enough protein, and enough food in general",
           "Rest days, taken seriously",
-          "Swimming and soccer for conditioning and recovery"
-        ]
-      },
-      {
-        "heading": "What it taught me",
-        "body": [
-          "Consistency beats intensity. Showing up on the days I don't feel like it is what makes the good days possible.",
-          "It's the same lesson as any long project: small, measurable steps, tracked honestly, compound over time. That mindset has made me better at studying and at building software, not just at lifting."
-        ]
+          "Swimming and soccer for conditioning"
+        ],
+        "after": [
+          "The days I don't feel like going are the ones that count most. Showing up anyway is most of it."
+        ],
+        "image": "/assets/interests/photos/gym-ch4.jpg",
+        "caption": "Chicken, rice and broccoli, the classic post-gym plate.",
+        "credit": "MattCC716 (CC BY-SA)"
       }
     ],
     "lab": {
@@ -480,14 +485,14 @@
     "type": "Food",
     "call": "394.12 XU",
     "spine": "#b57a1c",
-    "tagline": "Always hunting for the next great meal. Taste-testing counts as a sport.",
+    "tagline": "Always looking for the next good meal.",
     "description": "I'm always hunting for the next great meal, and Berkeley makes that easy.",
     "objectives": [
       "Hunt down the best spots around Berkeley",
       "Try a cuisine I haven't had before",
       "Never skip dessert"
     ],
-    "rewards": "Flavor · Good company · Zero regrets",
+    "rewards": "Good company · Dessert",
     "photo": "/assets/interests/photos/eating-0.jpg",
     "gallery": [
       "/assets/interests/photos/eating-1.jpg",
@@ -498,36 +503,37 @@
       {
         "heading": "Why I eat (seriously)",
         "body": [
-          "Food is the easiest way to explore a place and its people without leaving town. Every cuisine has its own logic, ingredients and stories.",
-          "A good meal is also the best excuse to get friends around a table. I'll rank spots, argue about them, and go back anyway."
-        ]
+          "Food is the easiest way to get to know a place without leaving town.",
+          "It's also the best excuse to get friends around a table. I'll rank places, argue about the rankings, and go back anyway."
+        ],
+        "image": "/assets/interests/photos/eating-ch1.jpg",
+        "caption": "Everyone reaching for a slice at once.",
+        "credit": "Dai Lygad (CC BY)"
       },
       {
         "heading": "Favorite cuisines",
         "body": [
-          "Noodles of any kind are at the top of the list, closely followed by anything that comes in a dumpling. I'll try almost anything once, and the best meals usually come from the places with the shortest menus and the longest lines."
+          "Noodles are at the top, then anything that comes as a dumpling. I'll try almost anything once."
         ],
         "list": [
           "Ramen, pho and hand-pulled noodles",
           "Dumplings, from soup dumplings to potstickers",
-          "Hot pot and Korean barbecue, the more people the better",
+          "Hot pot and Korean barbecue, with as many people as possible",
           "Tacos and a really good sandwich",
           "Boba and dessert, always"
-        ]
-      },
-      {
-        "heading": "Top spots",
-        "body": [
-          "Berkeley has a lot of great food within walking distance of campus, and the rest of the Bay Area has nearly every cuisine within a short drive.",
-          "The list of favourites keeps changing, which is the point: there's always a new opening, a hidden gem a friend swears by, or an old favourite worth checking still holds up."
-        ]
+        ],
+        "image": "/assets/interests/photos/eating-ch2.jpg",
+        "caption": "Miso ramen."
       },
       {
         "heading": "How I find a new spot",
         "body": [
-          "My process is half research, half gut feeling. Ask friends first, then read the reviews, then look at the photos people post rather than the restaurant's own.",
-          "A short menu, a line out the door at lunch, and a place that does one thing really well are all good signs. A huge menu that tries to do everything usually isn't. And sometimes the best move is just to walk into the place that smells good."
-        ]
+          "I ask friends first, then read the reviews, then look at the photos customers post instead of the restaurant's own.",
+          "Good signs are a short menu, a line at lunch, and a place that does one thing really well. A huge menu that tries to do everything usually isn't. Sometimes I just walk into whatever smells best.",
+          "Berkeley has plenty within walking distance of campus, and the rest of the Bay has nearly every cuisine a short drive away, so the list never stays the same for long."
+        ],
+        "image": "/assets/interests/photos/eating-ch3.jpg",
+        "caption": "Soup dumplings, a good test of any dumpling place."
       },
       {
         "heading": "The rules",
@@ -535,17 +541,21 @@
           "Eating out with me comes with a few house rules."
         ],
         "list": [
-          "Order something you've never had before",
+          "Order something you've never had",
           "Share everything so everyone tries more",
           "Save room for dessert",
-          "If a spot is good, bring someone new back to it"
-        ]
+          "If it's good, bring someone new next time"
+        ],
+        "image": "/assets/interests/photos/eating-ch4.jpg",
+        "caption": "Hot pot, the best argument for rule two."
       },
       {
         "heading": "Still on the list",
         "body": [
-          "Cuisines I want to explore more deeply, a proper food trip to a city known for its food, and learning to cook a few of my favourite dishes myself."
-        ]
+          "Cuisines I want to really learn, a proper trip to a city known for its food, and cooking a few of my favourites myself instead of only ordering them."
+        ],
+        "image": "/assets/interests/photos/eating-ch5.jpg",
+        "caption": "Mushrooms on high heat. Cooking is next."
       }
     ],
     "lab": {
@@ -578,14 +588,14 @@
     "type": "Games",
     "call": "795.4 XU",
     "spine": "#7a2e3a",
-    "tagline": "Poker and blackjack: reading the table and playing the odds.",
-    "description": "Poker and blackjack are where probability meets psychology. The math is the starting point; the rest is reading the table.",
+    "tagline": "Poker and blackjack, for fun and friendly stakes.",
+    "description": "Poker and blackjack are where probability meets psychology. The math gets you started, and reading the table does the rest.",
     "objectives": [
       "Read the table and play the odds in poker",
       "Know basic strategy cold at the blackjack table",
       "Keep a straight face on the river"
     ],
-    "rewards": "Probability · Poker face · Friendly stakes",
+    "rewards": "Probability · Poker face",
     "photo": "/assets/interests/photos/card-games-0.jpg",
     "gallery": [
       "/assets/interests/photos/card-games-1.jpg",
@@ -596,49 +606,56 @@
       {
         "heading": "Why I play",
         "body": [
-          "Card games are probability you can feel. Counting outs, weighing pot odds and knowing basic strategy cold make the math click in a way a textbook never did.",
-          "Poker adds the human side: tells, timing and staying calm when the river doesn't go your way."
-        ]
-      },
-      {
-        "heading": "What I play",
-        "body": [
-          "Texas Hold'em is the main game, mostly no-limit with friends. Blackjack is the change of pace: basic strategy, discipline and knowing when to walk away.",
-          "The two games are opposites in a useful way. Blackjack has a correct answer for every hand; poker almost never does, so you have to make the best decision you can with incomplete information."
-        ]
+          "Cards made probability click for me in a way a textbook never did. Counting outs and checking pot odds feels different when there's a pot in the middle.",
+          "Poker adds the people: tells, timing, and staying calm when the river goes the wrong way. The main game is no-limit Hold'em with friends.",
+          "The hands I remember aren't the big pots. They're the ones where the read was right, like a fold that saved my stack or a call against a bluff."
+        ],
+        "image": "/assets/interests/photos/card-games-ch1.jpg",
+        "caption": "Chips stacked before the first hand."
       },
       {
         "heading": "The math at the table",
         "body": [
-          "Most of good poker comes down to a few simple numbers you can work out in your head."
+          "Most of good poker comes down to a few numbers you can work out in your head."
         ],
         "list": [
-          "Outs: how many cards still make your hand",
-          "Pot odds: what share of the final pot you have to put in to call",
-          "Equity: how often your hand wins against their likely range",
+          "Outs: the cards left that make your hand",
+          "Pot odds: your share of the final pot if you call",
+          "Equity: how often you win against their likely range",
           "If your equity beats the pot odds, the call makes money over time"
-        ]
+        ],
+        "image": "/assets/interests/photos/card-games-ch2.jpg",
+        "caption": "A royal flush, about 1 in 650,000 five-card hands.",
+        "credit": "Images_of_Money (CC BY)"
       },
       {
         "heading": "From the table to code",
         "body": [
-          "I liked the poker math enough that I built a No Limit Hold'em bot for a student poker-bot tournament. It turned everything I knew about ranges, pot odds and reading opponents into code: decision trees for stack size, hand strength and how each opponent plays, plus an expected-value step to pick the action.",
-          "Building it taught me a lot about my own game. Writing down exactly when to fold, call or raise forces you to be honest about leaks you'd never notice at a real table. The details are in the projects vault."
-        ]
+          "I liked the math enough to build a No Limit Hold'em bot for a student poker-bot tournament. It uses decision trees over stack size, hand strength and how each opponent plays, with an expected-value step to choose the action.",
+          "Writing down exactly when to fold, call or raise showed me leaks in my own game that I'd never have noticed at a real table. The details are in the projects vault."
+        ],
+        "image": "/assets/interests/photos/card-games-ch3.jpg",
+        "caption": "Not my laptop, but roughly what building the bot looked like.",
+        "credit": "hackNY (CC BY-SA)"
       },
       {
-        "heading": "Best hands",
+        "heading": "Blackjack",
         "body": [
-          "The hands I remember aren't the biggest pots. They're the ones where the read was right: a fold that saved a stack, a call against a bluff, or a well-timed bluff of my own that got through.",
-          "The worst beats are good stories too, especially once enough time has passed to laugh about them."
-        ]
+          "Blackjack is the change of pace. Every hand has a correct play, so it's about knowing basic strategy cold and having the discipline to walk away.",
+          "Poker almost never has one right answer. You make the best decision you can with what you know, which is why I like having both."
+        ],
+        "image": "/assets/interests/photos/card-games-ch4.jpg",
+        "caption": "Hard 16. Basic strategy says hit if the dealer shows 7 or higher.",
+        "credit": "Images_of_Money (CC BY)"
       },
       {
         "heading": "How I think about it",
         "body": [
-          "Make good decisions and let the results take care of themselves over enough hands. A good call can still lose, and a bad one can still win; what matters is whether it was right with what you knew at the time.",
-          "That idea is useful well beyond the card table. Judging a decision by its process instead of its outcome is how I try to approach everything from research to everyday choices. And I always play for fun and friendly stakes."
-        ]
+          "Judge the decision, not the result. A good call can still lose and a bad one can still win. The real question is whether it was right given what you knew at the time.",
+          "I try to use that away from the table too, for research and everyday decisions. And it's always for fun and friendly stakes."
+        ],
+        "image": "/assets/interests/photos/card-games-ch5.jpg",
+        "caption": "Poker chips."
       }
     ],
     "lab": {
@@ -671,14 +688,14 @@
     "type": "Games",
     "call": "794 XU",
     "spine": "#4a3f7a",
-    "tagline": "Catan, Risk and Secret Hitler: trading, conquering and bluffing on game night.",
+    "tagline": "Catan, Risk and Secret Hitler on game night.",
     "description": "Game night means trading, conquering and lying to my friends' faces.",
     "objectives": [
       "Trade my way to the longest road in Catan",
       "Hold Australia and conquer the world in Risk",
       "Bluff my way through Secret Hitler without getting caught"
     ],
-    "rewards": "Strategy · Negotiation · Game-night rivalries",
+    "rewards": "Strategy · Rivalries",
     "photo": "/assets/interests/photos/board-games-0.jpg",
     "gallery": [
       "/assets/interests/photos/board-games-1.jpg",
@@ -689,49 +706,52 @@
       {
         "heading": "Why I play",
         "body": [
-          "Board games put strategy and people in the same room. Every game is a different puzzle, but the best moments are social: the trade that wins Catan, the alliance that collapses in Risk, the reveal at the end of Secret Hitler.",
-          "They're the best excuse for a long night with friends."
-        ]
+          "Board games put strategy and people at the same table. Each one is a different puzzle, but the part I remember is the people.",
+          "The best game nights get brought up for weeks: a harmless-looking trade that won the game, an alliance that broke one turn too early, a lie nobody caught. Whoever lost wants a rematch, and by then it's past midnight."
+        ],
+        "image": "/assets/interests/photos/board-games-ch1.jpg",
+        "caption": "Mid-game, pieces everywhere."
       },
       {
         "heading": "Catan",
         "body": [
-          "In Catan, I go for flexible starting spots with a good spread of numbers and resources, and I trade early and often, because the player who trades well usually wins.",
-          "The real game is at the table, not on the board: knowing when someone is one card away from winning and quietly refusing every trade they offer."
+          "I pick flexible starting spots with a spread of numbers and resources, and I trade early and often. The best trader usually wins.",
+          "A lot of the game happens across the table. Once someone is a card away from winning, every trade they offer gets politely turned down."
         ],
         "list": [
-          "Spread your numbers: sixes and eights are great, but not all on one hex",
+          "Spread your numbers. Sixes and eights are great, just not all on one hex",
           "Ore and wheat win the late game",
-          "Never let the leader get the longest road for free"
-        ]
+          "Never give the leader the longest road for free"
+        ],
+        "image": "/assets/interests/photos/board-games-ch2.jpg",
+        "caption": "A Catan board, mid-game."
       },
       {
         "heading": "Risk",
         "body": [
-          "Risk rewards patience more than people expect. Holding a continent you can actually defend beats spreading out across the map, and the player who attacks first often just weakens themselves for everyone else.",
-          "Alliances are temporary, and everyone knows it. The fun is in deciding exactly when to break one."
-        ]
+          "Risk rewards patience more than people think. A continent you can actually hold beats a spread-out empire, and whoever attacks first usually just weakens themselves for everyone else.",
+          "Every alliance is temporary and everyone knows it. The fun part is picking when to break yours."
+        ],
+        "image": "/assets/interests/photos/board-games-ch3.jpg",
+        "caption": "Plan all you want. It still comes down to dice."
       },
       {
         "heading": "Secret Hitler",
         "body": [
-          "Secret Hitler is pure social deduction: a game where lying is allowed and everyone is trying to catch you doing it.",
-          "The trick is to keep your story consistent and to watch the votes, because how people vote gives them away long before the reveal. As a liberal you're looking for patterns; as a fascist you're trying to be the most trustworthy person in the room."
-        ]
+          "It's social deduction where lying is allowed and everyone is trying to catch you at it.",
+          "Keep your story consistent and watch the votes. How people vote gives them away long before the reveal. As a liberal you look for patterns. As a fascist you try to be the most trustworthy person in the room."
+        ],
+        "image": "/assets/interests/photos/board-games-ch4.jpg",
+        "caption": "Checking your role without letting anyone see."
       },
       {
-        "heading": "Game night stories",
+        "heading": "Next: chess",
         "body": [
-          "The best game nights are the ones people bring up weeks later: a trade that looked harmless and won the game, an alliance that fell apart one turn too early, or a perfectly timed lie that nobody saw coming.",
-          "Whoever lost always demands a rematch, and somehow it's always past midnight by then."
-        ]
-      },
-      {
-        "heading": "Why strategy games stick",
-        "body": [
-          "Every game is a small system with clear rules, and figuring out what actually wins inside it is the same kind of thinking I enjoy in code and math. The difference is that your opponents are sitting right across the table.",
-          "Next on my list is getting properly into chess."
-        ]
+          "Every game is a small system with clear rules, and figuring out what wins inside it is the same thing I like about code and math. The difference is that the opponent is sitting across from you.",
+          "Which is why I want to get properly into chess next."
+        ],
+        "image": "/assets/interests/photos/board-games-ch5.jpg",
+        "caption": "A wooden chess set."
       }
     ],
     "lab": {
@@ -764,14 +784,14 @@
     "type": "Games",
     "call": "794.8 XU",
     "spine": "#1f7a7a",
-    "tagline": "League of Legends and Valorant: climbing ranked one game at a time.",
+    "tagline": "League and Valorant, ranked, ideally with friends on comms.",
     "description": "League of Legends and Valorant: climbing ranked one game at a time, best with friends on comms.",
     "objectives": [
       "Climb the ranked ladder in League of Legends",
       "Sharpen my aim and crosshair placement in Valorant",
       "Queue up with friends for late-night games"
     ],
-    "rewards": "Teamwork · Reflexes · Game sense",
+    "rewards": "Game sense · Late nights",
     "photo": "/assets/interests/photos/video-games-0.jpg",
     "gallery": [
       "/assets/interests/photos/video-games-1.jpg",
@@ -780,52 +800,49 @@
     ],
     "sections": [
       {
-        "heading": "Why I play",
-        "body": [
-          "Competitive games are a lot like any skill: improvement comes from reviewing mistakes, learning the meta and practising the fundamentals.",
-          "League rewards thinking a few moves ahead; Valorant rewards precision under pressure. Both are at their best with a team that communicates."
-        ]
-      },
-      {
         "heading": "League of Legends",
         "body": [
-          "League is a strategy game disguised as an action game. The mechanics matter, but most games are decided by macro decisions: which objective to take, when to group, and when to back off.",
-          "I like roles that shape the map: tracking objectives, timing rotations and helping the team play around the right fights. I'm always picking up new champions when the meta shifts."
-        ]
+          "League looks like an action game and plays like a strategy game. Mechanics matter, but most games are decided by macro: which objective to take, when to group, when to back off.",
+          "I like roles that shape the map, tracking objectives and timing rotations so the team fights where it should. When the meta shifts I pick up new champions."
+        ],
+        "image": "/assets/interests/photos/video-games-ch1.jpg",
+        "caption": "A mechanical keyboard, which is most of what League needs.",
+        "credit": "Nebulant (CC BY)"
       },
       {
         "heading": "Valorant",
         "body": [
-          "Valorant is the opposite pace: one shot can decide a round, so the fundamentals have to be automatic.",
-          "I gravitate toward agents with utility, because a good flash or smoke wins rounds just as often as aim does. Good comms and a plan for the round beat five people playing alone."
+          "Valorant is the opposite pace. One shot can decide a round, so the basics have to be automatic.",
+          "I like agents with utility, because a good flash or smoke wins as many rounds as aim does. A team with comms and a plan beats five people playing alone."
         ],
         "list": [
           "Crosshair at head height, always",
           "Stop moving before you shoot",
-          "Trade your teammates: never peek alone",
-          "Say what you see, short and clear"
-        ]
+          "Trade your teammates. Never peek alone",
+          "Call what you see, short and clear"
+        ],
+        "image": "/assets/interests/photos/video-games-ch2.jpg",
+        "caption": "Mouse and mousepad, where Valorant is won or lost.",
+        "credit": "DeclanTM (CC BY)"
       },
       {
         "heading": "How I get better",
         "body": [
-          "Watch replays, learn from players better than me, and focus on fundamentals before flashy plays. In League that's farming, vision and decision-making; in Valorant it's crosshair placement, positioning and communication.",
-          "The process is the same as getting better at anything: find the one mistake that costs the most, fix it, then find the next one."
-        ]
-      },
-      {
-        "heading": "Peak rank",
-        "body": [
-          "Ranked is a long-term project: review the losses, fix one habit at a time, and don't tilt-queue after a bad game.",
-          "The climb is satisfying, but the games I remember are the clutch rounds and the comebacks with friends on comms."
-        ]
+          "I watch replays, learn from better players, and work on fundamentals before flashy plays. In League that's farming, vision and decisions. In Valorant it's crosshair placement, positioning and comms.",
+          "Ranked is a long project. Find the one mistake costing the most, fix it, move on to the next. And don't queue again straight after a bad loss."
+        ],
+        "image": "/assets/interests/photos/video-games-ch3.jpg",
+        "caption": "Two players, one screen."
       },
       {
         "heading": "Playing with friends",
         "body": [
-          "Solo queue is for practice; playing with friends is the real point. Late-night five-stacks, terrible strategies that somehow work, and replaying the best moments the next day.",
-          "Gaming is also how I stay in touch with friends who live far away. A few games a week keeps everyone talking."
-        ]
+          "Solo queue is practice. Playing with friends is the point: late-night five-stacks, bad strategies that somehow work, and replaying the best moments the next day.",
+          "It's also how I keep up with friends who live far away. A few games a week keeps everyone talking."
+        ],
+        "image": "/assets/interests/photos/video-games-ch4.jpg",
+        "caption": "A LAN party, the old-school five-stack.",
+        "credit": "hudson (CC BY-SA)"
       }
     ],
     "lab": {
@@ -858,14 +875,14 @@
     "type": "Stories",
     "call": "791.4334 XU",
     "spine": "#a33a6b",
-    "tagline": "Binge-reading webnovels and watching anime, one more chapter or episode at a time.",
-    "description": "Long-running stories with huge worlds, real power systems and twists I didn't see coming.",
+    "tagline": "Long webnovels and anime, one more chapter at a time.",
+    "description": "Long-running stories with big worlds, power systems that have rules, and twists I didn't see coming.",
     "objectives": [
       "Follow ongoing webnovels as new chapters drop",
       "Work through my anime watchlist",
       "Find the next series worth recommending"
     ],
-    "rewards": "Worldbuilding · Plot twists · Late nights",
+    "rewards": "Worldbuilding · Late nights",
     "favorites": [
       "Reverend Insanity (webnovel)",
       "Code Geass (anime)",
@@ -881,49 +898,56 @@
       {
         "heading": "Why I read and watch",
         "body": [
-          "I love stories that have room to build a whole world: the magic system, the politics, the side characters who end up mattering.",
-          "Serialised fiction also makes it a shared experience: waiting for the next chapter or episode, then talking theories with friends."
-        ]
+          "I like stories with room to build a whole world: the magic system, the politics, the side characters who end up mattering.",
+          "Serialised stories are social too. You wait for the next chapter or episode and trade theories with friends in the meantime.",
+          "There's always a webnovel or two going, a few chapters at a time as they come out, and an anime watchlist that grows faster than I can get through it."
+        ],
+        "image": "/assets/interests/photos/webnovels-anime-ch1.jpg",
+        "caption": "One more chapter."
       },
       {
         "heading": "What I look for",
         "body": [
-          "My favourites tend to share a few things."
+          "My favourites have a few things in common."
         ],
         "list": [
-          "A clever protagonist who wins by thinking, not just by power",
-          "Morally grey characters with believable motives",
+          "A protagonist who wins by thinking, not just by being stronger",
+          "Morally grey characters with motives that make sense",
           "A power system with real rules and real costs",
-          "Long-term setups that pay off hundreds of chapters later"
-        ]
+          "Setups that pay off hundreds of chapters later"
+        ],
+        "after": [
+          "The best ones send me back to reread the early chapters once I know where it's going, to catch everything I missed."
+        ],
+        "image": "/assets/interests/photos/webnovels-anime-ch2.jpg",
+        "caption": "Always room on the shelf for one more series."
       },
       {
         "heading": "My favourites",
         "body": [
-          "Reverend Insanity is the webnovel I recommend most: a ruthless, calculating protagonist in a world where every advantage has a price. Code Geass is the anime equivalent, a strategic battle of wits where every plan has a counter-plan.",
-          "Vinland Saga is the change of pace: it starts as a revenge story and turns into something much quieter and deeper about what it means to be strong."
-        ]
-      },
-      {
-        "heading": "Currently reading and watching",
-        "body": [
-          "There's always a webnovel or two on the go, read a few chapters at a time as they release, and an anime watchlist that grows faster than I can get through it.",
-          "I'm always open to recommendations. If you've got a series with a great world and a protagonist who outsmarts everyone, send it my way."
-        ]
+          "Reverend Insanity is the webnovel I recommend most. The protagonist is ruthless and calculating, in a world where every advantage costs something.",
+          "Vinland Saga starts as a revenge story and turns into something much quieter about what it means to be strong."
+        ],
+        "image": "/assets/interests/photos/webnovels-anime-ch3.jpg",
+        "caption": "A Viking longship model, Spurlock Museum. Vinland Saga's world."
       },
       {
         "heading": "Webnovels vs. anime",
         "body": [
-          "Webnovels are where the depth is: hundreds or thousands of chapters, inner monologue, and worldbuilding that would never fit on screen.",
-          "Anime is where the moments are: the soundtrack, the animation and the voice acting can turn a scene I've already read into something that hits much harder. The best adaptations make you want to go back and read the source."
-        ]
+          "Webnovels have the depth: thousands of chapters, inner monologue, and worldbuilding that would never fit on screen.",
+          "Anime has the moments. Music, animation and voice acting can make a scene I've already read hit much harder, and a good adaptation sends me back to the source."
+        ],
+        "image": "/assets/interests/photos/webnovels-anime-ch4.jpg",
+        "caption": "Akihabara, Tokyo."
       },
       {
-        "heading": "What makes a great series",
+        "heading": "Code Geass",
         "body": [
-          "A world with rules that stay consistent, characters who change over the story, and a payoff that was set up long before it arrives.",
-          "The best series make you go back and reread the early chapters once you know where it's all going, and notice everything you missed the first time."
-        ]
+          "Code Geass is the anime version of what I like about Reverend Insanity: a battle of wits where every plan has a counter-plan.",
+          "If you have a series with a great world and a protagonist who outsmarts everyone, send it my way."
+        ],
+        "image": "/assets/interests/photos/webnovels-anime-ch5.jpg",
+        "caption": "Every plan has a counter-plan."
       }
     ],
     "lab": {

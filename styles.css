@@ -942,10 +942,8 @@ main.subpage { padding-top: 5rem; min-height: calc(100svh - 9rem); } /* keeps th
 .toc-subjects span { margin-right: .6rem; font: .5rem var(--pixel); color: var(--tomato-dark); text-transform: uppercase; }
 .toc-folio { margin: 1rem 0 0; text-align: center; font: .5rem var(--pixel); color: var(--text-dark-2); }
 /* chapters read like pages of the book */
-.interest-sections { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: 1.75rem; align-items: start; }
-/* an even number of long chapters reads better two to a row than three plus an orphan */
-.interest-sections:has(> .chapter:nth-child(4):last-child),
-.interest-sections:has(> .chapter:nth-child(6):last-child) { grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); }
+/* two to a row: chapters carry a photo now, and three across makes them too narrow */
+.interest-sections { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 1.75rem; align-items: start; }
 .chapter {
   padding: 1.25rem 1.4rem 1.4rem;
   color: var(--text-dark);
@@ -965,6 +963,19 @@ main.subpage { padding-top: 5rem; min-height: calc(100svh - 9rem); } /* keeps th
 .chapter-more summary:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
 .chapter-more[open] summary { margin-bottom: .6rem; }
 .chapter-more p + p { margin-top: .8rem; }
+/* chapter photo: a plate glued onto the page, caption underneath like a figure in a book */
+.chapter.has-fig { padding-top: 1rem; }
+.chapter-fig { margin: 0 0 1rem; }
+.chapter-fig img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; background: var(--paper-2); box-shadow: 0 0 0 3px var(--edge); }
+.chapter-fig figcaption { margin-top: .55rem; font-size: .82rem; line-height: 1.4; font-style: italic; color: var(--text-dark-2); }
+.fig-credit { display: block; margin-top: .15rem; font-style: normal; font-size: .72rem; opacity: .8; }
+/* an odd chapter out at the end gets the full width, photo beside the text */
+.interest-sections > .chapter:last-child:nth-child(odd) { grid-column: 1 / -1; }
+@media (min-width: 48rem) {
+  .interest-sections > .chapter.has-fig:last-child:nth-child(odd) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.6rem; align-items: start; }
+  .interest-sections > .chapter.has-fig:last-child:nth-child(odd) .chapter-fig { margin: 0; }
+}
+.chapter-after { margin-top: .8rem !important; }
 .chapter-list { margin: .9rem 0 0; padding: 0; list-style: none; }
 .chapter-list li { position: relative; padding-left: 1.1rem; }
 .chapter-list li + li { margin-top: .35rem; }
