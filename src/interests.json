@@ -28,7 +28,11 @@
           "With friends, a hike turns into one long conversation. Alone I go faster, and I've fixed more bugs on a trail than at my desk."
         ],
         "image": "/assets/interests/photos/hiking-ch1.jpg",
-        "caption": "Morning fog on a forest trail."
+        "caption": "Morning fog on a forest trail.",
+        "imageSize": [
+          960,
+          720
+        ]
       },
       {
         "heading": "Trails I like",
@@ -42,7 +46,11 @@
           "Sunrise, when I can get myself up for it"
         ],
         "image": "/assets/interests/photos/hiking-ch2.jpg",
-        "caption": "Ridgeline in the San Gabriel Mountains."
+        "caption": "Ridgeline in the San Gabriel Mountains.",
+        "imageSize": [
+          960,
+          638
+        ]
       },
       {
         "heading": "How I plan a hike",
@@ -51,7 +59,11 @@
           "For time I use half an hour per mile plus half an hour per 1,000 ft of climbing (the planner at the bottom of this page does the math). Then I pick a turnaround time and actually turn around, even if the top is close."
         ],
         "image": "/assets/interests/photos/hiking-ch3.jpg",
-        "caption": "Park map of the Backbone Trail, Santa Monica Mountains."
+        "caption": "Park map of the Backbone Trail, Santa Monica Mountains.",
+        "imageSize": [
+          960,
+          590
+        ]
       },
       {
         "heading": "What's in my pack",
@@ -69,7 +81,11 @@
           "And I leave the trail how I found it: pack out what I pack in, stay on the path, let people coming uphill go first."
         ],
         "image": "/assets/interests/photos/hiking-ch4.jpg",
-        "caption": "A daypack and a water bottle, the two things that always come."
+        "caption": "A daypack and a water bottle, the two things that always come.",
+        "imageSize": [
+          960,
+          714
+        ]
       },
       {
         "heading": "Still to climb",
@@ -78,7 +94,11 @@
           "At some point I want to do a real mountain, the kind where you start in the dark and the trail ends above the tree line."
         ],
         "image": "/assets/interests/photos/hiking-ch5.jpg",
-        "caption": "View from Sepulcher Mountain, Yellowstone. That's the idea."
+        "caption": "View from Sepulcher Mountain, Yellowstone. That's the idea.",
+        "imageSize": [
+          960,
+          640
+        ]
       }
     ],
     "lab": {
@@ -133,7 +153,11 @@
           "It's also easy to make happen. A free court, two rackets and one other person is enough, and after the first game somebody always wants a rematch."
         ],
         "image": "/assets/interests/photos/racket-sports-ch1.jpg",
-        "caption": "Fresh tennis balls."
+        "caption": "Fresh tennis balls.",
+        "imageSize": [
+          960,
+          636
+        ]
       },
       {
         "heading": "What I play",
@@ -147,7 +171,11 @@
           "Pickleball is the social one. It's easy to learn, so a whole group can play"
         ],
         "image": "/assets/interests/photos/racket-sports-ch2.jpg",
-        "caption": "Badminton, the fastest of the four."
+        "caption": "Badminton, the fastest of the four.",
+        "imageSize": [
+          960,
+          640
+        ]
       },
       {
         "heading": "Footwork first",
@@ -157,7 +185,11 @@
         ],
         "image": "/assets/interests/photos/racket-sports-ch3.jpg",
         "caption": "Mid-serve. The feet set up everything else.",
-        "credit": "*highlimitzz (CC BY)"
+        "credit": "*highlimitzz (CC BY)",
+        "imageSize": [
+          960,
+          640
+        ]
       },
       {
         "heading": "Playing the opponent",
@@ -168,17 +200,18 @@
         ],
         "image": "/assets/interests/photos/racket-sports-ch4.jpg",
         "caption": "Table tennis at the Women's World Cup.",
-        "credit": "cm.yong (CC BY)"
+        "credit": "cm.yong (CC BY)",
+        "imageSize": [
+          960,
+          638
+        ]
       },
       {
         "heading": "Next: squash",
         "body": [
           "Right now I'm working on keeping the ball in play under pressure and placing shots on purpose instead of just getting them back.",
           "Most of that carries over between sports, so getting better at one helps the others. Squash is the one racket sport I haven't properly tried, so it's next."
-        ],
-        "image": "/assets/interests/photos/racket-sports-ch5.jpg",
-        "caption": "Squash, the one I haven't played yet.",
-        "credit": "pbkwee (CC BY)"
+        ]
       }
     ],
     "lab": {
@@ -234,7 +267,11 @@
           "The good goals nearly always come from a few passes. A team that talks beats a team of better players more often than you'd expect."
         ],
         "image": "/assets/interests/photos/soccer-ch1.jpg",
-        "caption": "Two players going for the same ball at sunset."
+        "caption": "Two players going for the same ball at sunset.",
+        "imageSize": [
+          960,
+          697
+        ]
       },
       {
         "heading": "The pickup code",
@@ -248,17 +285,18 @@
           "Next goal wins once it's too dark to see"
         ],
         "image": "/assets/interests/photos/soccer-ch2.jpg",
-        "caption": "An empty goal, before anyone shows up."
+        "caption": "An empty goal, before anyone shows up.",
+        "imageSize": [
+          960,
+          636
+        ]
       },
       {
         "heading": "Teams I follow",
         "body": [
           "I keep up with the big leagues and never miss a major tournament. A World Cup or Champions League night is a good excuse to get everyone around one screen.",
           "Watching helps my own game too. I'll notice how a midfielder checks over his shoulder before the ball arrives, or how a back line shifts together, and try it the next time I play. The arguments about the result last longer than the match."
-        ],
-        "image": "/assets/interests/photos/soccer-ch3.jpg",
-        "caption": "Cardiff City Stadium as the lights come on.",
-        "credit": "joncandy (CC BY-SA)"
+        ]
       },
       {
         "heading": "What I'm working on",
@@ -268,7 +306,11 @@
           "And moving on from mistakes faster. Everyone gives the ball away. What matters is how quickly you go and win it back."
         ],
         "image": "/assets/interests/photos/soccer-ch4.jpg",
-        "caption": "A ball on a dirt pitch."
+        "caption": "A ball on a dirt pitch.",
+        "imageSize": [
+          960,
+          638
+        ]
       }
     ],
     "lab": {
@@ -321,9 +363,7 @@
         "body": [
           "It works everything and it's easy on the joints, so it balances out lifting and soccer. After a heavy week at the gym, a swim is my recovery day.",
           "Underwater there's nothing to check and nobody to reply to. It's the closest thing I have to meditation, and more than one problem I was stuck on has sorted itself out somewhere around lap forty."
-        ],
-        "image": "/assets/interests/photos/swimming-ch1.jpg",
-        "caption": "The view from the bottom of the deep end."
+        ]
       },
       {
         "heading": "A typical session",
@@ -337,7 +377,11 @@
           "Cool-down: slow, with long breaths"
         ],
         "image": "/assets/interests/photos/swimming-ch2.jpg",
-        "caption": "A long-course pool before a meet."
+        "caption": "A long-course pool before a meet.",
+        "imageSize": [
+          960,
+          640
+        ]
       },
       {
         "heading": "Technique I'm chasing",
@@ -346,7 +390,11 @@
           "Right now that means rotating more from the hips, keeping my head still, and cleaning up my flip turns so I come off the wall faster than I went into it."
         ],
         "image": "/assets/interests/photos/swimming-ch3.jpg",
-        "caption": "Freestyle, mid-stroke."
+        "caption": "Freestyle, mid-stroke.",
+        "imageSize": [
+          960,
+          640
+        ]
       },
       {
         "heading": "Someday: open water",
@@ -355,7 +403,11 @@
           "Eventually I want to try an open-water race. No walls, no lane lines, and pacing and sighting matter as much as the stroke."
         ],
         "image": "/assets/interests/photos/swimming-ch4.jpg",
-        "caption": "An open-water swim."
+        "caption": "An open-water swim.",
+        "imageSize": [
+          960,
+          485
+        ]
       }
     ],
     "lab": {
@@ -410,7 +462,11 @@
           "It's also how I get rid of stress after a long day of class and code. An hour with headphones in and a plan for the session fixes most days."
         ],
         "image": "/assets/interests/photos/gym-ch1.jpg",
-        "caption": "Chalk, grip, pull."
+        "caption": "Chalk, grip, pull.",
+        "imageSize": [
+          960,
+          592
+        ]
       },
       {
         "heading": "My split",
@@ -422,9 +478,7 @@
           "Bench and overhead press for push",
           "Rows and pull-ups for pull",
           "Accessories and core to finish"
-        ],
-        "image": "/assets/interests/photos/gym-ch2.jpg",
-        "caption": "Deadlift setup."
+        ]
       },
       {
         "heading": "Progressive overload",
@@ -434,7 +488,11 @@
           "PRs are fun, but staying healthy matters more. A lift with bad form doesn't count, and an injury costs more than any one heavy day is worth."
         ],
         "image": "/assets/interests/photos/gym-ch3.jpg",
-        "caption": "Loaded bars, waiting."
+        "caption": "Loaded bars, waiting.",
+        "imageSize": [
+          960,
+          640
+        ]
       },
       {
         "heading": "Outside the gym",
@@ -452,7 +510,11 @@
         ],
         "image": "/assets/interests/photos/gym-ch4.jpg",
         "caption": "Chicken, rice and broccoli, the classic post-gym plate.",
-        "credit": "MattCC716 (CC BY-SA)"
+        "credit": "MattCC716 (CC BY-SA)",
+        "imageSize": [
+          960,
+          720
+        ]
       }
     ],
     "lab": {
@@ -508,7 +570,11 @@
         ],
         "image": "/assets/interests/photos/eating-ch1.jpg",
         "caption": "Everyone reaching for a slice at once.",
-        "credit": "Dai Lygad (CC BY)"
+        "credit": "Dai Lygad (CC BY)",
+        "imageSize": [
+          960,
+          720
+        ]
       },
       {
         "heading": "Favorite cuisines",
@@ -523,7 +589,11 @@
           "Boba and dessert, always"
         ],
         "image": "/assets/interests/photos/eating-ch2.jpg",
-        "caption": "Miso ramen."
+        "caption": "Miso ramen.",
+        "imageSize": [
+          960,
+          720
+        ]
       },
       {
         "heading": "How I find a new spot",
@@ -533,7 +603,11 @@
           "Berkeley has plenty within walking distance of campus, and the rest of the Bay has nearly every cuisine a short drive away, so the list never stays the same for long."
         ],
         "image": "/assets/interests/photos/eating-ch3.jpg",
-        "caption": "Soup dumplings, a good test of any dumpling place."
+        "caption": "Soup dumplings, a good test of any dumpling place.",
+        "imageSize": [
+          960,
+          720
+        ]
       },
       {
         "heading": "The rules",
@@ -547,7 +621,11 @@
           "If it's good, bring someone new next time"
         ],
         "image": "/assets/interests/photos/eating-ch4.jpg",
-        "caption": "Hot pot, the best argument for rule two."
+        "caption": "Hot pot, the best argument for rule two.",
+        "imageSize": [
+          960,
+          720
+        ]
       },
       {
         "heading": "Still on the list",
@@ -555,7 +633,11 @@
           "Cuisines I want to really learn, a proper trip to a city known for its food, and cooking a few of my favourites myself instead of only ordering them."
         ],
         "image": "/assets/interests/photos/eating-ch5.jpg",
-        "caption": "Mushrooms on high heat. Cooking is next."
+        "caption": "Mushrooms on high heat. Cooking is next.",
+        "imageSize": [
+          960,
+          640
+        ]
       }
     ],
     "lab": {
@@ -609,9 +691,7 @@
           "Cards made probability click for me in a way a textbook never did. Counting outs and checking pot odds feels different when there's a pot in the middle.",
           "Poker adds the people: tells, timing, and staying calm when the river goes the wrong way. The main game is no-limit Hold'em with friends.",
           "The hands I remember aren't the big pots. They're the ones where the read was right, like a fold that saved my stack or a call against a bluff."
-        ],
-        "image": "/assets/interests/photos/card-games-ch1.jpg",
-        "caption": "Chips stacked before the first hand."
+        ]
       },
       {
         "heading": "The math at the table",
@@ -626,7 +706,11 @@
         ],
         "image": "/assets/interests/photos/card-games-ch2.jpg",
         "caption": "A royal flush, about 1 in 650,000 five-card hands.",
-        "credit": "Images_of_Money (CC BY)"
+        "credit": "Images_of_Money (CC BY)",
+        "imageSize": [
+          960,
+          720
+        ]
       },
       {
         "heading": "From the table to code",
@@ -636,7 +720,11 @@
         ],
         "image": "/assets/interests/photos/card-games-ch3.jpg",
         "caption": "Not my laptop, but roughly what building the bot looked like.",
-        "credit": "hackNY (CC BY-SA)"
+        "credit": "hackNY (CC BY-SA)",
+        "imageSize": [
+          960,
+          640
+        ]
       },
       {
         "heading": "Blackjack",
@@ -646,7 +734,11 @@
         ],
         "image": "/assets/interests/photos/card-games-ch4.jpg",
         "caption": "Hard 16. Basic strategy says hit if the dealer shows 7 or higher.",
-        "credit": "Images_of_Money (CC BY)"
+        "credit": "Images_of_Money (CC BY)",
+        "imageSize": [
+          960,
+          720
+        ]
       },
       {
         "heading": "How I think about it",
@@ -655,7 +747,11 @@
           "I try to use that away from the table too, for research and everyday decisions. And it's always for fun and friendly stakes."
         ],
         "image": "/assets/interests/photos/card-games-ch5.jpg",
-        "caption": "Poker chips."
+        "caption": "Poker chips.",
+        "imageSize": [
+          960,
+          640
+        ]
       }
     ],
     "lab": {
@@ -710,7 +806,11 @@
           "The best game nights get brought up for weeks: a harmless-looking trade that won the game, an alliance that broke one turn too early, a lie nobody caught. Whoever lost wants a rematch, and by then it's past midnight."
         ],
         "image": "/assets/interests/photos/board-games-ch1.jpg",
-        "caption": "Mid-game, pieces everywhere."
+        "caption": "Mid-game, pieces everywhere.",
+        "imageSize": [
+          960,
+          697
+        ]
       },
       {
         "heading": "Catan",
@@ -724,25 +824,25 @@
           "Never give the leader the longest road for free"
         ],
         "image": "/assets/interests/photos/board-games-ch2.jpg",
-        "caption": "A Catan board, mid-game."
+        "caption": "A Catan board, mid-game.",
+        "imageSize": [
+          960,
+          640
+        ]
       },
       {
         "heading": "Risk",
         "body": [
           "Risk rewards patience more than people think. A continent you can actually hold beats a spread-out empire, and whoever attacks first usually just weakens themselves for everyone else.",
           "Every alliance is temporary and everyone knows it. The fun part is picking when to break yours."
-        ],
-        "image": "/assets/interests/photos/board-games-ch3.jpg",
-        "caption": "Plan all you want. It still comes down to dice."
+        ]
       },
       {
         "heading": "Secret Hitler",
         "body": [
           "It's social deduction where lying is allowed and everyone is trying to catch you at it.",
           "Keep your story consistent and watch the votes. How people vote gives them away long before the reveal. As a liberal you look for patterns. As a fascist you try to be the most trustworthy person in the room."
-        ],
-        "image": "/assets/interests/photos/board-games-ch4.jpg",
-        "caption": "Checking your role without letting anyone see."
+        ]
       },
       {
         "heading": "Next: chess",
@@ -751,7 +851,11 @@
           "Which is why I want to get properly into chess next."
         ],
         "image": "/assets/interests/photos/board-games-ch5.jpg",
-        "caption": "A wooden chess set."
+        "caption": "A wooden chess set.",
+        "imageSize": [
+          960,
+          640
+        ]
       }
     ],
     "lab": {
@@ -807,7 +911,11 @@
         ],
         "image": "/assets/interests/photos/video-games-ch1.jpg",
         "caption": "A mechanical keyboard, which is most of what League needs.",
-        "credit": "Nebulant (CC BY)"
+        "credit": "Nebulant (CC BY)",
+        "imageSize": [
+          960,
+          559
+        ]
       },
       {
         "heading": "Valorant",
@@ -823,7 +931,11 @@
         ],
         "image": "/assets/interests/photos/video-games-ch2.jpg",
         "caption": "Mouse and mousepad, where Valorant is won or lost.",
-        "credit": "DeclanTM (CC BY)"
+        "credit": "DeclanTM (CC BY)",
+        "imageSize": [
+          960,
+          720
+        ]
       },
       {
         "heading": "How I get better",
@@ -832,7 +944,11 @@
           "Ranked is a long project. Find the one mistake costing the most, fix it, move on to the next. And don't queue again straight after a bad loss."
         ],
         "image": "/assets/interests/photos/video-games-ch3.jpg",
-        "caption": "Two players, one screen."
+        "caption": "Two players, one screen.",
+        "imageSize": [
+          960,
+          640
+        ]
       },
       {
         "heading": "Playing with friends",
@@ -842,7 +958,11 @@
         ],
         "image": "/assets/interests/photos/video-games-ch4.jpg",
         "caption": "A LAN party, the old-school five-stack.",
-        "credit": "hudson (CC BY-SA)"
+        "credit": "hudson (CC BY-SA)",
+        "imageSize": [
+          960,
+          640
+        ]
       }
     ],
     "lab": {
@@ -903,7 +1023,11 @@
           "There's always a webnovel or two going, a few chapters at a time as they come out, and an anime watchlist that grows faster than I can get through it."
         ],
         "image": "/assets/interests/photos/webnovels-anime-ch1.jpg",
-        "caption": "One more chapter."
+        "caption": "One more chapter.",
+        "imageSize": [
+          960,
+          960
+        ]
       },
       {
         "heading": "What I look for",
@@ -918,9 +1042,7 @@
         ],
         "after": [
           "The best ones send me back to reread the early chapters once I know where it's going, to catch everything I missed."
-        ],
-        "image": "/assets/interests/photos/webnovels-anime-ch2.jpg",
-        "caption": "Always room on the shelf for one more series."
+        ]
       },
       {
         "heading": "My favourites",
@@ -929,16 +1051,18 @@
           "Vinland Saga starts as a revenge story and turns into something much quieter about what it means to be strong."
         ],
         "image": "/assets/interests/photos/webnovels-anime-ch3.jpg",
-        "caption": "A Viking longship model, Spurlock Museum. Vinland Saga's world."
+        "caption": "A Viking longship model, Spurlock Museum. Vinland Saga's world.",
+        "imageSize": [
+          960,
+          640
+        ]
       },
       {
         "heading": "Webnovels vs. anime",
         "body": [
           "Webnovels have the depth: thousands of chapters, inner monologue, and worldbuilding that would never fit on screen.",
           "Anime has the moments. Music, animation and voice acting can make a scene I've already read hit much harder, and a good adaptation sends me back to the source."
-        ],
-        "image": "/assets/interests/photos/webnovels-anime-ch4.jpg",
-        "caption": "Akihabara, Tokyo."
+        ]
       },
       {
         "heading": "Code Geass",
@@ -947,7 +1071,11 @@
           "If you have a series with a great world and a protagonist who outsmarts everyone, send it my way."
         ],
         "image": "/assets/interests/photos/webnovels-anime-ch5.jpg",
-        "caption": "Every plan has a counter-plan."
+        "caption": "Every plan has a counter-plan.",
+        "imageSize": [
+          960,
+          640
+        ]
       }
     ],
     "lab": {

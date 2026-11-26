@@ -966,7 +966,8 @@ main.subpage { padding-top: 5rem; min-height: calc(100svh - 9rem); } /* keeps th
 /* chapter photo: a plate glued onto the page, caption underneath like a figure in a book */
 .chapter.has-fig { padding-top: 1rem; }
 .chapter-fig { margin: 0 0 1rem; }
-.chapter-fig img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; background: var(--paper-2); box-shadow: 0 0 0 3px var(--edge); }
+/* natural proportions, never cropped; very tall photos are capped and shown whole */
+.chapter-fig img { display: block; width: 100%; height: auto; max-height: 26rem; object-fit: contain; background: var(--paper-2); box-shadow: 0 0 0 3px var(--edge); }
 .chapter-fig figcaption { margin-top: .55rem; font-size: .82rem; line-height: 1.4; font-style: italic; color: var(--text-dark-2); }
 .fig-credit { display: block; margin-top: .15rem; font-style: normal; font-size: .72rem; opacity: .8; }
 /* an odd chapter out at the end gets the full width, photo beside the text */

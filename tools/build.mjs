@@ -557,10 +557,11 @@ interests.forEach((it, i) => {
   const prev = interests[(i - 1 + interests.length) % interests.length];
   const next = interests[(i + 1) % interests.length];
   // A chapter: optional photo with caption (and credit when the licence asks for one), then the text.
+  // Photos keep their own proportions (`imageSize` = [w, h]); nothing is cropped or stretched.
   // `after` paragraphs follow the list.
   const sections = it.sections.map((s, n) => `        <section class="interest-section chapter${s.image ? ' has-fig' : ''}">${s.image ? `
           <figure class="chapter-fig">
-            <img src="${esc(s.image)}" alt="${esc(s.alt || s.caption)}" loading="lazy" width="960" height="640">
+            <img src="${esc(s.image)}" alt="${esc(s.alt || s.caption)}" loading="lazy" width="${(s.imageSize || [960, 640])[0]}" height="${(s.imageSize || [960, 640])[1]}">
             <figcaption>${esc(s.caption)}${s.credit ? ` <span class="fig-credit">Photo: ${esc(s.credit)}</span>` : ''}</figcaption>
           </figure>` : ''}
           <div class="chapter-text">

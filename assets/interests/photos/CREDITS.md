@@ -53,17 +53,13 @@ Generic stand-in photos until personal ones are uploaded, all found via [Openver
 | `racket-sports-ch2.jpg` | Free badminton racket shuttlecock image |  | CC0 | [rawpixel](https://www.rawpixel.com/image/5914299/image-public-domain-shadow-blue) |
 | `racket-sports-ch3.jpg` | a tennis serve foot work | *highlimitzz | CC BY | [flickr](https://www.flickr.com/photos/61608029@N00/1243484890) |
 | `racket-sports-ch4.jpg` | Women's World Cup Table Tennis | cm.yong | CC BY | [flickr](https://www.flickr.com/photos/12780680@N02/2838287018) |
-| `racket-sports-ch5.jpg` | Digging in the back corner | pbkwee | CC BY | [flickr](https://www.flickr.com/photos/11704829@N00/9255269052) |
 | `soccer-ch1.jpg` | Joint Task Force-East soccer game-001 | U.S. Army Europe | PDM | [flickr](https://www.flickr.com/photos/37585279@N03/3817071025) |
 | `soccer-ch2.jpg` | Game Day Morning | mpardo.photo | CC0 | [flickr](https://www.flickr.com/photos/130551911@N05/18300973969) |
-| `soccer-ch3.jpg` | Night begins to fall over Cardiff City Stadium | joncandy | CC BY-SA | [flickr](https://www.flickr.com/photos/37195744@N03/3812995356) |
 | `soccer-ch4.jpg` | Soccer Ball Blue | HolgerLi | PDM | [flickr](https://www.flickr.com/photos/75927009@N05/20952200446) |
-| `swimming-ch1.jpg` | swimming pool | ani! | CC0 | [flickr](https://www.flickr.com/photos/53018729@N00/2140972884) |
 | `swimming-ch2.jpg` | 150627-D-DB155-003 | DoD News Photos | PDM | [flickr](https://www.flickr.com/photos/127934495@N07/19218311245) |
 | `swimming-ch3.jpg` | Free person swimming race image |  | CC0 | [rawpixel](https://www.rawpixel.com/image/5924083/photo-image-public-domain-blue-person) |
 | `swimming-ch4.jpg` | Open Water Swim World Police | U.S. Department of Homeland Security (Source) | CC0 | [rawpixel](https://www.rawpixel.com/image/4045951/photo-image-public-domain-person-water) |
 | `gym-ch1.jpg` | Man lifting barbell gym |  | CC0 | [rawpixel](https://www.rawpixel.com/image/6031193/photo-image-public-domain-hands-person) |
-| `gym-ch2.jpg` | Free deadlift barbell weights image |  | CC0 | [rawpixel](https://www.rawpixel.com/image/5924913/photo-image-public-domain-black-person) |
 | `gym-ch3.jpg` | Free weight bar plates image |  | CC0 | [rawpixel](https://www.rawpixel.com/image/5923091/photo-image-public-domain-free-plates) |
 | `gym-ch4.jpg` | Chili Garlic Chicken | MattCC716 | CC BY-SA | [flickr](https://www.flickr.com/photos/27874898@N00/52048542996) |
 | `eating-ch1.jpg` | #Sharing: Friday night pizza | Dai Lygad | CC BY | [flickr](https://www.flickr.com/photos/126337928@N05/17405004226) |
@@ -71,22 +67,17 @@ Generic stand-in photos until personal ones are uploaded, all found via [Openver
 | `eating-ch3.jpg` | soup dumplings | chimchim237 | PDM | [flickr](https://www.flickr.com/photos/13562935@N08/34338397203) |
 | `eating-ch4.jpg` | hot-pot | hey Erin! | CC0 | [flickr](https://www.flickr.com/photos/130391828@N03/16802032808) |
 | `eating-ch5.jpg` | BarCamp AMS 2005 Day 2 Boris Cooks - 7 | roland | CC0 | [flickr](https://www.flickr.com/photos/35034347371@N01/54677178) |
-| `card-games-ch1.jpg` | Stacks poker chips cards | Markus Spiske | CC0 | [rawpixel](https://www.rawpixel.com/image/546997/game-pieces-table) |
 | `card-games-ch2.jpg` | Poker | Images_of_Money | CC BY | [flickr](https://www.flickr.com/photos/59937401@N07/5857806294) |
 | `card-games-ch3.jpg` | Spring 2012 Student Hackathon Coding | hackNY | CC BY-SA | [flickr](https://www.flickr.com/photos/61623410@N08/6887025506) |
 | `card-games-ch4.jpg` | Pile of Casino Chips | Images_of_Money | CC BY | [flickr](https://www.flickr.com/photos/59937401@N07/5857832966) |
 | `card-games-ch5.jpg` |  |  | CC0 | [rawpixel](https://www.rawpixel.com/image/5946793/free-public-domain-cc0-photo) |
 | `board-games-ch1.jpg` |  |  | CC0 | [rawpixel](https://www.rawpixel.com/image/5941574/free-public-domain-cc0-photo) |
 | `board-games-ch2.jpg` |  |  | CC0 | [rawpixel](https://www.rawpixel.com/image/5940688/free-public-domain-cc0-photo) |
-| `board-games-ch3.jpg` | Colorful dices on wooden background | www.readyelements.com | CC0 | [flickr](https://www.flickr.com/photos/155753322@N06/41903826620) |
-| `board-games-ch4.jpg` | Keep Your Eye on Your Own Cards | CBestopher | PDM | [flickr](https://www.flickr.com/photos/70925741@N05/53792415717) |
 | `board-games-ch5.jpg` | Chess Board | Kristin Hardwick | CC0 | [stocksnap](https://stocksnap.io/photo/chess-board-NUAITIXILP) |
 | `video-games-ch1.jpg` | 2018 Bay Area Mechanical Keyboard Meetup | Nebulant | CC BY | [flickr](https://www.flickr.com/photos/47581723@N00/31006251357) |
 | `video-games-ch2.jpg` | Sharkoon Gaming Mouse Mat | DeclanTM | CC BY | [flickr](https://www.flickr.com/photos/36006949@N00/2244716534) |
 | `video-games-ch3.jpg` | Soldiers from 10th MTN DIV Hold Gaming Tournament | Fort Drum & 10th Mountain Division (LI) | PDM | [flickr](https://www.flickr.com/photos/62309569@N03/52322587041) |
 | `video-games-ch4.jpg` | NYCR Lan party | hudson | CC BY-SA | [flickr](https://www.flickr.com/photos/26637609@N00/5770886035) |
 | `webnovels-anime-ch1.jpg` | Reading in Bed | pasukaru76 | CC0 | [flickr](https://www.flickr.com/photos/38451115@N04/3944637185) |
-| `webnovels-anime-ch2.jpg` | Books on a bookshelf | Emma_Alfa_London | PDM | [flickr](https://www.flickr.com/photos/96780967@N06/41151852664) |
 | `webnovels-anime-ch3.jpg` | Spurlock Museum: Europe, Viking Longship Model | Gary Lee Todd, Ph.D. | PDM | [flickr](https://www.flickr.com/photos/101561334@N08/54663235921) |
-| `webnovels-anime-ch4.jpg` | 20151004_135940-01 | franckinjapan | CC0 | [flickr](https://www.flickr.com/photos/142226915@N06/33884043622) |
 | `webnovels-anime-ch5.jpg` | Blackandwhite Chess | Sebastian Voortman | CC0 | [stocksnap](https://stocksnap.io/photo/blackandwhite-chess-KRQQUX0GMS) |
