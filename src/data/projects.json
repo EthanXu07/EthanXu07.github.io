@@ -124,6 +124,37 @@
       ]
     },
     {
+      "id": "animator",
+      "icon": "✎",
+      "color": "#9b7fd4",
+      "type": "Project · Graphics",
+      "rarity": "rare",
+      "title": "Animator",
+      "sub": "Gleam · Lustre · JavaScript",
+      "hook": "A small drawing language with shapes, color and motion",
+      "desc": "A web app where a short program draws a picture, revealed stroke by stroke as a pen traces it (UC Berkeley CS 61A). I wrote the core evaluator myself, then extended the language from a single-color line drawer into a vector-art toolkit: circles, arcs, polygons and Bézier curves; RGB/HSL colors and fills that fade in; integer trig built-ins; and a motion system (Spin, Swing, Drift, Pulse) that nests, so a moon can orbit a planet that orbits a sun. The showcase is a night carnival scene that uses every feature. Course code stays private.",
+      "links": [],
+      "skills": [
+        "javascript",
+        "html-css",
+        "claude-code"
+      ],
+      "stats": [
+        [
+          "Course",
+          "CS 61A, Fall 2026"
+        ],
+        [
+          "Added",
+          "4 shapes · fills · 4 motions"
+        ],
+        [
+          "Showcase",
+          "Carnival City night scene"
+        ]
+      ]
+    },
+    {
       "id": "aer-tracker",
       "icon": "≡",
       "color": "#8fb8c9",
