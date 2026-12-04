@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Reverend Insanity in motion</title>
+  <meta name="description" content="Reverend Insanity as a scroll-driven, animated experience: six volumes, 51 arcs and an animated scene for every one of its 2,334 chapters.">
+  <meta name="theme-color" content="#0c0b0a">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="canonical" href="https://ethanxu.dev/reverend-insanity/">
+  <meta property="og:title" content="Reverend Insanity in motion">
+  <meta property="og:description" content="2,334 chapters. One demon. An animated scene for every chapter.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,500..900;1,6..96,500..900&family=Noto+Serif+SC:wght@700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="ri.css?v=1">
+</head>
+<body>
+  <div class="lp-loader" id="loader" aria-hidden="true">
+    <div class="lp-loader-in"><div class="lp-loader-num" id="loader-num">500</div><div class="lp-loader-cap">years of memory</div></div>
+  </div>
+
+  <header class="ri-bar">
+    <a class="ri-brand" href="/interests/webnovels-anime/" data-cursor="back"><b>蛊</b><span>ethanxu.dev · webnovels</span></a>
+    <div class="ri-bar-right">
+      <a class="ri-pill ghost" href="#atlas" data-cursor="find">All chapters</a>
+      <a class="ri-pill" id="experience" href="chapter/?n=1" data-cursor="enter"><i class="dot"></i>Experience</a>
+    </div>
+  </header>
+
+  <nav class="lp-progress" id="dots" aria-label="Sections"></nav>
+
+  <main>
+    <!-- The last stand → the Spring Autumn Cicada → five hundred years rewound → the title -->
+    <section class="lp-hero" id="intro" aria-label="Introduction">
+      <div class="lp-hero-pin">
+        <canvas id="hero-canvas" aria-hidden="true"></canvas>
+        <div id="hero-cicada" style="position:absolute;left:50%;top:50%;width:min(76vw,62svh);transform:translate(-50%,-50%);opacity:0;--ink:#0c0b0a;--paper:#f3e9d2;--accent:#ffd34a;--bg:#0c0b0a" aria-hidden="true"></div>
+        <div class="lp-hero-text" aria-hidden="true">
+          <p class="lp-hero-line" data-in=".005" data-out=".075">Five hundred years of cultivation.</p>
+          <p class="lp-hero-line" data-in=".09" data-out=".2">Every righteous sect under heaven has come to kill one man.</p>
+          <p class="lp-hero-line" data-in=".21" data-out=".3">He is wounded past saving. He is calm.</p>
+          <p class="lp-hero-line" data-in=".32" data-out=".43" style="top:86%">He has one Gu left.</p>
+          <div class="lp-years" id="years">0<small>years rewound</small></div>
+        </div>
+        <div class="lp-title-wrap" id="title-wrap">
+          <h1 class="lp-title"><span>Reverend</span><span>Insanity</span></h1>
+          <p class="lp-sub">2,334 chapters · six volumes · one demon. An animated scene for every chapter.</p>
+          <div class="lp-cta">
+            <a class="ri-pill" id="cta-start" href="chapter/?n=1" data-cursor="begin">Begin at chapter 1</a>
+            <a class="ri-pill ghost" id="cta-continue" href="chapter/?n=1" hidden data-cursor="resume">Continue</a>
+          </div>
+        </div>
+        <div class="lp-scroll" id="scroll-hint"><span>scroll</span><i></i></div>
+      </div>
+    </section>
+
+    <div id="volumes"></div>
+
+    <section class="lp-atlas lp-climb" id="climb" aria-labelledby="climb-h">
+      <h2 id="climb-h">The climb</h2>
+      <p class="lp-atlas-intro">Fang Yuan’s cultivation rank across all 2,334 chapters, from the chapters whose titles name the breakthrough. The cicadas mark the times the story rewinds. Dashed lines are stretches where no title marks the exact step. Click any point to jump to that chapter.</p>
+      <div class="lp-chart-wrap" id="climb-chart"></div>
+    </section>
+
+    <section class="lp-atlas lp-cast" id="cast" aria-labelledby="cast-h">
+      <h2 id="cast-h">Who’s in the titles</h2>
+      <p class="lp-atlas-intro">Every chapter whose title names someone, as a strip across the whole novel. You can see the cast change: Qing Mao Mountain’s faces vanish, and Venerables take over the last third.</p>
+      <div class="lp-cast-list" id="cast-list"></div>
+    </section>
+
+    <section class="lp-atlas" id="atlas" aria-labelledby="atlas-h">
+      <h2 id="atlas-h">Every chapter</h2>
+      <p class="lp-atlas-intro">2,334 squares, one per chapter, coloured by volume and arc. Hover to read the title, click to step into its scene. Chapters you have opened are marked; the ones with a star have hand-written beats.</p>
+      <div class="lp-stats" id="stats"></div>
+      <div class="lp-tools">
+        <input class="lp-search" id="search" type="search" placeholder="Search 2,334 chapter titles… (try “wolf”, “Bai Ning Bing”, “auction”)" aria-label="Search chapter titles" autocomplete="off">
+        <button class="ri-pill" id="random" type="button" data-cursor="dice">Random</button>
+      </div>
+      <div class="lp-chips" id="chips" role="group" aria-label="Filter"></div>
+      <div class="lp-grid-wrap" style="margin-top:1rem">
+        <canvas class="lp-grid" id="grid" aria-label="Grid of all 2,334 chapters"></canvas>
+        <div class="lp-gtip" id="gtip"></div>
+      </div>
+      <ol class="lp-results" id="results" aria-live="polite"></ol>
+    </section>
+  </main>
+
+  <footer class="lp-foot">
+    <p><b>Reverend Insanity</b> (蛊真人) is by Gu Zhen Ren. Chapter titles are the official English translation's; the arc and chapter summaries here are short retellings in my own words, checked against the <a href="https://reverend-insanity.fandom.com/wiki/Volumes" target="_blank" rel="noopener">Reverend Insanity fandom wiki</a>. No chapter text is reproduced. <a href="https://www.webnovel.com/book/7996858406002505" target="_blank" rel="noopener">Read the novel on Webnovel ↗</a></p>
+    <p>Made by <a href="/">Ethan Xu</a>, for the <a href="/interests/webnovels-anime/">webnovels &amp; anime</a> shelf of the library. Spoiler shields hide volumes you haven't reached yet; reading progress stays in your browser.</p>
+  </footer>
+
+  <div class="ri-grain" aria-hidden="true"></div>
+  <div class="ri-vignette" aria-hidden="true"></div>
+
+  <script src="data/titles.js?v=1"></script>
+  <script src="data/story.js?v=1"></script>
+  <script src="js/motifs.js?v=1"></script>
+  <script src="js/fx.js?v=1"></script>
+  <script src="js/common.js?v=1"></script>
+  <script src="js/landing.js?v=1"></script>
+</body>
+</html>

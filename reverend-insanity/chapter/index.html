@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Chapter · Reverend Insanity in motion</title>
+  <meta name="description" content="Reverend Insanity, chapter by chapter, as an animated scene: every one of its 2,334 chapters.">
+  <meta name="theme-color" content="#d40f16">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="canonical" href="https://ethanxu.dev/reverend-insanity/chapter/">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,500..900;1,6..96,500..900&family=Noto+Serif+SC:wght@700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../ri.css?v=1">
+</head>
+<body>
+  <a class="sr" href="#cv-text">Skip to the chapter</a>
+  <header class="ri-bar">
+    <a class="ri-brand" href="/reverend-insanity/" data-cursor="home"><b>蛊</b><span>Reverend Insanity · in motion</span></a>
+    <div class="ri-bar-right">
+      <a class="ri-pill ghost" href="/reverend-insanity/#atlas" data-cursor="all">All chapters</a>
+      <button class="ri-pill ghost" id="sound" type="button" aria-pressed="false" data-cursor="sound">Sound off</button>
+      <button class="ri-pill" id="cinema" type="button" aria-pressed="false" data-cursor="play"><i class="dot"></i>Experience</button>
+    </div>
+  </header>
+  <div class="cv-cinema-bar" id="cinema-bar"></div>
+
+  <main class="cv" id="cv">
+    <canvas class="cv-canvas" id="fx" aria-hidden="true"></canvas>
+    <div class="cv-han" id="han" aria-hidden="true"></div>
+    <div class="cv-num" id="num" aria-hidden="true"></div>
+    <section class="cv-stage" id="stage" aria-live="polite"></section>
+  </main>
+
+  <nav class="cv-dock" aria-label="Chapters">
+    <a class="cv-nav" id="prev" href="#" aria-label="Previous chapter" data-cursor="prev">←</a>
+    <div class="cv-track" id="track" role="slider" tabindex="0" aria-label="Chapter timeline" aria-valuemin="1" aria-valuemax="2334" data-cursor="drag">
+      <div class="cv-bands" id="bands"></div>
+      <canvas class="cv-read" id="readmap" aria-hidden="true"></canvas>
+      <div class="cv-marks" id="marks"></div>
+      <div class="cv-thumb" id="thumb"></div>
+      <div class="cv-tip" id="tip"></div>
+    </div>
+    <a class="cv-nav" id="next" href="#" aria-label="Next chapter" data-cursor="next">→</a>
+  </nav>
+  <p class="cv-help" aria-hidden="true"><kbd>←</kbd> <kbd>→</kbd> chapters · <kbd>space</kbd> next beat<br>click the art to wake it · hold anywhere to rewind</p>
+
+  <div class="cv-rewind" aria-hidden="true">◀◀ rewind</div>
+  <div class="cv-wipe" id="wipe" aria-hidden="true"></div>
+  <div class="ri-grain" aria-hidden="true"></div>
+  <div class="ri-vignette" aria-hidden="true"></div>
+
+  <script src="../data/titles.js?v=1"></script>
+  <script src="../data/story.js?v=1"></script>
+  <script src="../js/motifs.js?v=1"></script>
+  <script src="../js/fx.js?v=1"></script>
+  <script src="../js/sound.js?v=1"></script>
+  <script src="../js/common.js?v=1"></script>
+  <script src="../js/chapter.js?v=1"></script>
+</body>
+</html>

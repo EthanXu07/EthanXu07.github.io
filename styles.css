@@ -1395,3 +1395,5 @@ main.subpage { padding-top: 5rem; min-height: calc(100svh - 9rem); } /* keeps th
 
 /* Start button: the triangle is a flex item, so it centres on the text */
 .btn .tri-lead { margin: 0; vertical-align: 0; border-top-width: .5em; border-bottom-width: .5em; border-left-width: .7em; }
+
+.chapter-links { margin-top: 1.1rem; }

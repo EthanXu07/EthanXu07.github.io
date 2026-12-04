@@ -1,0 +1,147 @@
+# Reverend Insanity in motion: progress log
+
+Live at **https://ethanxu.dev/reverend-insanity/**. Each chapter is at `/reverend-insanity/chapter/?n=1` … `?n=2334`.
+Linked from the "My favourites" chapter of `/interests/webnovels-anime/`.
+
+This file is the handover document. Read it first in any new session, and update it before you finish (the session log at the bottom, plus any section that changed).
+
+---
+
+## 1. The brief
+
+The original request (2026-12-03): *"Go to ethanxu.dev and search the online Reverend Insanity novel. Create a new path to that [TikTok], make it like this, separate it by chapter, then animate them all very well and make it cool and interactive. Create a progress document that documents everything you need for future sessions and update it as well. Use all the credits you can to generate as much as possible."*
+
+- **The reference video** ([@samanastudio](https://www.tiktok.com/@samanastudio/video/7702176550078221590)) is a 23-second "future of web design" reel: an immersive, scroll-driven site with *cinematic scrolls, 3D experiences, unexpected interactions*. The cover frame shows a flat crimson background, an **engraved / etched black-and-white illustration** (a hand pouring a yellow drink from a shaker into a glass) animated by scroll, a **white dot cursor**, and an outlined **"EXPERIENCE" pill** in the top right. That is the visual language copied here: flat saturated colour fields, etched line art, scroll-scrubbed motion, a custom dot cursor, an Experience button.
+  (The video file itself could not be downloaded: TikTok's CDN needs session cookies. Only the cover frame and caption were seen.)
+- **"The online novel"**: ethanxu.dev did not host the novel. It only mentions it on the Webnovels & anime interest page. The chapter list comes from the Reverend Insanity fandom wiki's [Volumes](https://reverend-insanity.fandom.com/wiki/Volumes) page (official English titles for all 2,334 chapters, plus summaries for about 40 of them). Readers are sent to [Webnovel](https://www.webnovel.com/book/7996858406002505) for the actual text.
+
+## 2. Copyright rule (keep to this)
+
+The novel (蛊真人 by Gu Zhen Ren) and its English translation are copyrighted. **Never put chapter text on the site.** What is allowed and used:
+- chapter **titles** (short, factual),
+- **summaries written in our own words** (arcs, volumes, chapter beats), fact-checked against the wiki,
+- original artwork (every illustration is hand-coded SVG; nothing is traced or copied),
+- links out to Webnovel to read.
+
+The wiki's own summaries are CC BY-SA. `tools/wiki-summaries.json` holds them as a *fact source only*. It is git-ignored, so never commit or publish it, and never paste its sentences into `story.js`.
+
+## 3. File map
+
+All of it is static and hand-written. There is no build step for this folder: `tools/build.mjs` at the repo root does not touch it, and it is not copied into the `/home/` and `/root/` site copies.
+
+```
+reverend-insanity/
+  index.html            landing: loader → scroll-scrubbed opening → 6 pinned volume panels → The climb → Cast → Atlas → credits
+  chapter/index.html    the chapter viewer shell (one page, ?n=N picks the chapter, pushState between chapters)
+  ri.css                every style for both pages: tokens, cursor, motif animations, viewer, landing
+  data/titles.js        window.RI_TITLES: 2,334 titles (generated, see tools/fetch_titles.py)
+  data/story.js         window.RI_STORY: volumes, arcs, climb, rebirths, cast, beats (hand-written)
+  js/motifs.js          window.RI_MOTIFS: the etched SVG illustration library + keyword→motif picker + live eye/dragon animation
+  js/fx.js              window.RI_FX: canvas particle "weather" (rain, snow, embers, stars, motes, petals, blood, bubbles, ash, leaves, lightning)
+  js/sound.js           window.RI_SOUND: Web Audio synth (ambient bed, beat plucks, whoosh, gong, rewind tape-stop). Off by default
+  js/common.js          window.RI: lookups (volumeOf, arcOf, sceneOf, themeFor), reading progress in localStorage, custom cursor
+  js/chapter.js         the viewer: render, beats, wipe transitions, scrubber, keyboard, swipe, hold-to-rewind, cinema mode, sound wiring
+  js/landing.js         the landing: loader, hero canvas, volume scrubbing, climb chart, cast strips, atlas grid + search
+  tools/fetch_titles.py regenerates data/titles.js and tools/wiki-summaries.json from the wiki API (uses curl)
+  tools/shot.mjs        Playwright screenshots + console errors for any list of pages/scroll positions
+  tools/interact.mjs    Playwright walk-through of the viewer (beats, wake, arrows, hold-rewind, scrubber, back, rebirth mark, cinema, sound)
+  PROGRESS.md           this file
+```
+
+Script order matters on both pages: `titles.js → story.js → motifs.js → fx.js → (sound.js) → common.js → page script`.
+
+**Cache-busting:** assets are loaded with `?v=1`. When you change any CSS/JS/data file, bump its `?v=` in **both** `index.html` and `chapter/index.html`, or returning visitors get stale files.
+
+## 4. Data model (`data/story.js`)
+
+| Key | What | Notes |
+|---|---|---|
+| `volumes[6]` | `n, han, from, to, title, short, bg, ink, paper, accent, motif, fx, line, blurb` | Colours drive the whole theme. `han` = Chinese volume name, shown vertically in the viewer. Ranges use Webnovel numbering: 1–199, 200–405, 406–649, 650–1021, 1022–1966, 1967–2334 |
+| `arcs[51]` | `from, to, name, motif, fx, blurb` | Must be contiguous and cover 1–2334 (check with the snippet in §8). Arc boundaries were drawn from the chapter titles + the wiki's per-volume biography of Fang Yuan |
+| `climb[]` | `n, rank, label, gap?` | Fang Yuan's rank, only from chapters whose **titles** name a breakthrough. `gap: true` = dashed line, step not pinned to a chapter (rank five, rank eight). Rank eight is deliberately not marked: no title pins it |
+| `rebirths[]` | `n, label` | Spring Autumn Cicada rewinds: 1, 196, 399, 970. Shown as cicadas on the climb chart and the viewer's timeline |
+| `cast[]` | `name, match?, role` | Strips are computed at runtime from title mentions (regex on the name) |
+| `beats{n: {scene?, fx?, beats[]}}` | hand-written lines, shown one at a time | **39 chapters so far**: 1–32, 200, 201, 342–346. These are the only chapters with a wiki summary to check against |
+
+**Scene resolution** (`RI.sceneOf(n)`): beats' `scene` → first keyword match in the title (`KEYWORDS` in motifs.js, order matters) → the arc's `motif`. Weather: beats' `fx` → title keyword (snow/rain/blood/stars/fire/lightning) → arc `fx` → volume `fx`.
+
+**Theme** (`RI.themeFor(n)`): volume colours, with the background nudged lighter or darker per arc so arcs read as distinct bands.
+
+## 5. Design system
+
+- **Fonts**: Bodoni Moda (display, titles, numerals), Space Grotesk (UI/body), Noto Serif SC (Chinese: 蛊, volume names, seal).
+- **Volume palettes**: I crimson `#d40f16` + wine yellow · II jade `#0e6a58` + bone · III saffron `#e9a514` + sun red · IV ultramarine `#1d2fb0` + star cyan · V violet `#55168a` + gold · VI bone `#ebe2cc` + blood red (VI is pale, so on light backgrounds it is drawn in its accent; see `tickColor` and the atlas stroke).
+- **Etching**: `etch(d, {box, angle, gap, shade})` in motifs.js fills a path with paper, clips parallel burin lines inside it (stroke width follows a shading profile: `flat, left, right, round, dark, light, bottom`), then outlines it. `fade()` masks ground layers (waves, plains) so they dissolve instead of ending in a box.
+- **Motifs (25)**: cicada, wine (jar pouring into a cup, a nod to the reference video), moon, mountain, wolf, lotus, blade, skull, river, raft, crane, toad, coins, eye (follows the cursor), lightning, sun, stars, hand, door, mask, fire, blood, dragon (JS-undulated), throne, worm. `snow` reuses mountain. Each has idle CSS animations and an `.is-act` "wake" animation.
+- **Weather (11)**: in fx.js. Particles avoid the pointer; `burst()` throws sparks; `rewind(true)` runs them backwards.
+- **Cursor**: white disc + trailing dot, labels from `data-cursor`, fills a ring while you hold to rewind. Hidden on touch.
+
+## 6. Interactions (all built and tested)
+
+Viewer (`/chapter/?n=N`):
+- kinetic title (words rise in), beats typed in per character; **Space / ↓ / click / wheel** = next beat, **↑** = previous
+- **← →**, the round buttons, horizontal **swipe**, or the **timeline scrubber** (drag/click, keyboard on focus: arrows, PageUp/Down, Home/End) change chapter with a colour wipe from the pointer
+- **click the art** (or `W`) to wake it: motif animation + spark burst + screen shake for violent motifs + gong
+- **hold anywhere** (or hold `R`) ~1.1 s = Spring Autumn Cicada rewind to the previous chapter (sepia, reversed animations, particles run backwards, tape-stop sound)
+- **Experience** (or `C`) = cinema mode: plays beats and chapters by itself with a progress bar
+- **Sound** toggle: synthesized only, remembered; needs a click before audio can start
+- red seal stamp with the chapter in Chinese numerals (第十三章), small seeded tilt per chapter
+- arc strip of clickable cells, read marks on the timeline, cicada marks at rebirths
+- reading progress (seen chapters as a hex bitset + last chapter) in `localStorage` key `ri-motion-v1`
+
+Landing:
+- loader counting 500 → 0, then a ~5-screen scrubbed opening: last stand + ring of torches closing in → "He has one Gu left" + cicada → white flash → time tunnel with "years rewound" counter → red flood + rain → title + CTAs (Continue appears if you have read before)
+- six pinned volume panels: background colour follows the scroll; each motif is scrubbed (wine fills the cup, raft drifts, sun rises and rays turn, constellation draws, river flows, pagoda tiers stack); **spoiler shields** blur volumes past your reading progress
+- The climb (rank step chart, draws in on view, clickable points), Cast (title-mention strips, clickable ticks), Atlas (2,334-cell canvas grid with hover titles, click to open, search, filters: all / has beats / unread / per volume, random)
+
+## 7. Status
+
+Done:
+- [x] Landing page with all sections above
+- [x] Viewer for every chapter 1–2334 (titles, arcs, scenes, weather for all; hand-written beats for 39)
+- [x] 51 arcs with blurbs, 6 volume blurbs, climb, rebirths, cast
+- [x] Sound, cinema mode, rewind, cursor, seal, mobile layout (checked at 390×844)
+- [x] Linked from `/interests/webnovels-anime/` (new `links` field on interest chapters in `src/interests.json`, rendered by `tools/build.mjs`)
+- [x] No console errors on either page (Playwright)
+
+Next (in rough priority):
+- [ ] **More beats.** Only chapters with a checkable source get beats. The wiki has no more per-chapter summaries. Possible sources: wiki character/Gu pages that cite chapters (`list=exturlusage&euquery=boxnovel.com/novel/reverend-insanity/chapter-` lists which pages cite which chapter; citations are sparse), or the owner reading and noting chapters. Never invent events for a chapter.
+- [ ] Per-arc "story so far" beats on each arc's first chapter (arc-level facts are well sourced)
+- [ ] More motifs for common title words that fall back to the arc default today (e.g. a tribe/yurt, a spear, a book, a gourd, a furnace with Gu, a land spirit)
+- [ ] OG image (a screenshot of the title frame) for link previews
+- [ ] Optional: per-chapter static pages (`/reverend-insanity/chapter/13/`) for SEO; today it's `?n=13`
+- [ ] Maybe: a deeper, scroll-scrubbed "director's cut" for the first arc (1–6), one pinned scene per beat
+
+## 8. How to work on it
+
+Preview (from the repo root):
+```sh
+python3 -m http.server 8765 --bind 127.0.0.1     # then open http://127.0.0.1:8765/reverend-insanity/
+```
+Screenshots + console errors (needs `playwright-core` in some scratch folder: `npm i playwright-core@1.49.1`; uses the installed Google Chrome):
+```sh
+node reverend-insanity/tools/shot.mjs out "ch1|/reverend-insanity/chapter/?n=1" "hero|/reverend-insanity/|1440|900|#intro@0.95" "m|/reverend-insanity/chapter/?n=5|390|844"
+node reverend-insanity/tools/interact.mjs out
+```
+(spec = `name|url|width|height|selector@fraction-of-its-scroll|waitMs`. ESM resolves packages next to the script, so **copy the two .mjs files into the scratch folder that has `node_modules/playwright-core`** and run them there; the server address can be changed with `RI_BASE=`.)
+
+Check arcs cover every chapter:
+```sh
+node -e "global.window={};require('./reverend-insanity/data/story.js');let p=0;for(const a of window.RI_STORY.arcs){if(a.from!==p+1)console.log('gap at',a);p=a.to}console.log('last',p)"
+```
+Add beats for a chapter: add `N: { scene: 'motif', fx: 'weather', beats: ['…', '…'] }` to `beats` in story.js (3–5 short lines, our own words, each a single moment), then bump `?v=`.
+
+Deploy: commit and push to `main` of `EthanXu07/EthanXu07.github.io` (GitHub Pages, custom domain via `CNAME`). No build needed for this folder; run `node tools/build.mjs` only if `src/` changed.
+
+## 9. Gotchas
+
+- `.ri-pill` sets `display: inline-flex`, so a global `[hidden] { display: none !important }` is needed for hidden pills.
+- SVG CSS transforms rely on `transform-box: view-box` (set on every motif child); `.ri-pulse` and friends switch to `fill-box`.
+- Volume scrubbing on the landing sets inline `animation: none` on the parts it drives. That's intentional.
+- `common.js` must load after `motifs.js` (sceneOf calls `RI_MOTIFS.pick`).
+- macOS python.org builds lack SSL certificates, so the fetch script shells out to `curl`.
+- The beat text is split into per-character spans *inside per-word nowrap spans*; splitting characters alone breaks words across lines.
+
+## 10. Session log
+
+- **2026-12-03 · session 1.** Read the reference video (cover frame + caption), found the novel's chapter data on the fandom wiki, built everything in §3, wrote 51 arcs + 39 chapters of beats, added climb/rebirths/cast, sound, cinema mode, rewind, seal. Verified with Playwright at 1440×900 and 390×844 (no console errors; beats, wake, arrows, hold-rewind 3→2, scrubber, back button, rebirth mark, cinema auto-advance, sound toggle all pass). Linked from the webnovels interest page. Pushed to `main`.

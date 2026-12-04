@@ -558,7 +558,7 @@ interests.forEach((it, i) => {
   const next = interests[(i + 1) % interests.length];
   // A chapter: optional photo with caption (and credit when the licence asks for one), then the text.
   // Photos keep their own proportions (`imageSize` = [w, h]); nothing is cropped or stretched.
-  // `after` paragraphs follow the list.
+  // `after` paragraphs follow the list; `links` adds buttons under the chapter (e.g. /reverend-insanity/).
   const sections = it.sections.map((s, n) => `        <section class="interest-section chapter${s.image ? ' has-fig' : ''}">${s.image ? `
           <figure class="chapter-fig">
             <img src="${esc(s.image)}" alt="${esc(s.alt || s.caption)}" loading="lazy" width="${(s.imageSize || [960, 640])[0]}" height="${(s.imageSize || [960, 640])[1]}">
@@ -571,7 +571,8 @@ interests.forEach((it, i) => {
             <ul class="chapter-list">
 ${s.list.map((t) => `              <li>${esc(t)}</li>`).join('\n')}
             </ul>` : ''}${s.after ? `
-            ${[].concat(s.after).map((t) => `<p class="chapter-after">${esc(t)}</p>`).join('\n            ')}` : ''}
+            ${[].concat(s.after).map((t) => `<p class="chapter-after">${esc(t)}</p>`).join('\n            ')}` : ''}${s.links ? `
+            <p class="chapter-links">${s.links.map((l) => `<a class="btn btn-sm" href="${esc(l.url)}">${esc(l.label)} →</a>`).join(' ')}</p>` : ''}
           </div>
         </section>`).join('\n');
   const gallery = it.gallery.map((g, n) =>
