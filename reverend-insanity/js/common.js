@@ -5,6 +5,16 @@
   const BOOK_URL = 'https://www.webnovel.com/book/7996858406002505';
   const KEY = 'ri-motion-v1';
 
+  const MARKS = window.RI_MARKS || {};
+  const MARK_NS = Object.keys(MARKS).map(Number).sort((a, b) => a - b);
+  // The latest key moment at or before chapter n inside the same arc (so it never leaks the previous arc), and the next one after n
+  function markFor(n) {
+    const arc = arcOf(n);
+    let at = 0;
+    for (const m of MARK_NS) { if (m > n) break; if (m >= arc.from) at = m; }
+    const next = MARK_NS.find((m) => m > n) || 0;
+    return { at, text: at ? MARKS[at] : '', next };
+  }
   const volumeOf = (n) => S.volumes.find((v) => n >= v.from && n <= v.to) || S.volumes[0];
   const arcOf = (n) => S.arcs.find((a) => n >= a.from && n <= a.to) || S.arcs[0];
   const clamp = (n) => Math.max(1, Math.min(TOTAL, n | 0));
@@ -95,5 +105,5 @@
     };
   }
 
-  window.RI = { S, T, TOTAL, BOOK_URL, volumeOf, arcOf, clamp, roman, esc, sceneOf, themeFor, applyTheme, markSeen, progress, chapterUrl, cursor };
+  window.RI = { S, T, TOTAL, MARKS, markFor, BOOK_URL, volumeOf, arcOf, clamp, roman, esc, sceneOf, themeFor, applyTheme, markSeen, progress, chapterUrl, cursor };
 })();

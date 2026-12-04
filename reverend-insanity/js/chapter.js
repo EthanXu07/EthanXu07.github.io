@@ -1,7 +1,7 @@
 // The chapter viewer: /reverend-insanity/chapter/?n=1 … ?n=2334
 // One animated scene per chapter. Chapters change in place (history.pushState) with a colour wipe.
 (function () {
-  const { S, T, TOTAL, BOOK_URL, volumeOf, arcOf, clamp, roman, esc, sceneOf, themeFor, applyTheme, markSeen, progress, chapterUrl } = window.RI;
+  const { S, T, TOTAL, MARKS, markFor, BOOK_URL, volumeOf, arcOf, clamp, roman, esc, sceneOf, themeFor, applyTheme, markSeen, progress, chapterUrl } = window.RI;
   const $ = (id) => document.getElementById(id);
   const stage = $('stage'), num = $('num'), han = $('han');
   const fx = new window.RI_FX($('fx'));
@@ -37,7 +37,10 @@
     document.title = `Ch. ${n} · ${title} · Reverend Insanity in motion`;
     num.textContent = n;
     han.textContent = vol.han || '';
-    beats = data ? data.beats : [];
+    // Hand-written beats first; otherwise the arc's latest key moment ("story so far"), clearly labelled with its chapter
+    const mk = data ? null : markFor(n);
+    beats = data ? data.beats : (mk && mk.at ? [mk.text] : []);
+    const beatKicker = data ? 'This chapter' : mk && mk.at ? (mk.at === n ? 'Key moment · this chapter' : `Story so far · from <a href="${chapterUrl(mk.at)}" data-n="${mk.at}">ch. ${mk.at}</a>`) : '';
     beat = Math.min(withBeat, Math.max(0, beats.length - 1));
 
     const words = title.split(/\s+/).map((w, i) => `<span class="w"><span style="--i:${i}">${esc(w)}</span></span>`).join(' ');
@@ -58,14 +61,15 @@
         <h1 class="cv-title">${words}</h1>
         ${beats.length ? `
           <div class="cv-beats" id="beats" data-cursor="next">
-            <p class="cv-beat" id="beat-text"></p>
+            <p class="cv-beat-k">${beatKicker}</p>
+            <p class="cv-beat${data ? '' : ' is-mark'}" id="beat-text"></p>
             <div class="cv-steps" id="steps">${beats.map((_, i) => `<button class="cv-step" type="button" data-b="${i}" aria-label="Beat ${i + 1} of ${beats.length}"></button>`).join('')}<span class="cv-hint" id="beat-hint"></span></div>
           </div>` : ''}
         <div class="cv-arc">
           <span class="cv-tag">Arc · ${esc(arc.name)} · ${pos} of ${arcLen}</span>
           <p>${esc(arc.blurb)}</p>
           ${arcBar ? `<div class="cv-arc-bar" aria-label="Chapters in this arc">${arcBar}</div>` : ''}
-          ${beats.length ? '' : `<p style="opacity:.75;font-size:.88rem">No beats written for this chapter yet, so the scene is drawn from its title and its arc.</p>`}
+          ${data ? '' : `<p class="cv-note">${mk && mk.next ? `Next key moment: <a href="${chapterUrl(mk.next)}" data-n="${mk.next}">ch. ${mk.next}</a> · ` : ''}The scene is drawn from the title; only some chapters have hand-written beats.</p>`}
         </div>
         <div class="cv-links">
           <a class="ri-pill" href="${BOOK_URL}" target="_blank" rel="noopener" data-cursor="read">Read it on Webnovel ↗</a>
@@ -308,6 +312,7 @@
   $('marks').addEventListener('pointerdown', (e) => e.stopPropagation());
   $('marks').addEventListener('click', (e) => { const a = e.target.closest('a'); if (a) { e.preventDefault(); e.stopPropagation(); go(+a.dataset.n, { x: e.clientX, y: e.clientY }); } });
 
+  addEventListener('scroll', () => document.querySelector('.ri-bar').classList.toggle('solid', scrollY > 40), { passive: true });
   history.replaceState({ n }, '', chapterUrl(n));
   render();
 })();

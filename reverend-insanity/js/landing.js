@@ -1,6 +1,6 @@
 // Landing page: a scroll-scrubbed opening, one pinned panel per volume, and the atlas of all chapters.
 (function () {
-  const { S, T, TOTAL, volumeOf, arcOf, roman, esc, themeFor, applyTheme, progress, chapterUrl } = window.RI;
+  const { S, T, TOTAL, MARKS, volumeOf, arcOf, roman, esc, themeFor, applyTheme, progress, chapterUrl } = window.RI;
   const $ = (id) => document.getElementById(id);
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   window.RI.cursor();
@@ -220,6 +220,7 @@
       drawGrid();
     }
     dots.forEach((d) => d.setAttribute('aria-current', d.dataset.for === active));
+    document.querySelector('.ri-bar').classList.toggle('solid', hr.bottom < 0 && theme === 'atlas');
     requestAnimationFrame(loop);
   }
   requestAnimationFrame(loop);
@@ -288,14 +289,15 @@
   const grid = $('grid'), gg = grid.getContext('2d'), gtip = $('gtip'), search = $('search'), results = $('results');
   const beatSet = new Set(Object.keys(S.beats).map(Number));
   let filter = 'all', query = '', cells = [], matches = null;
-  const FILTERS = [['all', 'All'], ['beats', '★ Has beats'], ['unread', 'Unread'], ...S.volumes.map((v) => ['v' + v.n, 'Vol. ' + roman(v.n)])];
+  const markSet = new Set(Object.keys(MARKS).map(Number));
+  const FILTERS = [['all', 'All'], ['beats', '★ Has beats'], ['marks', '◆ Key moments'], ['unread', 'Unread'], ...S.volumes.map((v) => ['v' + v.n, 'Vol. ' + roman(v.n)])];
   $('chips').innerHTML = FILTERS.map(([k, l]) => `<button class="lp-chip" type="button" data-f="${k}" aria-pressed="${k === 'all'}">${l}</button>`).join('');
   $('chips').addEventListener('click', (e) => {
     const b = e.target.closest('[data-f]'); if (!b) return;
     filter = b.dataset.f; document.querySelectorAll('.lp-chip').forEach((c) => c.setAttribute('aria-pressed', c === b)); drawGrid(); listResults();
   });
   const pct = Math.round((prog.count / TOTAL) * 1000) / 10;
-  $('stats').innerHTML = `<span><b>${TOTAL.toLocaleString()}</b>chapters</span><span><b>${S.arcs.length}</b>arcs</span><span><b>${beatSet.size}</b>with beats</span><span><b>${prog.count}</b>opened by you (${pct}%)</span>`;
+  $('stats').innerHTML = `<span><b>${TOTAL.toLocaleString()}</b>chapters</span><span><b>${S.arcs.length}</b>arcs</span><span><b>${beatSet.size}</b>with beats</span><span><b>${markSet.size}</b>key moments</span><span><b>${prog.count}</b>opened by you (${pct}%)</span>`;
 
   function layout() {
     const w = grid.parentElement.clientWidth - 20;
@@ -313,6 +315,7 @@
   const passes = (c) => {
     if (matches && !matches.has(c)) return false;
     if (filter === 'beats') return beatSet.has(c);
+    if (filter === 'marks') return markSet.has(c);
     if (filter === 'unread') return !prog.set[c];
     if (filter[0] === 'v') return volumeOf(c).n === +filter.slice(1);
     return true;
@@ -329,6 +332,7 @@
       if (volumeOf(c).n === 6) { gg.strokeStyle = ink; gg.lineWidth = 1; gg.strokeRect(q.x + pad + 0.5, q.y + pad + 0.5, q.s - pad * 2 - 1, q.s - pad * 2 - 1); }
       if (on && prog.set[c]) { gg.fillStyle = ink; gg.beginPath(); gg.arc(q.x + q.s / 2, q.y + q.s / 2, q.s * 0.16, 0, 7); gg.fill(); }
       if (on && beatSet.has(c)) { gg.fillStyle = volumeOf(c).accent; gg.fillRect(q.x + q.s * 0.62, q.y + pad, q.s * 0.3, q.s * 0.3); }
+      if (on && markSet.has(c) && !beatSet.has(c)) { gg.fillStyle = ink; gg.beginPath(); gg.moveTo(q.x + pad, q.y + q.s - pad); gg.lineTo(q.x + pad + q.s * 0.34, q.y + q.s - pad); gg.lineTo(q.x + pad, q.y + q.s - pad - q.s * 0.34); gg.fill(); }
       if (c === hoverC) { gg.globalAlpha = 1; gg.strokeStyle = ink; gg.lineWidth = 2; gg.strokeRect(q.x + 1, q.y + 1, q.s - 2, q.s - 2); }
       if (c === prog.last) { gg.globalAlpha = 1; gg.strokeStyle = ink; gg.lineWidth = 2.5; gg.strokeRect(q.x + 0.5, q.y + 0.5, q.s - 1, q.s - 1); }
     }
@@ -344,7 +348,7 @@
     if (c !== hoverC) { hoverC = c; drawGrid(); }
     if (!c) { gtip.style.opacity = 0; return; }
     const r = grid.getBoundingClientRect(), wr = grid.parentElement.getBoundingClientRect();
-    gtip.innerHTML = `<b>Ch. ${c} · ${esc(arcOf(c).name)}</b>${esc(T[c - 1])}${beatSet.has(c) ? ' ★' : ''}`;
+    gtip.innerHTML = `<b>Ch. ${c} · ${esc(arcOf(c).name)}</b>${esc(T[c - 1])}${beatSet.has(c) ? ' ★' : ''}${markSet.has(c) && !beatSet.has(c) ? `<br><i>◆ ${esc(MARKS[c])}</i>` : ''}`;
     gtip.style.left = Math.max(120, Math.min(wr.width - 120, e.clientX - wr.left)) + 'px';
     gtip.style.top = (e.clientY - wr.top) + 'px'; gtip.style.opacity = 1;
     void r;
