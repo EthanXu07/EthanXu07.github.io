@@ -58,7 +58,7 @@
   window.RI_MOTIFS.animate(volHost);
 
   // side dots
-  const sections = [['intro', 'Opening'], ...S.volumes.map((v) => [`vol-${v.n}`, `Vol. ${roman(v.n)}`]), ['climb', 'The climb'], ['cast', 'Cast'], ['atlas', 'Every chapter']];
+  const sections = [['intro', 'Opening'], ...S.volumes.map((v) => [`vol-${v.n}`, `Vol. ${roman(v.n)}`]), ['world', 'The world'], ['climb', 'The climb'], ['cast', 'Cast'], ['atlas', 'Every chapter']];
   $('dots').innerHTML = sections.map(([id, label]) => `<a href="#${id}" data-for="${id}" aria-label="${label}"><span>${label}</span></a>`).join('');
 
   // ---------------------------------------------------------------- the hero, drawn on a canvas and scrubbed by scroll
@@ -211,7 +211,7 @@
       if (r.top < vh * 0.6 && r.bottom > vh * 0.3 && !sec.classList.contains('in')) { sec.classList.add('in'); sec.querySelector('.ri-motif')?.classList.add('ri-draw'); }
       if (r.bottom > 0 && r.top < vh) scrubVolume(sec, -r.top / (r.height - vh));
     }
-    for (const id of ['climb', 'cast', 'atlas']) if ($(id).getBoundingClientRect().top < vh * 0.55) { theme = 'atlas'; active = id; }
+    for (const id of ['world', 'climb', 'cast', 'atlas']) if ($(id).getBoundingClientRect().top < vh * 0.55) { theme = 'atlas'; active = id; }
     if (theme !== lastTheme) {
       lastTheme = theme;
       if (theme === 'dark') applyTheme(DARK);
@@ -225,6 +225,34 @@
     requestAnimationFrame(loop);
   }
   requestAnimationFrame(loop);
+
+  // ---------------------------------------------------------------- the world: an interactive map of the five regions
+  (function world() {
+    const map = $('world-map'), info = $('world-info');
+    map.innerHTML = window.RI_MOTIFS.svg('regions', 5);
+    const svg = map.querySelector('svg');
+    window.RI_MOTIFS.animate(map);
+    const show = (key) => {
+      const r = S.regions.find((x) => x.key === key); if (!r) return;
+      const hits = []; T.forEach((t, i) => { if (r.match.test(t)) hits.push(i + 1); });
+      const arcs = r.arcs.map((f) => S.arcs.find((a) => a.from === f)).filter(Boolean);
+      info.innerHTML = `<p class="lp-world-han">${esc(r.han)}</p><h3>${esc(r.name)}</h3><p>${esc(r.blurb)}</p>` +
+        (arcs.length ? `<p class="lp-world-k">Arcs set here</p><div class="lp-arcs">${arcs.map((a) => `<a href="${chapterUrl(a.from)}">${esc(a.name)}</a>`).join('')}</div>` : '') +
+        `<p class="lp-world-k">${hits.length} chapter title${hits.length === 1 ? '' : 's'} name it</p><ul class="lp-world-list">${hits.slice(0, 14).map((c) => `<li><a href="${chapterUrl(c)}"><b>${c}</b> ${esc(T[c - 1])}</a></li>`).join('')}${hits.length > 14 ? `<li>…and ${hits.length - 14} more (search the atlas)</li>` : ''}</ul>`;
+      svg.querySelectorAll('.ri-region').forEach((g) => g.classList.toggle('on', g.dataset.r === key));
+      info.classList.remove('flip'); void info.offsetWidth; info.classList.add('flip');
+    };
+    let cur = 'south';
+    svg.querySelectorAll('.ri-region').forEach((g) => {
+      g.setAttribute('tabindex', '0'); g.setAttribute('role', 'button');
+      const r = S.regions.find((x) => x.key === g.dataset.r); g.setAttribute('aria-label', r ? r.name : g.dataset.r);
+      g.addEventListener('pointerenter', () => { if (g.dataset.r !== cur) { cur = g.dataset.r; show(cur); } });
+      g.addEventListener('click', () => { cur = g.dataset.r; show(cur); svg.classList.remove('is-act'); void svg.getBoundingClientRect(); svg.classList.add('is-act'); });
+      g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); cur = g.dataset.r; show(cur); } });
+    });
+    show(cur);
+    new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { svg.classList.add('ri-draw'); o.disconnect(); } }, { threshold: 0.3 }).observe(map);
+  })();
 
   // ---------------------------------------------------------------- the climb: Fang Yuan's rank over the whole novel
   (function climb() {

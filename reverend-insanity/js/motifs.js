@@ -623,6 +623,51 @@
       `<g data-swarm="1">${bugs}</g>`;
   };
 
+  // ---------------------------------------------------------------- The five regions as an engraved disc map, walls between them
+  M.regions = () => {
+    const C = 200, R = 170, r0 = 62;
+    // four outer regions as ring sectors: north (top), east (right), south (bottom), west (left)
+    const sector = (a0, a1) => {
+      const p = (a, rr) => `${r2(C + Math.cos(a) * rr)},${r2(C + Math.sin(a) * rr)}`;
+      return `M${p(a0, r0)} L${p(a0, R)} A${R},${R} 0 0,1 ${p(a1, R)} L${p(a1, r0)} A${r0},${r0} 0 0,0 ${p(a0, r0)} Z`;
+    };
+    const Q = Math.PI / 4, regs = [
+      [-3 * Q, -Q, 0, '北', 'ri-reg-n'], [-Q, Q, 90, '东', 'ri-reg-e'], [Q, 3 * Q, 45, '南', 'ri-reg-s'], [3 * Q, 5 * Q, -45, '西', 'ri-reg-w'],
+    ];
+    let out = `<g class="ri-spin-slow" style="transform-origin:200px 200px"><circle cx="200" cy="200" r="186" fill="none" stroke="var(--ink)" stroke-width="1.2" stroke-dasharray="2 7"/></g>` + glow(200, 200, 190);
+    regs.forEach(([a0, a1, ang, ch, cls], i) => {
+      const mid = (a0 + a1) / 2;
+      out += `<g class="${cls} ri-region" data-r="${['north', 'east', 'south', 'west'][i]}" style="--d:${i * 0.5}s">` + etch(sector(a0 + 0.04, a1 - 0.04), { box: [30, 30, 340, 340], angle: ang, gap: 4 + i, shade: ['left', 'right', 'bottom', 'round'][i] }) +
+        `<text x="${r2(C + Math.cos(mid) * 118)}" y="${r2(C + Math.sin(mid) * 118 + 12)}" text-anchor="middle" font-family="serif" font-size="34" font-weight="700" fill="var(--ink)">${ch}</text></g>`;
+    });
+    // regional walls
+    [-3 * Q, -Q, Q, 3 * Q].forEach((a) => { out += `<path class="ri-wall" d="M${r2(C + Math.cos(a) * r0)},${r2(C + Math.sin(a) * r0)} L${r2(C + Math.cos(a) * R)},${r2(C + Math.sin(a) * R)}" stroke="var(--ink)" stroke-width="7" stroke-linecap="round"/>`; });
+    out += `<g class="ri-region ri-reg-c" data-r="central">` + etch(circ(C, C, r0 - 6), { box: [C - r0, C - r0, 2 * r0, 2 * r0], angle: 30, gap: 3.2, shade: 'round', fill: 'var(--accent)' }) +
+      `<text x="200" y="214" text-anchor="middle" font-family="serif" font-size="40" font-weight="700" fill="var(--ink)">中</text></g>`;
+    // a traveller's path crossing regions
+    out += `<path class="ri-route" d="M118,300 C150,250 120,200 160,170 S250,120 286,150 S300,250 262,288" fill="none" stroke="var(--accent)" stroke-width="3" stroke-dasharray="6 6"/>` +
+      `<circle class="ri-traveller" r="7" fill="var(--paper)" stroke="var(--ink)" stroke-width="2.4"><animateMotion dur="9s" repeatCount="indefinite" path="M118,300 C150,250 120,200 160,170 S250,120 286,150 S300,250 262,288"/></circle>`;
+    return out;
+  };
+
+  // ---------------------------------------------------------------- A horned demon mask with burning eyes
+  M.demon = () => {
+    const face = 'M200,92 C262,92 300,136 300,196 C300,262 260,320 200,334 C140,320 100,262 100,196 C100,136 138,92 200,92 Z';
+    const hornL = 'M128,128 C104,92 98,56 116,24 C120,60 140,90 160,108 Z';
+    const hornR = 'M272,128 C296,92 302,56 284,24 C280,60 260,90 240,108 Z';
+    const flame = (x, cls) => `<path class="${cls}" d="M${x - 16},180 C${x - 20},160 ${x - 6},150 ${x},132 C${x + 6},150 ${x + 20},160 ${x + 16},180 Z" fill="var(--accent)" stroke="var(--ink)" stroke-width="1.8"/>`;
+    return glow(200, 200, 180, 'ri-pulse') + `<g class="ri-demon">` +
+      etch(hornL, { box: [98, 24, 62, 104], angle: 20, gap: 2.6, shade: 'left' }) + etch(hornR, { box: [240, 24, 62, 104], angle: -20, gap: 2.6, shade: 'right' }) +
+      etch(face, { box: [100, 92, 200, 242], angle: 0, gap: 3.6, shade: 'round' }) +
+      `<path d="M126,170 L182,188 L174,204 L130,194 Z M274,170 L218,188 L226,204 L270,194 Z" fill="var(--ink)"/>` +
+      flame(156, 'ri-flame-b') + flame(244, 'ri-flame-c') +
+      `<circle class="ri-eye-glint" cx="158" cy="192" r="5" fill="var(--accent)"/><circle class="ri-eye-glint" cx="242" cy="192" r="5" fill="var(--accent)"/>` +
+      `<path d="M188,212 L200,240 L212,212" fill="none" stroke="var(--ink)" stroke-width="3"/>` +
+      `<path class="ri-jaw" d="M146,262 Q200,300 254,262 L246,284 Q200,312 154,284 Z" fill="var(--ink)"/>` +
+      `<path d="M162,266 l8,14 l8,-12 l8,14 l8,-12 l8,14 l8,-12 l8,14 l8,-12 l8,14" fill="none" stroke="var(--paper)" stroke-width="2.4"/>` +
+      `<text x="200" y="134" text-anchor="middle" font-family="serif" font-size="30" font-weight="700" fill="var(--ink)">魔</text></g>`;
+  };
+
   // Keyword → motif for chapters without a hand-picked scene. First match wins, so order matters.
   const KEYWORDS = [
     ['cicada', /spring autumn|cicada|rebirth|rebirths|time path|river of time|regret/i],
@@ -643,7 +688,9 @@
     ['formation', /formation|array|seal|convention/i],
     ['tree', /tree|forest|wood|bamboo|vine|grass|fruit|seed|garden|revival|life/i],
     ['sun', /sun|yang|giant sun|desert|plain/i],
+    ['regions', /world|region|central continent|southern border|northern plains|eastern sea|western desert|continent|five regions/i],
     ['heaven', /heavenly court|palace|emperor|court\b/i],
+    ['demon', /\bdemon|demonic|devil|insanity/i],
     ['stars', /star|dream|constellation|sky|heaven|venerable/i],
     ['fire', /fire|flame|burn|blazing|refin|furnace/i],
     ['blood', /blood|crimson|red/i],

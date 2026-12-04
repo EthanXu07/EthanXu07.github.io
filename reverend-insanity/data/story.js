@@ -133,6 +133,20 @@ window.RI_STORY = {
     { n: 970, label: 'Rebirth on Yi Tian Mountain' },
   ],
 
+  // The five regions. `arcs` are arcs set there (only where the arc or its titles say so); `match` finds chapter titles naming it.
+  regions: [
+    { key: 'south', name: 'Southern Border', han: '南疆', match: /southern border|southern alliance/i, arcs: [1, 7, 22, 39, 53, 82, 102, 129, 156, 180, 200, 219, 235, 261, 334, 1022, 1211, 1590],
+      blurb: 'Mountains, rival clans, and the Gu Yue village on Qing Mao Mountain where the story starts. Fang Yuan spends the first two volumes here, and comes back wearing another man’s face.' },
+    { key: 'north', name: 'Northern Plains', han: '北原', match: /northern plains?/i, arcs: [426, 459, 496, 548, 601],
+      blurb: 'Endless grassland, tribes on horseback, wolf hordes and the Imperial Court contest. Giant Sun Immortal Venerable’s home, and where Chang Shan Yin rides.' },
+    { key: 'east', name: 'Eastern Sea', han: '东海', match: /eastern sea/i, arcs: [888, 1291],
+      blurb: 'Islands, sea clans and desolate beasts in the deep. Trading conventions, dream realm contests, and the Earth Trench.' },
+    { key: 'west', name: 'Western Desert', han: '西漠', match: /western desert|desert/i, arcs: [],
+      blurb: 'Sand, oases and the zombie alliance’s old inheritance. Fang Yuan passes through on business more than once.' },
+    { key: 'central', name: 'Central Continent', han: '中洲', match: /central continent|central feng/i, arcs: [1698],
+      blurb: 'The heart of the righteous path: the Ten Great Ancient Sects and Heavenly Court. The war on Heavenly Court is fought here.' },
+  ],
+
   // Who matters, and how often their name is in a chapter title (computed from the titles at runtime)
   cast: [
     { name: 'Fang Yuan', role: 'The demon. Reborn at fifteen with five hundred years of memory, and no intention of being good.' },

@@ -205,6 +205,18 @@ button { font: inherit; color: inherit; }
 .is-act .ri-upflow { animation-duration: .35s; } .is-act .ri-fish { animation-duration: 1.4s; }
 .is-act .ri-zap { animation-duration: .6s; } .is-act .ri-float { animation: pulseBig .8s var(--ease); }
 
+.ri-region { animation: regionGlow 6s ease-in-out infinite; animation-delay: var(--d, 0s); }
+@keyframes regionGlow { 0%, 70%, 100% { filter: none; } 80% { filter: drop-shadow(0 0 6px var(--accent)) brightness(1.1); } }
+.ri-wall { stroke-dasharray: 1 0; }
+.ri-route { animation: thread 2s linear infinite; }
+.ri-demon { transform-origin: 200px 220px; animation: demon 4s ease-in-out infinite; }
+@keyframes demon { 50% { transform: scale(1.025) translateY(-3px); } }
+.is-act .ri-region { animation: regionGlow .8s ease-in-out 2; }
+.is-act .ri-wall { animation: wallFlash .6s steps(2) 2; }
+@keyframes wallFlash { 50% { stroke: var(--accent); } }
+.is-act .ri-demon { animation: demonAct .7s var(--ease); }
+@keyframes demonAct { 30% { transform: scale(1.12) rotate(-3deg); } 60% { transform: scale(1.05) rotate(2deg); } }
+
 /* activation (click / tap on the scene) */
 .is-act .ri-spin, .is-act .ri-spin-rev { animation-duration: 1.2s; animation-direction: reverse; }
 .is-act .ri-flap-l, .is-act .ri-flap-r, .is-act .ri-flap-up, .is-act .ri-flap-dn { animation-duration: .18s; }
@@ -515,3 +527,23 @@ a.cv-tag:hover { background: var(--paper); }
 .cv-card-art { position: absolute; left: 50%; top: 50%; width: min(80vmin, 640px); aspect-ratio: 1; transform: translate(-50%, -50%); opacity: .32; z-index: -1; }
 .cv-card-art .ri-motif { width: 100%; height: 100%; }
 @media (prefers-reduced-motion: reduce) { .cv-brush path { stroke-dashoffset: 0; animation: none; } }
+
+/* ---------------------------------------------------------------- the world map */
+.lp-world-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(1rem, 4vw, 3rem); align-items: start; margin-top: 1.6rem; }
+.lp-world-map { aspect-ratio: 1; max-width: 640px; width: 100%; background: var(--paper); border: 2px solid var(--ink); border-radius: 50%; box-shadow: 8px 8px 0 var(--ink); padding: 2%; --bg: #d9cfb6; --accent: #d40f16; }
+.lp-world-map:not(:has(.ri-draw)) .ri-ink, .lp-world-map:not(:has(.ri-draw)) .ri-burin { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.lp-world-map:not(:has(.ri-draw)) .ri-wash { opacity: 0; }
+.lp-world-map .ri-region { cursor: pointer; transition: transform .3s var(--ease), opacity .3s; transform-origin: 200px 200px; outline: none; }
+.lp-world-map svg:has(.ri-region.on) .ri-region:not(.on) { opacity: .45; }
+.lp-world-map .ri-region.on { transform: scale(1.035); filter: drop-shadow(0 0 8px var(--accent)); }
+.lp-world-info { border: 2px solid var(--ink); background: var(--paper); box-shadow: 6px 6px 0 var(--ink); border-radius: 3px; padding: 1.3rem 1.4rem; }
+.lp-world-info.flip { animation: beatIn .5s var(--ease); }
+.lp-world-info h3 { margin: 0; font: 800 clamp(1.8rem, 3.4vw, 2.8rem)/1 var(--display); }
+.lp-world-han { margin: 0 0 .3rem; font: 700 1.4rem/1 var(--han); letter-spacing: .3em; color: var(--accent); }
+.lp-world-info > p { margin: .7rem 0 0; }
+.lp-world-k { font: 700 .66rem/1 var(--ui) !important; letter-spacing: .16em; text-transform: uppercase; margin-top: 1.2rem !important; }
+.lp-world-list { list-style: none; margin: .5rem 0 0; padding: 0; font-size: .9rem; max-height: 16rem; overflow: auto; }
+.lp-world-list li { padding: .25rem 0; border-bottom: 1px dashed color-mix(in srgb, var(--ink) 35%, transparent); }
+.lp-world-list a { text-decoration: none; } .lp-world-list a:hover { text-decoration: underline; }
+.lp-world-list b { display: inline-block; min-width: 3rem; opacity: .65; }
+@media (max-width: 860px) { .lp-world-grid { grid-template-columns: 1fr; } .lp-world-map { max-width: 420px; margin: 0 auto; } }

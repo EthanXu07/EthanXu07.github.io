@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,500..900;1,6..96,500..900&family=Noto+Serif+SC:wght@700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="ri.css?v=5">
+  <link rel="stylesheet" href="ri.css?v=8">
 </head>
 <body>
   <div class="lp-loader" id="loader" aria-hidden="true">
@@ -61,6 +61,15 @@
 
     <div id="volumes"></div>
 
+    <section class="lp-atlas lp-world" id="world" aria-labelledby="world-h">
+      <h2 id="world-h">The world</h2>
+      <p class="lp-atlas-intro">Five regions split by regional walls. Hover or tap a region to see what it is, the arcs set there, and every chapter whose title names it.</p>
+      <div class="lp-world-grid">
+        <div class="lp-world-map" id="world-map"></div>
+        <div class="lp-world-info" id="world-info" aria-live="polite"></div>
+      </div>
+    </section>
+
     <section class="lp-atlas lp-climb" id="climb" aria-labelledby="climb-h">
       <h2 id="climb-h">The climb</h2>
       <p class="lp-atlas-intro">Fang Yuan’s cultivation rank across all 2,334 chapters, from the chapters whose titles name the breakthrough. The cicadas mark the times the story rewinds. Dashed lines are stretches where no title marks the exact step. Click any point to jump to that chapter.</p>
@@ -98,12 +107,12 @@
   <div class="ri-grain" aria-hidden="true"></div>
   <div class="ri-vignette" aria-hidden="true"></div>
 
-  <script src="data/titles.js?v=4"></script>
-  <script src="data/story.js?v=4"></script>
-  <script src="data/marks.js?v=2"></script>
-  <script src="js/motifs.js?v=5"></script>
-  <script src="js/fx.js?v=4"></script>
-  <script src="js/common.js?v=4"></script>
-  <script src="js/landing.js?v=4"></script>
+  <script src="data/titles.js?v=5"></script>
+  <script src="data/story.js?v=6"></script>
+  <script src="data/marks.js?v=3"></script>
+  <script src="js/motifs.js?v=6"></script>
+  <script src="js/fx.js?v=5"></script>
+  <script src="js/common.js?v=5"></script>
+  <script src="js/landing.js?v=6"></script>
 </body>
 </html>

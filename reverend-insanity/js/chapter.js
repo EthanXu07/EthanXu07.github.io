@@ -89,6 +89,16 @@
     curMotif = '';
     const shot0 = data && S.shots[n] ? S.shots[n][beat] : sc.motif;
     swapArt(shot0, null, true);
+    // Montage: chapters without hand-written shots alternate between the title's scene and the key moment's scene
+    clearInterval(montageT);
+    if (!data && mk && mk.at) {
+      let m2 = window.RI_MOTIFS.pick(mk.text);
+      if (m2 === 'worm') m2 = arc.motif;
+      if (m2 !== sc.motif && !reduced) {
+        const pair = [sc.motif, m2]; let k = 0;
+        montageT = setInterval(() => { if (!document.hidden && !holding) swapArt(pair[++k % 2]); }, cinema ? 3300 : 7000);
+      }
+    }
     SND.mood(sc.fx, ROOTS[vol.n - 1]);
     if (beats.length) showBeat(beat, false);
     updateDock();
@@ -97,7 +107,7 @@
   }
 
   // ---------------------------------------------------------------- the art: swap the illustration with an ink draw-in
-  let curMotif = '';
+  let curMotif = '', montageT = 0;
   function swapArt(motif, weather, first = false) {
     const cam = $('cam');
     if (!cam) return;

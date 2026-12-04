@@ -36,7 +36,7 @@ reverend-insanity/
   ri.css                every style for both pages: tokens, cursor, motif animations, viewer, landing
   data/titles.js        window.RI_TITLES: 2,334 titles (generated, see tools/fetch_titles.py)
   data/story.js         window.RI_STORY: volumes, arcs, climb, rebirths, cast, beats (hand-written)
-  data/marks.js         window.RI_MARKS: 775 key moments, chapter → one line, each anchored to the chapter whose title names it
+  data/marks.js         window.RI_MARKS: 935 key moments, chapter → one line, each anchored to the chapter whose title names it
   js/motifs.js          window.RI_MOTIFS: the etched SVG illustration library + keyword→motif picker + live eye/dragon animation
   js/fx.js              window.RI_FX: canvas particle "weather" (rain, snow, embers, stars, motes, petals, blood, bubbles, ash, leaves, lightning)
   js/sound.js           window.RI_SOUND: Web Audio synth (ambient bed, beat plucks, whoosh, gong, rewind tape-stop). Off by default
@@ -64,7 +64,7 @@ Script order matters on both pages: `titles.js → story.js → marks.js → mot
 | `cast[]` | `name, match?, role` | Strips are computed at runtime from title mentions (regex on the name) |
 | `beats{n: {scene?, fx?, beats[]}}` | hand-written lines, shown one at a time | **39 chapters so far**: 1–32, 200, 201, 342–346. These are the only chapters with a wiki summary to check against |
 
-**Key moments** (`data/marks.js`): 775 one-liners keyed by the chapter where the event happens, written from the official titles (plus Fang Yuan's wiki biography). A chapter without its own beats shows its arc's latest key moment at or before it as **"Story so far · from ch. X"** (never one from the previous arc), and links the next key moment. On the key chapter itself it's labelled **"Key moment · this chapter"**. Rule: only write a line when the title (or the biography) shows the event happens in that chapter; when a title doesn't say who did it, keep the line neutral or just echo the title.
+**Key moments** (`data/marks.js`): 935 one-liners keyed by the chapter where the event happens, written from the official titles (plus Fang Yuan's wiki biography). A chapter without its own beats shows its arc's latest key moment at or before it as **"Story so far · from ch. X"** (never one from the previous arc), and links the next key moment. On the key chapter itself it's labelled **"Key moment · this chapter"**. Rule: only write a line when the title (or the biography) shows the event happens in that chapter; when a title doesn't say who did it, keep the line neutral or just echo the title.
 
 **Scene resolution** (`RI.sceneOf(n)`): beats' `scene` → first keyword match in the title (`KEYWORDS` in motifs.js, order matters) → the arc's `motif`. Weather: beats' `fx` → title keyword (snow/rain/blood/stars/fire/lightning) → arc `fx` → volume `fx`.
 
@@ -75,7 +75,7 @@ Script order matters on both pages: `titles.js → story.js → marks.js → mot
 - **Fonts**: Bodoni Moda (display, titles, numerals), Space Grotesk (UI/body), Noto Serif SC (Chinese: 蛊, volume names, seal).
 - **Volume palettes**: I crimson `#d40f16` + wine yellow · II jade `#0e6a58` + bone · III saffron `#e9a514` + sun red · IV ultramarine `#1d2fb0` + star cyan · V violet `#55168a` + gold · VI bone `#ebe2cc` + blood red (VI is pale, so on light backgrounds it is drawn in its accent; see `tickColor` and the atlas stroke).
 - **Etching**: `etch(d, {box, angle, gap, shade})` in motifs.js fills a path with paper, clips parallel burin lines inside it (stroke width follows a shading profile: `flat, left, right, round, dark, light, bottom`), then outlines it. `fade()` masks ground layers (waves, plains) so they dissolve instead of ending in a box.
-- **Motifs (35)**: heaven (Heavenly Court palace on drifting clouds, lightning), reverse (Reverse Flow River: an upward waterfall with fish climbing it), swarm (Gu insects flown by JS around an essence core) were added in session 2. The original 32: cicada, wine (jar pouring into a cup, a nod to the reference video), moon, mountain, wolf (howling profile), lotus, blade, skull, river, raft, crane, toad, coins, eye (follows the cursor), lightning, sun, stars, hand, door, mask, fire, blood, dragon (JS-undulated, spined), throne (nine-tier pagoda), worm, figure (robed Fang Yuan from behind), formation (turning Gu array), threads (red threads of luck/fate/love), scroll (道), chess (Go board, black and white stones), banner (war banners: alliances/armies/sects), tree. `snow` reuses mountain. Each has idle CSS animations and an `.is-act` "wake" animation. **See them all at `/reverend-insanity/tools/gallery.html`** (dev page, not linked; click a tile to wake it).
+- **Motifs (37)**: regions (five-regions disc map with regional walls and a traveller; regions carry `data-r` so the landing map is clickable) and demon (horned mask with burning eyes) were added in session 3. heaven (Heavenly Court palace on drifting clouds, lightning), reverse (Reverse Flow River: an upward waterfall with fish climbing it), swarm (Gu insects flown by JS around an essence core) were added in session 2. The original 32: cicada, wine (jar pouring into a cup, a nod to the reference video), moon, mountain, wolf (howling profile), lotus, blade, skull, river, raft, crane, toad, coins, eye (follows the cursor), lightning, sun, stars, hand, door, mask, fire, blood, dragon (JS-undulated, spined), throne (nine-tier pagoda), worm, figure (robed Fang Yuan from behind), formation (turning Gu array), threads (red threads of luck/fate/love), scroll (道), chess (Go board, black and white stones), banner (war banners: alliances/armies/sects), tree. `snow` reuses mountain. Each has idle CSS animations and an `.is-act` "wake" animation. **See them all at `/reverend-insanity/tools/gallery.html`** (dev page, not linked; click a tile to wake it).
 - **Keyword coverage**: 699 of 2,334 titles match no keyword and use their arc's motif (was 1,000 before the 7 new motifs). The leftover common words are names and numbers (immortal, rank, feng, four…). Re-run the stats snippet in §8 after changing `KEYWORDS`.
 - **Weather (11)**: in fx.js. Particles avoid the pointer; `burst()` throws sparks; `rewind(true)` runs them backwards.
 - **Ink draw-in** (session 2): `etch()` tags parts `.ri-wash` (paper fill), `.ri-burin` (hatching, every line has `pathLength="1"`) and `.ri-ink` (outline, `pathLength="1"`), each group carrying `--i` for a stagger. Adding `.ri-draw` to an `<svg>` engraves it: outlines trace in, hatching sweeps in, fills fade up. The viewer adds it on every scene swap; the landing adds it when a volume panel scrolls in (panels stay un-inked until then); the hero cicada gets it when it appears; the volume title card uses it.
@@ -92,6 +92,7 @@ Viewer (`/chapter/?n=N`):
 - **Experience** (or `C`) = cinema mode: plays beats and chapters by itself with a progress bar
 - **Sound** toggle: synthesized only, remembered; needs a click before audio can start
 - **per-beat shots** (session 2): `S.shots[n]` lists a motif per beat and `S.weather[n]` an optional weather per beat, for all 39 chapters with beats, so they play like short films: on each beat the old drawing blurs out and the new one engraves in, with a camera punch
+- **montage** (session 3): chapters without hand-written shots alternate every 7 s (3.3 s in cinema mode) between the title's scene and their key moment's scene (`montageT` in chapter.js)
 - the art sits in `.cv-tilt` (3D tilt toward the pointer + a soft-light sheen that follows it) > `.cv-cam` (slow 11 s camera push); waking it fires an ink **shockwave** ring from the click, a camera punch, a bigger spark burst; cicada/formation wakes also briefly run time backwards (sepia ripple, particles reverse)
 - a rough brush stroke in the accent colour draws itself under every chapter title
 - red seal stamp with the chapter in Chinese numerals (第十三章), small seeded tilt per chapter
@@ -103,13 +104,14 @@ Viewer (`/chapter/?n=N`):
 Landing:
 - loader counting 500 → 0, then a ~5-screen scrubbed opening: last stand + ring of torches closing in → "He has one Gu left" + cicada → white flash → time tunnel with "years rewound" counter → red flood + rain → title + CTAs (Continue appears if you have read before)
 - six pinned volume panels: background colour follows the scroll; each motif is scrubbed (wine fills the cup, raft drifts, sun rises and rays turn, constellation draws, river flows, pagoda tiers stack); **spoiler shields** blur volumes past your reading progress
+- **The world** (session 3): the regions motif as a large clickable map; each region shows its blurb, the arcs set there (`regions[].arcs`, only where the arc or titles say so) and every chapter whose title names it (`regions[].match`). Data in `story.js → regions`
 - The climb (rank step chart, draws in on view, clickable points), Cast (title-mention strips, clickable ticks), Atlas (2,334-cell canvas grid with hover titles, click to open, search, filters: all / has beats / unread / per volume, random)
 
 ## 7. Status
 
 Done:
 - [x] Landing page with all sections above
-- [x] Viewer for every chapter 1–2334 (titles, arcs, scenes, weather for all; hand-written beats for 39; 775 key moments, so every chapter after ch. 33 inside an arc with a key moment shows a "story so far" line)
+- [x] Viewer for every chapter 1–2334 (titles, arcs, scenes, weather for all; hand-written beats for 39; 935 key moments, so every chapter after ch. 33 inside an arc with a key moment shows a "story so far" line)
 - [x] 51 arcs with blurbs, 6 volume blurbs, climb, rebirths, cast
 - [x] Sound, cinema mode, rewind, cursor, seal, mobile layout (checked at 390×844)
 - [x] Linked from `/interests/webnovels-anime/` (new `links` field on interest chapters in `src/interests.json`, rendered by `tools/build.mjs`)
@@ -166,6 +168,7 @@ Deploy: commit and push to `main` of `EthanXu07/EthanXu07.github.io` (GitHub Pag
 
 ## 10. Session log
 
+- **2026-12-03 · session 3.** "Generate more": montage for every non-beat chapter, 2 motifs (regions, demon; fallback 613 → fewer), the World section with an interactive five-regions map, +160 key moments (now 935; every gap longer than 8 chapters filled once). Tested locally, no errors.
 - **2026-12-03 · session 2.** Animation pass: ink draw-in on every illustration (viewer, landing panels, hero cicada, volume card), per-beat shots + weather for all 39 beat chapters, 3D tilt + sheen + camera push, shockwave wakes, ink-brush chapter wipe (replaces the circle), brush stroke under titles, volume card engraves its motif; 3 new motifs (heaven, reverse, swarm; fallback titles 699 → 613); Vol V panel and two arcs now use reverse/heaven. Tested locally with Playwright, no errors.
 - **2026-12-03 · session 1 (part 4).** Filled the 25 biggest gaps between key moments (+140, now 775); `marks.js?v=2`. Verified on the live site with the Playwright scripts (`RI_BASE=https://ethanxu.dev`): no console errors.
 - **2026-12-03 · session 1 (part 3).** Wrote 635 key moments (`data/marks.js`) across all six volumes and wired them in as "Story so far" / "Key moment" in the viewer, a ◆ filter + corner triangles + tooltip line in the atlas; top bar turns solid when content scrolls under it; assets `?v=3` (marks.js `?v=1`).
