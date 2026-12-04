@@ -500,11 +500,12 @@ const spines = interests.map((it, i) => `          <li class="book" data-type="$
               <span class="book-label" aria-label="call number ${esc(it.call)}">${callLines(it.call)}</span>
             </a>
           </li>`).join('\n');
-// Optional "favorites" list (interests.json), shown on the left page of the open book
+// Optional "favorites" list (interests.json), shown on the left page of the open book.
+// An entry is a string, or {label, url} to link it (e.g. to /reverend-insanity/).
 const favoritesList = (it) => !it.favorites?.length ? '' : `
             <p class="checkout-label">Favorites</p>
             <ul class="quest-list">
-${it.favorites.map((f) => `              <li>${esc(f)}</li>`).join('\n')}
+${it.favorites.map((f) => `              <li>${f.url ? `<a href="${esc(f.url)}">${esc(f.label)}</a>` : esc(f)}</li>`).join('\n')}
             </ul>`;
 // Each interest opens as a two-page book: summary on the left, contents on the right
 // "At a glance": short labelled facts instead of a paragraph (the `glance` field)
@@ -536,7 +537,8 @@ ${it.sections.map((sec) => `              <li>${esc(sec.heading)}</li>`).join('\
             </ol>${it.lab ? `
             <p class="volume-lab"><b>Field notebook</b> ${esc(it.lab.title)}</p>` : ''}
             <div class="open-book-actions">
-              <a class="btn btn-tomato btn-sm" href="/interests/${it.slug}/">Read the full volume ${TRI}</a>
+              <a class="btn btn-tomato btn-sm" href="/interests/${it.slug}/">Read the full volume ${TRI}</a>${it.feature ? `
+              <a class="btn btn-gold btn-sm" href="${esc(it.feature.url)}">${esc(it.feature.label)} ${TRI}</a>` : ''}
               <button class="btn btn-paper btn-sm" type="button" data-close-book>Put it back</button>
             </div>
           </div>
@@ -558,7 +560,8 @@ interests.forEach((it, i) => {
   const next = interests[(i + 1) % interests.length];
   // A chapter: optional photo with caption (and credit when the licence asks for one), then the text.
   // Photos keep their own proportions (`imageSize` = [w, h]); nothing is cropped or stretched.
-  // `after` paragraphs follow the list; `links` adds buttons under the chapter (e.g. /reverend-insanity/).
+  // `after` paragraphs follow the list; `links` adds buttons under the chapter (e.g. /reverend-insanity/);
+  // a link with `style` (e.g. "btn-gold") is drawn as a main button with a ▶ instead of an arrow.
   const sections = it.sections.map((s, n) => `        <section class="interest-section chapter${s.image ? ' has-fig' : ''}">${s.image ? `
           <figure class="chapter-fig">
             <img src="${esc(s.image)}" alt="${esc(s.alt || s.caption)}" loading="lazy" width="${(s.imageSize || [960, 640])[0]}" height="${(s.imageSize || [960, 640])[1]}">
@@ -572,7 +575,7 @@ interests.forEach((it, i) => {
 ${s.list.map((t) => `              <li>${esc(t)}</li>`).join('\n')}
             </ul>` : ''}${s.after ? `
             ${[].concat(s.after).map((t) => `<p class="chapter-after">${esc(t)}</p>`).join('\n            ')}` : ''}${s.links ? `
-            <p class="chapter-links">${s.links.map((l) => `<a class="btn btn-sm" href="${esc(l.url)}">${esc(l.label)} →</a>`).join(' ')}</p>` : ''}
+            <p class="chapter-links">${s.links.map((l) => `<a class="btn btn-sm${l.style ? ` ${esc(l.style)}` : ''}" href="${esc(l.url)}">${esc(l.label)} ${l.style ? TRI : '→'}</a>`).join(' ')}</p>` : ''}
           </div>
         </section>`).join('\n');
   const gallery = it.gallery.map((g, n) =>

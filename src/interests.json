@@ -1004,7 +1004,10 @@
     ],
     "rewards": "Worldbuilding · Late nights",
     "favorites": [
-      "Reverend Insanity (webnovel)",
+      {
+        "label": "Reverend Insanity (webnovel), animated",
+        "url": "/reverend-insanity/"
+      },
       "Code Geass (anime)",
       "Vinland Saga (anime)"
     ],
@@ -1048,11 +1051,17 @@
         "heading": "My favourites",
         "body": [
           "Reverend Insanity is the webnovel I recommend most. The protagonist is ruthless and calculating, in a world where every advantage costs something.",
-          "Vinland Saga starts as a revenge story and turns into something much quieter about what it means to be strong."
+          "Vinland Saga starts as a revenge story and turns into something much quieter about what it means to be strong.",
+          "So I turned Reverend Insanity into a site: all 2,334 chapters as short animated scroll films, with the story so far, who's in each chapter and Fang Yuan's climb, written in my own words."
         ],
         "links": [
           {
-            "label": "Reverend Insanity, every chapter animated",
+            "label": "Start watching at chapter 1",
+            "url": "/reverend-insanity/chapter/?n=1",
+            "style": "btn-gold"
+          },
+          {
+            "label": "Map, climb & all chapters",
             "url": "/reverend-insanity/"
           }
         ],
@@ -1106,6 +1115,10 @@
         "Always open to",
         "Recommendations"
       ]
-    ]
+    ],
+    "feature": {
+      "label": "Watch Reverend Insanity",
+      "url": "/reverend-insanity/chapter/?n=1"
+    }
   }
 ]
