@@ -385,6 +385,7 @@ a.cv-tag:hover { background: var(--paper); }
   .lp-vol .blurb { font-size: .95rem; }
   .lp-vol .line { display: none; }
   .lp-progress { display: none; }
+  .lp-title { line-height: .95; -webkit-text-stroke-width: 2px; text-shadow: 5px 5px 0 var(--ink); }
   .lp-arcs { max-height: 4.6rem; overflow: hidden; }
   .lp-vol .blurb { display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; }
   .lp-vol h2 { font-size: clamp(1.9rem, 8.4vw, 2.6rem); }
