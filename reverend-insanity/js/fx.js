@@ -2,6 +2,7 @@
 // Particles shy away from the pointer; burst(x, y) throws a ring of sparks; rewind(true) runs time backwards.
 (function () {
   const MODES = {
+    none: { n: 0, make: () => ({}), draw: 'dot' },
     rain: { n: 160, make: (w, h, R) => ({ x: R() * w, y: R() * h, vx: -1.2, vy: 9 + R() * 6, l: 10 + R() * 14, a: 0.35 + R() * 0.4 }), draw: 'streak' },
     lightning: { n: 140, make: (w, h, R) => ({ x: R() * w, y: R() * h, vx: -2, vy: 11 + R() * 6, l: 12 + R() * 14, a: 0.35 + R() * 0.4 }), draw: 'streak', flashes: true },
     snow: { n: 140, make: (w, h, R) => ({ x: R() * w, y: R() * h, vx: 0, vy: 0.6 + R() * 1.2, r: 1 + R() * 2.6, a: 0.6 + R() * 0.4, ph: R() * 6 }), draw: 'dot', sway: 0.8 },

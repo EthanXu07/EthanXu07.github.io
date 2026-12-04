@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Chapter · Reverend Insanity in motion</title>
   <meta name="description" content="Reverend Insanity, chapter by chapter, as an animated scene: every one of its 2,334 chapters.">
-  <meta name="theme-color" content="#d40f16">
+  <meta name="theme-color" content="#e20a0a">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="canonical" href="https://ethanxu.dev/reverend-insanity/chapter/">
   <meta property="og:image" content="https://ethanxu.dev/reverend-insanity/og.png">
@@ -15,39 +15,32 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,500..900;1,6..96,500..900&family=Noto+Serif+SC:wght@700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../ri.css?v=18">
+  <link rel="stylesheet" href="../ri.css?v=19">
 </head>
-<body>
-  <a class="sr" href="#cv-text">Skip to the chapter</a>
+<body class="is-wt">
+  <a class="sr" href="#stage">Skip to the chapter</a>
   <header class="ri-bar">
     <a class="ri-brand" href="/reverend-insanity/" data-cursor="home"><b>蛊</b><span>Reverend Insanity · in motion</span></a>
     <div class="ri-bar-right">
-      <a class="ri-pill ghost" href="/reverend-insanity/#atlas" data-cursor="all">All chapters</a>
-      <button class="ri-pill ghost" id="sound" type="button" aria-pressed="false" data-cursor="sound">Sound off</button>
+      <a class="ri-link" href="/reverend-insanity/#atlas" data-cursor="all">All chapters</a>
+      <button class="ri-link" id="sound" type="button" aria-pressed="false" data-cursor="sound">Sound off</button>
+      <button class="ri-link" id="help" type="button" aria-label="Controls" data-cursor="help">?</button>
       <button class="ri-pill" id="cinema" type="button" aria-pressed="false" data-cursor="play"><i class="dot"></i>Experience</button>
     </div>
   </header>
   <div class="cv-cinema-bar" id="cinema-bar"></div>
+  <div class="wt-prog" aria-hidden="true"><i id="prog"></i></div>
 
-  <main class="cv" id="cv">
+  <main class="cv wt-main" id="cv">
     <canvas class="cv-canvas" id="fx" aria-hidden="true"></canvas>
-    <div class="cv-han" id="han" aria-hidden="true"></div>
-    <div class="cv-num" id="num" aria-hidden="true"></div>
-    <div class="film" id="stage"></div>
+    <div class="wt" id="stage"></div>
   </main>
 
-  <nav class="cv-dock" aria-label="Chapters">
-    <a class="cv-nav" id="prev" href="#" aria-label="Previous chapter" data-cursor="prev">←</a>
-    <div class="cv-track" id="track" role="slider" tabindex="0" aria-label="Chapter timeline" aria-valuemin="1" aria-valuemax="2334" data-cursor="drag">
-      <div class="cv-bands" id="bands"></div>
-      <canvas class="cv-read" id="readmap" aria-hidden="true"></canvas>
-      <div class="cv-marks" id="marks"></div>
-      <div class="cv-thumb" id="thumb"></div>
-      <div class="cv-tip" id="tip"></div>
-    </div>
-    <a class="cv-nav" id="next" href="#" aria-label="Next chapter" data-cursor="next">→</a>
+  <nav class="wt-hud" aria-label="Chapters">
+    <a id="prev" href="#" aria-label="Previous chapter" data-cursor="prev">←</a>
+    <span class="wt-hud-in"><b id="hud-n" class="cv-seal"></b><span><em id="hud-c"></em><small id="hud-t"></small></span></span>
+    <a id="next" href="#" aria-label="Next chapter" data-cursor="next">→</a>
   </nav>
-  <p class="cv-help" aria-hidden="true">scroll to play · <kbd>←</kbd> <kbd>→</kbd> chapters · <kbd>space</kbd> next scene<br>click the art to wake it · hold to rewind · <kbd>?</kbd> all controls</p>
 
   <div class="cv-rewind" aria-hidden="true">◀◀ rewind</div>
   <div class="cv-card" id="card" aria-hidden="true"></div>
@@ -55,13 +48,12 @@
     <div class="cv-keys-in">
       <h2>Controls</h2>
       <dl>
-        <dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>previous / next chapter (or swipe)</dd>
-        <dt>scroll · <kbd>space</kbd> <kbd>↓</kbd> <kbd>↑</kbd></dt><dd>play the chapter: each scene engraves itself as you scroll; space jumps to the next scene</dd>
-        <dt>hold <kbd>R</kbd> / hold the mouse</dt><dd>Spring Autumn Cicada: rewind to the previous chapter</dd>
-        <dt><kbd>W</kbd> / click the art</dt><dd>wake the illustration</dd>
-        <dt><kbd>C</kbd></dt><dd>Experience: scrolls the film for you, chapter after chapter</dd>
+        <dt>scroll · <kbd>space</kbd> <kbd>↓</kbd> <kbd>↑</kbd></dt><dd>read down the strip: every panel engraves itself as you scroll, and the next chapter follows on its own</dd>
+        <dt>drag the art</dt><dd>turn the illustration in 3D; click it to wake it (or press <kbd>W</kbd>)</dd>
+        <dt>hold <kbd>R</kbd> / hold on the red</dt><dd>Spring Autumn Cicada: rewind to the previous chapter</dd>
+        <dt><kbd>C</kbd></dt><dd>Experience: the strip scrolls itself, chapter after chapter</dd>
         <dt><kbd>S</kbd></dt><dd>sound on / off</dd>
-        <dt>timeline</dt><dd>drag or click to jump anywhere in 2,334 chapters; cicadas mark the rebirths</dd>
+        <dt><kbd>←</kbd> <kbd>→</kbd> / swipe</dt><dd>jump a whole chapter; “All chapters” opens the map of all 2,334</dd>
         <dt><kbd>?</kbd> <kbd>esc</kbd></dt><dd>show / hide this</dd>
       </dl>
       <button class="ri-pill" type="button" id="keys-close">Got it</button>
@@ -74,8 +66,6 @@
       <path id="wipe-fill" d="M-40,62 C0,38 30,72 62,46 S104,58 140,36" fill="none" stroke-width="138" stroke-linecap="round" pathLength="1" stroke-dasharray="1 1.2" stroke-dashoffset="1"/>
     </g>
   </svg>
-  <div class="ri-grain" aria-hidden="true"></div>
-  <div class="ri-vignette" aria-hidden="true"></div>
 
   <script src="../data/titles.js?v=5"></script>
   <script src="../data/story.js?v=8"></script>
@@ -84,10 +74,10 @@
   <script src="../data/notes.js?v=2"></script>
   <script src="../data/people.js?v=3"></script>
   <script src="../data/fy.js?v=1"></script>
-  <script src="../js/motifs.js?v=7"></script>
-  <script src="../js/fx.js?v=5"></script>
+  <script src="../js/motifs.js?v=8"></script>
+  <script src="../js/fx.js?v=6"></script>
   <script src="../js/sound.js?v=5"></script>
   <script src="../js/common.js?v=5"></script>
-  <script src="../js/chapter.js?v=17"></script>
+  <script src="../js/chapter.js?v=18"></script>
 </body>
 </html>

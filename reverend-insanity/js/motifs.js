@@ -24,18 +24,33 @@
 
   // Engraved shape: paper fill, clipped burin lines, ink outline.
   // o.box = [x, y, w, h] of the shape, o.angle in degrees (0 = vertical lines), o.gap line spacing.
+  // Copperplate look: the lines are finer and denser than o.gap asks for (FINE), and the darkest band of each
+  // shape gets a second set of lines across the first (cross-hatching). Lines of the same weight share one <path>,
+  // so a drawing stays a few hundred elements; with pathLength=1 a dash draw sweeps across them like a burin.
+  const FINE = 0.62;
   function etch(d, o = {}) {
     const id = uid('c');
     const [x, y, w, h] = o.box || [0, 0, 400, 400];
-    const gap = o.gap || 5;
+    const gap = (o.gap || 5) * FINE;
     const angle = o.angle || 0;
     const shade = SHADE[o.shade || 'round'];
     const cx = x + w / 2, cy = y + h / 2;
     const R = Math.hypot(w, h) / 2 + 4;
-    let lines = '';
+    const bands = new Map(), cross = [];
     for (let u = -R; u <= R; u += gap) {
-      const t = (u + R) / (2 * R);
-      lines += `<line x1="${r2(cx + u)}" y1="${r2(cy - R)}" x2="${r2(cx + u)}" y2="${r2(cy + R)}" stroke-width="${r2(shade(t))}" pathLength="1"/>`;
+      const t = (u + R) / (2 * R), sw = shade(t);
+      const k = Math.max(0.3, Math.round(sw * FINE * 4) / 4);
+      bands.set(k, (bands.get(k) || '') + `M${r2(cx + u)},${r2(cy - R)}V${r2(cy + R)}`);
+      if (sw > 1.9) cross.push(u);
+    }
+    let lines = '';
+    for (const [k, p] of bands) lines += `<path d="${p}" stroke-width="${k}" pathLength="1"/>`;
+    if (cross.length > 2) {
+      // short strokes across the shadow band only
+      const u0 = cx + cross[0], u1 = cx + cross[cross.length - 1];
+      let p = '';
+      for (let v = -R; v <= R; v += gap * 1.25) p += `M${r2(u0)},${r2(cy + v)}H${r2(u1)}`;
+      lines += `<path d="${p}" stroke-width="${r2(0.45)}" pathLength="1" opacity=".85"/>`;
     }
     const fill = o.fill || 'var(--paper)';
     const cls = o.cls ? ` class="${o.cls}"` : '';

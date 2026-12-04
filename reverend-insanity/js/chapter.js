@@ -1,13 +1,19 @@
 // The chapter viewer: /reverend-insanity/chapter/?n=1 … ?n=2334
-// One animated scene per chapter. Chapters change in place (history.pushState) with an ink-brush wipe.
+// A vertical webtoon strip in the reference video's look: flat red, engraved black-and-white art, a yellow pour.
+// Each chapter is an <article class="ep"> of panels; the next chapter is appended as you reach the end, so the
+// strip never stops. Scroll drives everything: panels fly in from depth (--e), engrave themselves (--d), raise
+// their words (--t) and recede (--x). A yellow stream runs down each chapter and fills a glass at its end.
 (function () {
-  const { S, T, TOTAL, MARKS, markFor, BOOK_URL, volumeOf, arcOf, clamp, roman, esc, sceneOf, themeFor, applyTheme, markSeen, progress, chapterUrl } = window.RI;
+  const { S, T, TOTAL, MARKS, markFor, BOOK_URL, volumeOf, arcOf, clamp, roman, esc, sceneOf, applyTheme, markSeen, progress, chapterUrl } = window.RI;
   const $ = (id) => document.getElementById(id);
-  const stage = $('stage'), num = $('num'), han = $('han');
-  const fx = new window.RI_FX($('fx'));
-  const cur = window.RI.cursor();
+  const stage = $('stage');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-
+  const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const RED = { bg: '#e20a0a', ink: '#111111', paper: '#fffdf7', accent: '#ffd21f' };
+  applyTheme(RED);
+  const fx = new window.RI_FX($('fx'));
+  fx.set('none', { ink: RED.ink, paper: RED.paper, accent: RED.accent });
+  const cur = window.RI.cursor();
   const SND = window.RI_SOUND;
   const NOTES = window.RI_NOTES || {}, PEOPLE = window.RI_PEOPLE || [], WHO = window.RI_WHO || {};
   const FY = window.RI_FY || { cult: [], gu: [], fights: [], moves: [], clones: [] };
@@ -16,7 +22,11 @@
     cult: FY.cult.filter((x) => x[0] === c), gu: FY.gu.filter((x) => x[0] === c), fights: FY.fights.filter((x) => x[0] === c), moves: FY.moves.filter((x) => x[0] === c),
     born: FY.clones.filter((x) => x[1] === c), died: FY.clones.filter((x) => x[2] === c),
   });
-  const ROOTS = [146.83, 174.61, 196, 220, 130.81, 164.81];   // D, F, G, A, C, E: one key per volume
+  const ROOTS = [146.83, 174.61, 196, 220, 130.81, 164.81];   // one key per volume for the synth
+  const VIOLENT = new Set(['blade', 'skull', 'lightning', 'wolf', 'dragon', 'demon', 'swarm', 'beast', 'fire', 'heaven']);
+  const clamp01 = (v) => Math.max(0, Math.min(1, v));
+  const rng = (seed) => () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+
   // 2334 → 二千三百三十四
   function hanNum(v) {
     const D = '零一二三四五六七八九', U = ['', '十', '百', '千'];
@@ -33,105 +43,160 @@
   }
 
   let n = clamp(+(new URLSearchParams(location.search).get('n') || location.hash.slice(1) || 1));
-  let beat = 0, beats = [], stopMotif = null, busy = false;
+  let busy = false;
 
-  // ---------------------------------------------------------------- render one chapter
-  function render(withBeat = 0) {
-    const vol = volumeOf(n), arc = arcOf(n), title = T[n - 1], data = S.beats[n];
-    const sc = sceneOf(n), th = themeFor(n);
-    applyTheme(th);
-    fx.set(sc.fx, { ink: th.ink, paper: th.paper, accent: th.accent });
-    document.title = `Ch. ${n} · ${title} · Reverend Insanity in motion`;
-    num.textContent = n;
-    han.textContent = vol.han || '';
-    // Every chapter plays a short sequence. Hand-written beats where they exist; otherwise the arc's story so far,
-    // this chapter's key moment, and the next key moment, each labelled with its chapter. Every beat carries a shot:
-    // the scene of the chapter it is about (the opening beat always shows this chapter's own scene).
-    const mk = data ? null : markFor(n);
-    const link = (c) => `<a href="${chapterUrl(c)}" data-n="${c}">ch. ${c}</a>`;
+  // ---------------------------------------------------------------- what a chapter says, beat by beat
+  // Hand-written beats where they exist; otherwise the arc's story so far (only for the chapter you open on),
+  // this chapter's key moment, a sentence of codex facts and the wiki note. Each beat names the scene it shows.
+  function beatsFor(c, opening) {
+    const data = S.beats[c], sc = sceneOf(c), arc = arcOf(c);
+    const link = (k) => `<a href="${chapterUrl(k)}" data-n="${k}">ch. ${k}</a>`;
+    let beats = [];
     if (data) {
-      beats = data.beats.map((t, i) => ({ k: 'This chapter', t, shot: S.shots[n] ? S.shots[n][i] || S.shots[n][S.shots[n].length - 1] : sc.motif, fx: S.weather[n] && S.weather[n][i] }));
-      if (NOTES[n]) beats.push({ k: 'From the wiki · this chapter', t: NOTES[n], shot: beats[beats.length - 1].shot, wiki: 1 });
+      beats = data.beats.map((t, i) => ({ kind: 'hand', k: 'This chapter', t, shot: S.shots[c] ? S.shots[c][i] || S.shots[c][S.shots[c].length - 1] : sc.motif }));
+      if (NOTES[c]) beats.push({ kind: 'wiki', k: 'From the wiki', t: NOTES[c], shot: beats[beats.length - 1].shot });
     } else {
-      beats = [];
-      // the latest key moment strictly before this chapter, inside the same arc
-      const pm = n > arc.from ? markFor(n - 1) : null;
-      const prevAt = pm && pm.at >= arc.from ? pm.at : 0, here = MARKS[n] ? n : 0;
-      if (prevAt) beats.push({ k: `Story so far · from ${link(prevAt)}`, t: MARKS[prevAt], about: prevAt });
-      if (here) beats.push({ k: 'Key moment · this chapter', t: MARKS[n], about: n });
-      const fl = factsLine(n);
-      if (fl) beats.push({ k: 'In this chapter · from the codex', t: fl.text, about: n, shotOverride: fl.shot });
-      if (NOTES[n]) beats.push({ k: 'From the wiki · this chapter', t: NOTES[n], about: n, wiki: 1 });
-      if (mk.next) beats.push({ k: `Next · ${link(mk.next)}`, t: MARKS[mk.next], about: mk.next });
-      const open = here ? beats.findIndex((b) => b.about === n) : 0;
-      beats.forEach((b, i) => { b.shot = b.shotOverride || (i === open || b.about === n ? sc.motif : sceneOf(b.about).motif); });
-      if (!withBeat) withBeat = Math.max(0, open);
+      const pm = c > arc.from ? markFor(c - 1) : null;
+      const prevAt = pm && pm.at >= arc.from ? pm.at : 0;
+      if (opening && prevAt) beats.push({ kind: 'prev', k: `Previously · ${link(prevAt)}`, t: MARKS[prevAt], shot: sceneOf(prevAt).motif });
+      if (MARKS[c]) beats.push({ kind: 'key', k: 'Key moment', t: MARKS[c], shot: sc.motif });
+      const fl = factsLine(c);
+      if (fl) beats.push({ kind: 'facts', k: 'In this chapter · from the codex', t: fl.text, shot: fl.shot || sc.motif });
+      if (NOTES[c]) beats.push({ kind: 'wiki', k: 'From the wiki', t: NOTES[c], shot: sc.motif });
+      if (!beats.length || (beats.length === 1 && beats[0].kind === 'prev')) beats.push({ kind: 'key', k: 'This chapter', t: T[c - 1] + '.', shot: sc.motif });
     }
-    beat = Math.min(withBeat, Math.max(0, beats.length - 1));
+    // layouts: short key lines become full-width "shouts"; recaps sit in frames; the rest bleed off alternate edges
+    const R = rng(c * 7919 + 13);
+    let side = R() < 0.5 ? 'L' : 'R', since = 0;
+    beats.forEach((b, i) => {
+      if (b.kind === 'prev') b.lay = 'frame';
+      else if ((b.kind === 'key' || b.kind === 'hand') && b.t.length <= 96 && i > 0 && since >= 1) { b.lay = 'shout'; since = -1; }
+      else if (b.kind === 'facts' || (b.kind === 'hand' && i % 3 === 2)) b.lay = 'frame';
+      else { b.lay = 'bleed'; b.side = side; side = side === 'L' ? 'R' : 'L'; }
+      since++;
+      b.focal = [[38, 42], [58, 46], [50, 34], [44, 58], [62, 60]][Math.floor(R() * 5)];
+      b.tilt = (R() - 0.5) * 4;
+    });
+    return beats;
+  }
 
-    beat = 0;
-    const words = (txt, cls = '') => {
-      const ws = txt.split(/\s+/);
-      return ws.map((w, i) => `<span class="sw${cls}" style="--wi:${i};--wn:${ws.length}"><span>${esc(w)}</span></span>`).join(' ');
-    };
-    const seal = `第${hanNum(n)}章`;
-    const art = (motif, i) => `<div class="sc-art"><div class="sc-tilt"><div class="sc-cam">${window.RI_MOTIFS.svg(motif, n + i, reduced ? '' : 'ri-scrub')}</div></div>` +
-      `<button type="button" class="sc-wake" data-wake="${i}" aria-label="Wake the illustration" data-cursor="wake"></button></div>`;
-    const nextN = Math.min(TOTAL, n + 1);
-    stage.innerHTML = `
-      <section class="sc sc-title" data-sc="0" data-fx="${sc.fx}" style="--vh:150">
-        <div class="sc-pin">
-          ${art(sc.motif, 0)}
-          <div class="sc-copy">
-            <p class="sc-k"><a href="/reverend-insanity/#vol-${vol.n}">Vol. ${roman(vol.n)} · ${esc(vol.short)}</a> · Chapter ${n} of ${TOTAL}${n === arc.from ? ` · <b>New arc: ${esc(arc.name)}</b>` : ''}</p>
-            <h1 class="sc-title-h">${words(title)}</h1>
-            <svg class="cv-brush" viewBox="0 0 300 24" preserveAspectRatio="none" aria-hidden="true"><path d="M4,15 C60,6 110,20 170,11 S260,8 296,13" pathLength="1"/></svg>
-            <p class="sc-hint">Scroll <i></i></p>
-          </div>
-          <span class="cv-seal sc-seal" aria-hidden="true">${seal}</span>
-        </div>
-      </section>
-      ${beats.map((b, i) => `
-      <section class="sc sc-beat${b.wiki ? ' is-wiki' : ''}" data-sc="${i + 1}" data-fx="${b.fx || ''}" style="--vh:${Math.min(190, 140 + b.t.length / 4)}">
-        <div class="sc-pin">
-          ${art(b.shot, i + 1)}
-          <div class="sc-copy">
-            <p class="sc-k">${b.k}</p>
-            <p class="sc-line${data ? '' : ' is-mark'}">${words(b.t)}</p>
-          </div>
-          <p class="sc-count" aria-hidden="true"><b>${String(i + 1).padStart(2, '0')}</b> / ${String(beats.length).padStart(2, '0')}</p>
-        </div>
-      </section>`).join('')}
-      <section class="sc-end" data-sc="${beats.length + 1}">
-        <div class="sc-end-in">
-          ${summaryHtml(n)}
-          <details class="sc-more" id="more">
-            <summary data-cursor="open">Everything about this chapter</summary>
-            <section class="dx" id="dx" aria-label="About this chapter">
-              <div class="dx-tabs" role="tablist" id="dx-tabs">${dossierTabs(n)}</div>
-              <div class="dx-panel" id="dx-panel" role="tabpanel"></div>
-            </section>
-          </details>
-          ${n < TOTAL ? `<a class="sc-next" href="${chapterUrl(nextN)}" data-n="${nextN}" data-cursor="next" style="--bg2:${themeFor(nextN).bg}">
-            <span class="sc-next-k">Next · Chapter ${nextN}</span><span class="sc-next-t">${esc(T[nextN - 1])}</span>
-            <span class="sc-next-art" aria-hidden="true">${window.RI_MOTIFS.svg(sceneOf(nextN).motif, nextN)}</span><span class="sc-next-go" aria-hidden="true">→</span></a>` : '<p class="sc-k">The end of the translated novel.</p>'}
-          <div class="cv-links">
-            <a class="ri-pill" href="${BOOK_URL}" target="_blank" rel="noopener" data-cursor="read">Read it on Webnovel ↗</a>
-            <button class="ri-pill ghost" type="button" id="random" data-cursor="dice">Random chapter</button>
-          </div>
-        </div>
-      </section>`;
+  // ---------------------------------------------------------------- panel markup
+  const words = (txt) => {
+    const ws = String(txt).split(/\s+/).filter(Boolean);
+    return ws.map((w, i) => `<span class="sw" style="--wi:${i};--wn:${ws.length}"><span>${esc(w)}</span></span>`).join(' ');
+  };
+  // kicker text may contain our own chapter links
+  const kick = (k) => k;
+  const art = (motif, seed) => window.RI_MOTIFS.svg(motif, seed, reduced ? '' : 'ri-scrub');
+  function speed(seed, cls = '') {
+    const R = rng(seed * 31 + 7);
+    let d = '';
+    for (let i = 0; i < 84; i++) {
+      const a = (i / 84) * Math.PI * 2 + R() * 0.05, w = 0.004 + R() * 0.012, r0 = 120 + R() * 140;
+      const p = (ang, r) => `${(500 + Math.cos(ang) * r).toFixed(1)},${(500 + Math.sin(ang) * r).toFixed(1)}`;
+      d += `M${p(a - w, 760)}L${p(a, r0)}L${p(a + w, 760)}Z`;
+    }
+    return `<svg class="pn-speed ${cls}" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="${d}"/></svg>`;
+  }
+  // an engraved cocktail glass that the chapter's pour fills
+  function glass(c) {
+    const id = 'gl' + c;
+    let hatch = '';
+    for (let x = 52; x <= 348; x += 4.2) hatch += `M${x.toFixed(1)},40V210`;
+    let stem = '';
+    for (let x = 188; x <= 212; x += 3) stem += `M${x},196V318`;
+    return `<svg class="ep-glass" viewBox="0 0 400 380" aria-hidden="true">
+      <defs><clipPath id="${id}b"><path d="M48,44 L352,44 L200,206 Z"/></clipPath><clipPath id="${id}s"><path d="M190,198 L210,198 L208,320 L192,320 Z"/></clipPath></defs>
+      <path d="M48,44 L352,44 L200,206 Z" fill="var(--paper)"/>
+      <g clip-path="url(#${id}b)"><rect class="ep-glass-fill" x="40" y="40" width="320" height="170" fill="var(--accent)"/>
+        <path d="${hatch}" stroke="var(--ink)" stroke-width=".7" opacity=".55"/><path class="ep-glass-shade" d="M48,44 L120,44 L200,206 Z" fill="var(--ink)" opacity=".12"/></g>
+      <path d="M48,44 L352,44 L200,206 Z" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"/>
+      <ellipse cx="200" cy="44" rx="152" ry="10" fill="none" stroke="var(--ink)" stroke-width="2.4"/>
+      <path d="M190,198 L210,198 L208,320 L192,320 Z" fill="var(--paper)"/><g clip-path="url(#${id}s)"><path d="${stem}" stroke="var(--ink)" stroke-width=".8"/></g>
+      <path d="M190,198 L192,320 M210,198 L208,320" stroke="var(--ink)" stroke-width="2.4" fill="none"/>
+      <ellipse cx="200" cy="330" rx="74" ry="14" fill="var(--paper)" stroke="var(--ink)" stroke-width="2.6"/>
+      <path d="M134,334 Q200,352 266,334" fill="none" stroke="var(--ink)" stroke-width="1.2"/>
+    </svg>`;
+  }
+  const wakeBtn = '<button type="button" class="pn-wake" data-wake aria-label="Wake the illustration (drag to turn it)" data-cursor="drag"></button>';
 
-    if (stopMotif) stopMotif();
-    stopMotif = window.RI_MOTIFS.animate(stage);
-    scenes = [...stage.querySelectorAll('.sc')];
-    activeSc = -1;
-    showTab(lastTab && $('dx-tabs').querySelector(`[data-t="${lastTab}"]`) ? lastTab : 'arc', false);
-    SND.mood(sc.fx, ROOTS[vol.n - 1]);
-    updateDock();
-    markSeen(n);
-    drawRead();
-    requestAnimationFrame(onScroll);
+  function panelHtml(b, i, c) {
+    const seed = c * 13 + i;
+    const violent = VIOLENT.has(b.shot);
+    const box = `<div class="nb${b.kind === 'wiki' ? ' is-long' : ''}${b.kind === 'key' ? ' is-key' : ''}"><p class="nb-k">${kick(b.k)}</p><p class="nb-t">${words(b.t)}</p></div>`;
+    if (b.lay === 'shout') {
+      return `<section class="pn pn-shout" data-ax=".5" data-shot="${b.shot}">
+        <div class="pn-in"><div class="pn-tilt">${speed(seed)}
+          <p class="nb-k shout-k">${kick(b.k)}</p><p class="shout-t">${words(b.t)}</p>
+        </div></div></section>`;
+    }
+    if (b.lay === 'frame') {
+      return `<section class="pn pn-frame" data-ax="${i % 2 ? '.62' : '.38'}" data-shot="${b.shot}" style="--rot:${b.tilt.toFixed(2)}deg">
+        <div class="pn-in"><div class="pn-tilt">
+          <div class="fr"><div class="fr-art" style="--fx:${b.focal[0]}%;--fy:${b.focal[1]}%">${violent ? speed(seed, 'in-frame') : ''}${art(b.shot, seed)}</div>${wakeBtn}</div>
+          ${box}
+        </div></div></section>`;
+    }
+    return `<section class="pn pn-bleed is-${b.side}" data-ax="${b.side === 'L' ? '.3' : '.7'}" data-shot="${b.shot}">
+      <div class="pn-in"><div class="pn-tilt">
+        <div class="pn-plate" aria-hidden="true"></div>${violent ? speed(seed, 'behind') : ''}
+        <div class="pn-art">${art(b.shot, seed)}${wakeBtn}</div>
+        ${box}
+      </div></div></section>`;
+  }
+
+  function splashHtml(c, first) {
+    const vol = volumeOf(c), arc = arcOf(c), sc = sceneOf(c);
+    const H = first ? 'h1' : 'h2';
+    const volOpen = c === vol.from;
+    return `${volOpen ? `<section class="pn pn-vol" data-ax=".5" data-shot="${vol.motif}">
+        <div class="pn-in"><div class="pn-tilt">
+          <p class="vol-k">Volume</p><p class="vol-n x3d">${roman(vol.n)}</p><p class="vol-t">${esc(vol.title)}</p><p class="vol-h">${esc(vol.han || '')}</p>
+        </div></div></section>` : ''}
+      <section class="pn pn-splash" data-ax=".5" data-shot="${sc.motif}">
+        <div class="pn-in"><div class="pn-tilt">
+          <p class="splash-num x3d" aria-hidden="true">${c}</p>
+          <div class="pn-plate" aria-hidden="true"></div>
+          <div class="pn-art">${art(sc.motif, c)}${wakeBtn}</div>
+          <header class="ep-head">
+            <p class="ep-k"><a href="/reverend-insanity/#vol-${vol.n}">Vol. ${roman(vol.n)} · ${esc(vol.short)}</a><span>Chapter ${c} of ${TOTAL}</span></p>
+            <${H} class="ep-title">${words(T[c - 1])}</${H}>
+            <p class="ep-seal"><span class="cv-seal">第${hanNum(c)}章</span>${c === arc.from ? `<b>New arc · ${esc(arc.name)}</b>` : `<i>${esc(arc.name)}</i>`}</p>
+          </header>
+        </div></div></section>`;
+  }
+
+  function endHtml(c) {
+    const nextN = Math.min(TOTAL, c + 1);
+    return `<section class="pn ep-end" data-ax=".5">
+      <div class="ep-end-in">
+        <div class="ep-glass-box">${glass(c)}</div>
+        <p class="ep-fin">End of chapter ${c}</p>
+        ${summaryHtml(c)}
+        <details class="sc-more">
+          <summary data-cursor="open">Everything about chapter ${c}</summary>
+          <section class="dx" aria-label="About chapter ${c}">
+            <div class="dx-tabs" role="tablist">${dossierTabs(c)}</div>
+            <div class="dx-panel" role="tabpanel"></div>
+          </section>
+        </details>
+        ${c < TOTAL ? `<p class="ep-next">Keep scrolling · <a href="${chapterUrl(nextN)}" data-n="${nextN}">Chapter ${nextN}: ${esc(T[nextN - 1])}</a> <i aria-hidden="true">↓</i></p>` : '<p class="ep-next">The end of the translated novel.</p>'}
+        <div class="cv-links">
+          <a class="ri-pill" href="${BOOK_URL}" target="_blank" rel="noopener" data-cursor="read">Read it on Webnovel ↗</a>
+          <button class="ri-pill ghost" type="button" data-random data-cursor="dice">Random chapter</button>
+        </div>
+      </div>
+    </section>`;
+  }
+
+  function epHtml(c, first) {
+    const beats = beatsFor(c, first);
+    return `<article class="ep${first ? ' is-first' : ''}" data-n="${c}" aria-label="Chapter ${c}">
+      <svg class="ep-pour" aria-hidden="true"><path class="pour-ink" pathLength="1"/><path class="pour-fill" pathLength="1"/><path class="pour-shine" pathLength="1"/><circle class="pour-drop" r="9"/></svg>
+      ${splashHtml(c, first)}
+      ${beats.map((b, i) => panelHtml(b, i + 1, c)).join('')}
+      ${endHtml(c)}
+    </article>`;
   }
 
   // ---------------------------------------------------------------- the closing card: concise facts, full dossier on demand
@@ -139,7 +204,7 @@
     const arc = arcOf(c), pos = c - arc.from + 1, len = arc.to - arc.from + 1;
     const here = (WHO[c] || []).map((i) => PEOPLE[i]).filter(Boolean);
     const people = (here.length ? here : (arc.cast || []).map((nm) => PEOPLE[personIdx.get(nm)] || [nm, '', '', '', ''])).slice(0, 6);
-    const cur = FY.cult.filter((x) => x[0] <= c).pop();
+    const cu = FY.cult.filter((x) => x[0] <= c).pop();
     const e = (window.RI_CODEX || {})[c] || {};
     const chips = [];
     if (e.d) chips.push(`<span class="sm-chip d"><b>死</b>${e.d.length} ${e.d.length > 1 ? 'deaths' : 'death'}</span>`);
@@ -152,68 +217,11 @@
       <div class="dx-meter"><span style="width:${Math.round((pos / len) * 100)}%"></span></div>
       <p class="sm-story">${esc(arc.blurb)}</p>
       <ul class="sm-seals" aria-label="${here.length ? 'Linked to this chapter' : 'Central to this arc'}">${people.map((p) => `<li title="${esc([p[0], p[1], p[2], p[3]].filter(Boolean).join(' · '))}">${seal(p)}<span>${esc(p[0])}</span></li>`).join('')}</ul>
-      <p class="sm-fy"><b>Fang Yuan</b> ${esc(cur ? cur[1].replace(/ · passes .*/, '').replace(/ · /g, ', ') : c < 5 ? 'not yet a Gu Master' : 'Rank 1')}${chips.length ? ` <span class="sm-chips">${chips.join('')}</span>` : ''}</p>
+      <p class="sm-fy"><b>Fang Yuan</b> ${esc(cu ? cu[1].replace(/ · passes .*/, '').replace(/ · /g, ', ') : c < 5 ? 'not yet a Gu Master' : 'Rank 1')}${chips.length ? ` <span class="sm-chips">${chips.join('')}</span>` : ''}</p>
     </div>`;
   }
 
-  // ---------------------------------------------------------------- scroll engine: every scene is pinned; scroll scrubs it
-  let scenes = [], activeSc = -1, scrollRaf = 0;
-  const clamp01 = (v) => Math.max(0, Math.min(1, v));
-  function onScroll() {
-    scrollRaf = 0;
-    const vh = innerHeight;
-    let best = -1;
-    const L = vh * 0.6;                                  // crossfade length: scene i exits while scene i+1 enters
-    scenes.forEach((secEl, i) => {
-      const r = secEl.getBoundingClientRect(), s = -r.top, H = r.height;
-      const e = i === 0 ? 1 : clamp01((s + L) / L);       // enter 0 → 1 (same scroll as the previous scene's exit)
-      const x = clamp01((s - (H - L)) / L);                // exit 0 → 1
-      const d = clamp01((s + L) / (H * 0.5));              // the engraving draws itself
-      const t = i === 0 ? 1 : clamp01((s + L * 0.25) / (H * 0.32)); // words rise once the cut has mostly landed
-      const st = secEl.style;
-      st.setProperty('--e', reduced ? (e > 0.5 ? 1 : 0) : e.toFixed(3));
-      st.setProperty('--x', reduced ? (x > 0.5 ? 1 : 0) : x.toFixed(3));
-      st.setProperty('--d', reduced ? 1 : d.toFixed(3));
-      st.setProperty('--t', reduced ? 1 : t.toFixed(3));
-      st.setProperty('--p', clamp01((s + L) / (H + L)).toFixed(3));
-      secEl.classList.toggle('on', e > 0 && x < 1);
-      if ((i === 0 || s >= -L * 0.5) && s < H - L * 0.5) best = i;
-    });
-    document.body.classList.toggle('is-rolling', scrollY > 60);
-    if (best !== activeSc && best >= 0) setActive(best);
-  }
-  function setActive(i) {
-    activeSc = i;
-    scenes.forEach((el, k) => el.classList.toggle('active', k === i));
-    const el = scenes[i];
-    const fxName = el.dataset.fx || sceneOf(n).fx;
-    fx.set(fxName);
-    if (i > 0) SND.pluck(i + (n % 3));
-    beat = Math.max(0, i - 1);
-  }
-  addEventListener('scroll', () => { if (!scrollRaf) scrollRaf = requestAnimationFrame(onScroll); }, { passive: true });
-  addEventListener('resize', () => requestAnimationFrame(onScroll));
-  // scroll to a scene's "held" point (art drawn, words in) or onward to the next chapter
-  function sceneTarget(i) {
-    const el = scenes[i] || stage.querySelector('.sc-end');
-    if (!el) return 0;
-    const top = el.getBoundingClientRect().top + scrollY;
-    return el.classList.contains('sc') ? top + (el.offsetHeight - innerHeight) * 0.62 : top;
-  }
-  function next() {
-    const i = Math.max(0, activeSc);
-    if (scrollY + innerHeight >= document.documentElement.scrollHeight - 4) { if (n < TOTAL) go(n + 1); return; }
-    const cur = sceneTarget(i);
-    const target = i > 0 && cur > scrollY + 40 ? cur : sceneTarget(i + 1);
-    scrollTo({ top: target, behavior: reduced ? 'auto' : 'smooth' });
-  }
-  function prev() {
-    const i = Math.max(0, activeSc);
-    if (scrollY < 8) { if (n > 1) go(n - 1); return; }
-    scrollTo({ top: i > 0 ? sceneTarget(i - 1) : 0, behavior: reduced ? 'auto' : 'smooth' });
-  }
-
-  // ---------------------------------------------------------------- codex: what the wiki's infoboxes record for this chapter
+  // ---------------------------------------------------------------- codex & facts (names and facts only, nothing invented)
   const KIND = { gu: ['Gu', '蛊'], move: ['killer move', '招'], place: ['place', '地'], calamity: ['calamity', '劫'], plant: ['plant', '草'], race: ['race', '族'], '': ['', '新'] };
   function codexHtml(c) {
     const e = (window.RI_CODEX || {})[c];
@@ -226,8 +234,6 @@
     if (e.m) out += `<div class="cx-row"><span class="cx-k">Killer move</span><ul>${e.m.map(([mv]) => chip('cx-m', '招', mv, '')).join('')}</ul></div>`;
     return out + `<p class="dx-src rv" style="--i:${i}">Facts from the Reverend Insanity fandom wiki’s infoboxes.</p>`;
   }
-
-  // A factual sentence for the chapter from the codex and the linked characters (no invention: names and facts only)
   const listJoin = (a) => a.length <= 1 ? (a[0] || '') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
   function factsLine(c) {
     const e = (window.RI_CODEX || {})[c] || {}, parts = [];
@@ -260,8 +266,8 @@
     return { text: parts.join(' '), shot };
   }
 
-  // ---------------------------------------------------------------- the dossier: story so far · who's here · codex
-  let lastTab = '';
+  // ---------------------------------------------------------------- the dossier (per chapter, inside its end card)
+  let lastTab = 'arc';
   const personIdx = new Map(PEOPLE.map((p, i) => [p[0], i]));
   function seal(p) {
     const zh = p[1] || '', init = zh ? zh[0] : p[0].split(/\s+/).map((w) => w[0]).join('').slice(0, 2);
@@ -293,31 +299,30 @@
       (bar ? `<div class="cv-arc-bar rv" style="--i:4" aria-label="Chapters in this arc">${bar}</div>` : '') +
       `<p class="dx-src rv" style="--i:5">Arc and chapter lines are my own retellings, built from the official chapter titles and the <a href="https://reverend-insanity.fandom.com/" target="_blank" rel="noopener">Reverend Insanity fandom wiki</a> (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA</a>). Facts, names and logs come from the wiki; no wording is copied. Only some chapters have hand-written beats.</p>`;
   }
-  function countUp(el, to, delay) {
+  function countUp(el, to) {
     if (reduced) { el.textContent = to; return; }
-    const t0 = performance.now() + delay;
+    const t0 = performance.now();
     const tick = (t) => { const p = Math.max(0, Math.min(1, (t - t0) / 900)); el.textContent = Math.round(to * (1 - (1 - p) ** 3)); if (p < 1) requestAnimationFrame(tick); };
     requestAnimationFrame(tick);
   }
   function rankSpark(c) {
-    // Fang Yuan's rank over the whole novel, with a marker at this chapter (same data as the landing's climb chart)
     const W = 320, H = 70, X = (k) => 4 + ((k - 1) / (TOTAL - 1)) * (W - 8), Y = (r) => H - 6 - (r / 9) * (H - 12);
     let d = `M${X(1)},${Y(0)}`, last = 0;
     S.climb.forEach((p) => { d += ` L${X(p.n).toFixed(1)},${Y(last).toFixed(1)} L${X(p.n).toFixed(1)},${Y(p.rank).toFixed(1)}`; last = p.rank; });
     d += ` L${X(TOTAL)},${Y(last).toFixed(1)}`;
-    const cur = S.climb.filter((p) => p.n <= c).pop(), r = cur ? cur.rank : 0;
+    const cu = S.climb.filter((p) => p.n <= c).pop(), r = cu ? cu.rank : 0;
     return `<svg class="fy-spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><path class="fy-line" d="${d}" pathLength="1"/>` +
       `<line x1="${X(c)}" x2="${X(c)}" y1="2" y2="${H - 2}" class="fy-now" vector-effect="non-scaling-stroke"/></svg><span class="fy-dot-wrap" style="left:${(X(c) / W) * 100}%;top:${(Y(r) / H) * 100}%"><i class="fy-dot"></i></span>`;
   }
   function fyHtml(c) {
-    const cur = FY.cult.filter((x) => x[0] <= c).pop();
+    const cu = FY.cult.filter((x) => x[0] <= c).pop();
     const cnt = (arr) => arr.filter((x) => x[0] <= c).length;
     const clones = FY.clones.filter((x) => x[1] <= c && (!x[2] || x[2] > c)).length;
     const f = fyAt(c);
     let i = 0;
     const stat = (label, v) => `<div class="fy-stat rv" style="--i:${i++}"><b data-count="${v}">0</b><span>${label}</span></div>`;
     let out = `<p class="dx-k rv" style="--i:${i++}">Fang Yuan at chapter ${c}</p>` +
-      `<h3 class="dx-h rv" style="--i:${i++}">${esc(cur ? cur[1].replace(/ · passes .*/, '') : c < 5 ? 'Not yet a Gu Master' : 'Rank one')}<small>${cur ? `as of chapter ${cur[0]}` : 'before the Awakening Ceremony'}</small></h3>` +
+      `<h3 class="dx-h rv" style="--i:${i++}">${esc(cu ? cu[1].replace(/ · passes .*/, '') : c < 5 ? 'Not yet a Gu Master' : 'Rank one')}<small>${cu ? `as of chapter ${cu[0]}` : 'before the Awakening Ceremony'}</small></h3>` +
       `<div class="fy-spark-box rv" style="--i:${i++}">${rankSpark(c)}</div>` +
       `<div class="fy-stats">${stat('Gu acquired', cnt(FY.gu))}${stat('killer moves', cnt(FY.moves))}${stat('fights logged', cnt(FY.fights))}${stat('split souls', clones)}</div>`;
     const ev = [];
@@ -341,24 +346,226 @@
       `<button role="tab" type="button" data-t="fy">Fang Yuan${fyN ? ` <i>${fyN}</i>` : ''}</button>` +
       (cxN ? `<button role="tab" type="button" data-t="cx">Codex <i>${cxN}</i></button>` : '');
   }
-  function showTab(t, animate = true) {
-    const panel = $('dx-panel'); if (!panel) return;
+  function showTab(ep, t, animate = true) {
+    const c = +ep.dataset.n, panel = ep.querySelector('.dx-panel'), tabs = ep.querySelector('.dx-tabs');
+    if (!panel) return;
+    if (!tabs.querySelector(`[data-t="${t}"]`)) t = 'arc';
     lastTab = t;
-    $('dx-tabs').querySelectorAll('[data-t]').forEach((b) => b.setAttribute('aria-selected', b.dataset.t === t));
-    panel.innerHTML = t === 'who' ? whoHtml(n) : t === 'cx' ? codexHtml(n) : t === 'fy' ? fyHtml(n) : arcHtml(n);
-    panel.querySelectorAll('[data-count]').forEach((el) => countUp(el, +el.dataset.count, animate ? 0 : 1000));
+    tabs.querySelectorAll('[data-t]').forEach((b) => b.setAttribute('aria-selected', b.dataset.t === t));
+    panel.innerHTML = t === 'who' ? whoHtml(c) : t === 'cx' ? codexHtml(c) : t === 'fy' ? fyHtml(c) : arcHtml(c);
+    panel.querySelectorAll('[data-count]').forEach((el) => countUp(el, +el.dataset.count));
     panel.classList.remove('swap'); void panel.offsetWidth; if (animate) panel.classList.add('swap');
   }
 
-  let stopMotif2 = null;
+  // ---------------------------------------------------------------- the strip: mount, append, trim
+  let eps = [], panels = [], stops = new Map();
+  function collect() { eps = [...stage.querySelectorAll('.ep')]; panels = [...stage.querySelectorAll('.pn')]; }
+  function mount(ep) {
+    stops.set(ep, window.RI_MOTIFS.animate(ep));
+    ep.querySelector('.sc-more').addEventListener('toggle', (e) => { if (e.target.open) showTab(ep, lastTab, false); });
+    layoutPour(ep);
+  }
+  function render(c) {
+    stops.forEach((s) => s()); stops.clear();
+    stage.innerHTML = epHtml(c, true);
+    collect(); mount(eps[0]);
+    current = null; setCurrent(eps[0]);
+    requestAnimationFrame(frame);
+  }
+  function appendNext() {
+    const last = eps[eps.length - 1], c = +last.dataset.n;
+    if (c >= TOTAL) return;
+    last.insertAdjacentHTML('afterend', epHtml(c + 1, false));
+    collect(); mount(eps[eps.length - 1]);
+    // keep the page light: drop chapters far above, without moving what you are looking at
+    while (eps.length > 4 && eps[0].getBoundingClientRect().bottom < -innerHeight) {
+      const h = eps[1].getBoundingClientRect().top - eps[0].getBoundingClientRect().top;
+      const s = stops.get(eps[0]); if (s) s(); stops.delete(eps[0]);
+      eps[0].remove(); collect();
+      scrollBy(0, -h);
+    }
+  }
 
-  // ---------------------------------------------------------------- navigation with an ink-brush wipe
-  // A rough-edged brush stroke in the next chapter's colours sweeps across, the chapter swaps underneath, and it sweeps off.
-  function inkWipe(th, dir, mid) {
+  // the yellow stream: from the splash, weaving past every panel, into the glass
+  function layoutPour(ep) {
+    const svg = ep.querySelector('.ep-pour'), W = ep.clientWidth, H = ep.offsetHeight;
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.style.height = H + 'px';
+    const pts = [];
+    ep.querySelectorAll('.pn').forEach((p) => {
+      const top = p.offsetTop, h = p.offsetHeight;
+      if (p.classList.contains('ep-end')) {
+        const g = p.querySelector('.ep-glass'), gb = g.getBoundingClientRect(), eb = ep.getBoundingClientRect();
+        pts.push([gb.left - eb.left + gb.width / 2, gb.top - eb.top + gb.height * 0.2]);
+      } else if (p.classList.contains('pn-splash')) {
+        // the stream starts under the title, so it never runs through the words
+        const hd = p.querySelector('.ep-head'), hb = hd.getBoundingClientRect(), eb = ep.getBoundingClientRect();
+        pts.push([hb.left - eb.left + hb.width * 0.5, hb.bottom - eb.top + 24]);
+      } else if (!p.classList.contains('pn-vol')) pts.push([W * +p.dataset.ax, top + h * 0.5]);
+    });
+    if (pts.length < 2) return;
+    let d = `M${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)}`;
+    for (let i = 1; i < pts.length; i++) {
+      const [x0, y0] = pts[i - 1], [x1, y1] = pts[i], dy = (y1 - y0) * 0.55;
+      d += ` C${x0.toFixed(1)},${(y0 + dy).toFixed(1)} ${x1.toFixed(1)},${(y1 - dy).toFixed(1)} ${x1.toFixed(1)},${y1.toFixed(1)}`;
+    }
+    svg.querySelectorAll('path').forEach((p) => p.setAttribute('d', d));
+    const path = svg.querySelector('.pour-fill');
+    ep._pour = { path, len: path.getTotalLength(), y0: pts[0][1], y1: pts[pts.length - 1][1], drop: svg.querySelector('.pour-drop') };
+  }
+  let relayT = 0;
+  const relayout = () => { clearTimeout(relayT); relayT = setTimeout(() => { eps.forEach(layoutPour); frame(); }, 120); };
+  addEventListener('resize', relayout);
+  document.fonts && document.fonts.ready.then(relayout);
+
+  // ---------------------------------------------------------------- the frame loop: scroll, pointer and inertia
+  let current = null, activePn = null, lastY = scrollY, vel = 0, raf = 0;
+  let px = innerWidth / 2, py = innerHeight / 2;
+  let lastMove = 0;
+  addEventListener('pointermove', (e) => { px = e.clientX; py = e.clientY; lastMove = performance.now(); }, { passive: true });
+  function setCurrent(ep) {
+    if (ep === current) return;
+    current = ep;
+    const c = +ep.dataset.n;
+    if (c !== n || !history.state) { n = c; history.replaceState({ n }, '', chapterUrl(n)); }
+    document.title = `Ch. ${n} · ${T[n - 1]} · Reverend Insanity in motion`;
+    $('hud-n').textContent = `第${hanNum(n)}章`;
+    $('hud-c').textContent = `${n} / ${TOTAL}`;
+    $('hud-t').textContent = T[n - 1];
+    const v = volumeOf(n);
+    SND.mood(sceneOf(n).fx, ROOTS[v.n - 1]);
+    markSeen(n);
+  }
+  function frame() {
+    raf = 0;
+    const vh = innerHeight, vw = innerWidth;
+    // scroll velocity → the whole strip leans a little (eased)
+    const dy = scrollY - lastY; lastY = scrollY;
+    vel += (Math.max(-60, Math.min(60, dy)) - vel) * 0.18;
+    if (!reduced) stage.style.setProperty('--vel', vel.toFixed(2));
+    let best = null, bestD = 1e9;
+    for (const p of panels) {
+      const r = p.getBoundingClientRect();
+      if (r.bottom < -vh * 0.6 || r.top > vh * 1.6) { if (p._on) { p._on = false; p.classList.remove('on'); } continue; }
+      if (!p._on) { p._on = true; p.classList.add('on'); }
+      const st = p.style;
+      const e = reduced ? 1 : clamp01((vh - r.top) / (vh * 0.62));                       // flies in from depth
+      const x = reduced ? 0 : clamp01((vh * 0.18 - r.bottom) / (vh * 0.5));                // recedes past the top
+      const d = reduced ? 1 : clamp01((vh * 1.02 - r.top) / (vh * 0.85));                 // engraving draws
+      const t = reduced ? 1 : clamp01((vh * 0.86 - r.top) / (Math.min(r.height, vh) * 0.55)); // words rise
+      const v = clamp01((vh - r.top) / (vh + r.height));                                  // passage, for parallax
+      st.setProperty('--e', e.toFixed(3)); st.setProperty('--x', x.toFixed(3));
+      st.setProperty('--d', d.toFixed(3)); st.setProperty('--t', t.toFixed(3)); st.setProperty('--v', v.toFixed(3));
+      // pointer → each visible panel turns toward the cursor (eased), plus any drag spin with inertia
+      const tl = p._tl || (p._tl = { rx: 0, ry: 0, spin: 0, sv: 0 });
+      let tx = 0, ty = 0;
+      if (fine && !reduced) {
+        tx = Math.max(-1, Math.min(1, (px - vw / 2) / (vw / 2)));
+        ty = Math.max(-1, Math.min(1, (py - (r.top + r.height / 2)) / vh));
+      }
+      tl.ry += (tx * 9 - tl.ry) * 0.08; tl.rx += (-ty * 6 - tl.rx) * 0.08;
+      if (!tl.drag) { tl.spin += tl.sv; tl.sv *= 0.9; if (Math.abs(tl.sv) < 4) tl.spin += (Math.round(tl.spin / 360) * 360 - tl.spin) * 0.08; }   // a flick settles on a whole turn
+      st.setProperty('--ry', tl.ry.toFixed(2) + 'deg'); st.setProperty('--spin', (tl.spin % 360).toFixed(2) + 'deg'); st.setProperty('--rx', tl.rx.toFixed(2) + 'deg');
+      st.setProperty('--px', (tl.ry / 9).toFixed(3)); st.setProperty('--py', (tl.rx / 6).toFixed(3));
+      const dist = Math.abs(r.top + r.height / 2 - vh / 2);
+      if (dist < bestD && !p.classList.contains('ep-end')) { bestD = dist; best = p; }
+    }
+    if (best && best !== activePn) {
+      if (activePn) activePn.classList.remove('active');
+      activePn = best; best.classList.add('active');
+      if (best._seen !== true) { best._seen = true; SND.pluck(panels.indexOf(best) % 5); }
+    }
+    // which chapter you are in; pour and glass for the chapters on screen
+    let curEp = eps[0];
+    for (const ep of eps) {
+      const r = ep.getBoundingClientRect();
+      if (r.top <= vh * 0.45) curEp = ep;
+      const P = ep._pour;
+      if (!P || r.bottom < 0 || r.top > vh) continue;
+      const head = vh * 0.62 - r.top;
+      const f = reduced ? 1 : clamp01((head - P.y0) / Math.max(1, P.y1 - P.y0));
+      ep.style.setProperty('--pour', f.toFixed(4));
+      const pt = P.path.getPointAtLength(f * P.len);
+      P.drop.setAttribute('cx', pt.x.toFixed(1)); P.drop.setAttribute('cy', pt.y.toFixed(1));
+      ep.classList.toggle('is-poured', f > 0.995);
+    }
+    setCurrent(curEp);
+    const r = curEp.getBoundingClientRect();
+    $('prog').style.transform = `scaleX(${clamp01(-r.top / Math.max(1, r.height - vh)).toFixed(4)})`;
+    document.body.classList.toggle('is-rolling', scrollY > 60);
+    // the strip never ends: the next chapter arrives before you reach the bottom
+    const lastEp = eps[eps.length - 1];
+    if (lastEp.getBoundingClientRect().bottom < vh * 2.2 && !busy) appendNext();
+    // keep animating while anything is still easing
+    if (Math.abs(vel) > 0.05 || panels.some((p) => p._on && p._tl && (Math.abs(p._tl.sv) > 0.01 || Math.abs(p._tl.spin % 360) > 0.05)) || performance.now() - lastMove < 1800) raf = requestAnimationFrame(frame);
+  }
+  const kick2 = () => { if (!raf) raf = requestAnimationFrame(frame); };
+  addEventListener('scroll', kick2, { passive: true });
+  addEventListener('pointermove', kick2, { passive: true });
+
+  // ---------------------------------------------------------------- drag an illustration to spin it in 3D; click to wake it
+  let drag = null;
+  stage.addEventListener('pointerdown', (e) => {
+    const w = e.target.closest('[data-wake]');
+    if (!w || e.button !== 0) return;
+    const p = w.closest('.pn');
+    p._tl = p._tl || { rx: 0, ry: 0, spin: 0, sv: 0 };
+    drag = { p, x0: e.clientX, x: e.clientX, moved: false, id: e.pointerId };
+    p._tl.drag = true; w.setPointerCapture(e.pointerId);
+    e.stopPropagation();
+  });
+  stage.addEventListener('pointermove', (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const dx = e.clientX - drag.x; drag.x = e.clientX;
+    if (Math.abs(e.clientX - drag.x0) > 4) drag.moved = true;
+    const tl = drag.p._tl; tl.spin += dx * 0.45; tl.sv = dx * 0.45; kick2();
+  });
+  const endDrag = (e) => {
+    if (!drag) return;
+    const { p, moved } = drag; p._tl.drag = false; drag = null;
+    if (!moved) wake(e.clientX, e.clientY, p);
+    kick2();
+  };
+  stage.addEventListener('pointerup', endDrag); stage.addEventListener('pointercancel', endDrag);
+
+  function wake(x, y, p) {
+    const svg = p && p.querySelector('.ri-motif');
+    if (!svg) return;
+    svg.classList.remove('is-act'); void svg.getBoundingClientRect(); svg.classList.add('is-act');
+    clearTimeout(wake.t); wake.t = setTimeout(() => svg.classList.remove('is-act'), 1400);
+    fx.burst(x, y, 60);
+    SND.gong();
+    const m = (svg.className.baseVal.match(/ri-m-(\w+)/) || [])[1] || '';
+    if (reduced) return;
+    const ring = document.createElement('div'); ring.className = 'cv-shock';
+    ring.style.left = x + 'px'; ring.style.top = y + 'px';
+    document.body.append(ring); setTimeout(() => ring.remove(), 1100);
+    const tl = p._tl || (p._tl = { rx: 0, ry: 0, spin: 0, sv: 0 }); tl.sv = 34; kick2();   // a full flourish of a turn
+    if (m === 'cicada' || m === 'formation') { fx.rewind(true); document.body.classList.add('is-ripple'); setTimeout(() => { fx.rewind(false); document.body.classList.remove('is-ripple'); }, 700); }
+    if (m === 'lightning' || m === 'blade') fx.strike();
+    if (VIOLENT.has(m)) document.body.animate([{ transform: 'translate(0,0)' }, { transform: 'translate(-6px,3px)' }, { transform: 'translate(5px,-4px)' }, { transform: 'translate(0,0)' }], { duration: 320 });
+  }
+
+  // ---------------------------------------------------------------- clicks inside the strip
+  stage.addEventListener('click', (e) => {
+    const a = e.target.closest('a[data-n]');
+    if (a && !e.metaKey && !e.ctrlKey) {
+      e.preventDefault();
+      const to = +a.dataset.n, ep = stage.querySelector(`.ep[data-n="${to}"]`);
+      if (ep) scrollTo({ top: ep.getBoundingClientRect().top + scrollY, behavior: reduced ? 'auto' : 'smooth' });
+      else go(to);
+      return;
+    }
+    const tab = e.target.closest('.dx-tabs [data-t]');
+    if (tab) { showTab(tab.closest('.ep'), tab.dataset.t); return; }
+    if (e.target.closest('[data-random]')) go(1 + Math.floor(Math.random() * TOTAL));
+  });
+
+  // ---------------------------------------------------------------- jumping chapters: an ink-brush wipe, then a fresh strip
+  function inkWipe(dir, mid) {
     const w = $('wipe'), ink = $('wipe-ink'), fill = $('wipe-fill');
     if (reduced) { mid(); return; }
     w.classList.toggle('rev', dir < 0);
-    ink.style.stroke = th.ink; fill.style.stroke = th.bg;
+    ink.style.stroke = RED.ink; fill.style.stroke = RED.bg;
     const o = { duration: 520, easing: 'cubic-bezier(.7, 0, .3, 1)', fill: 'forwards' };
     ink.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], o);
     fill.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { ...o, delay: 45 }).onfinish = () => {
@@ -369,140 +576,52 @@
   }
   function go(to, opts = {}) {
     to = clamp(to);
-    if (to === n || busy) return;
-    busy = true;
+    if (busy || (to === n && scrollY < 10)) return;
+    busy = true; stopCinema();
     SND.whoosh();
-    const crossing = volumeOf(to).n !== volumeOf(n).n;
-    inkWipe(themeFor(to), to > n ? 1 : -1, () => {
+    inkWipe(to >= n ? 1 : -1, () => {
       n = to;
       if (!opts.pop) history.pushState({ n }, '', chapterUrl(n));
-      render();
       scrollTo({ top: 0, behavior: 'instant' });
-      if (crossing && !reduced) volumeCard(volumeOf(n));
-      scrollTo({ top: 0 });
+      lastY = 0;
+      render(n);
       busy = false;
     });
   }
-  function volumeCard(v) {
-    const card = $('card');
-    card.innerHTML = `<div class="cv-card-art" style="--bg:${v.bg};--ink:${v.ink};--paper:${v.paper};--accent:${v.accent}">${window.RI_MOTIFS.svg(v.motif, v.n * 31, 'ri-draw')}</div><div class="k">Volume</div><div class="n">${roman(v.n)}</div><div class="t">${esc(v.title)}</div><div class="h">${esc(v.han || '')}</div>`;
-    card.classList.remove('show'); void card.offsetWidth; card.classList.add('show');
-    SND.gong();
-  }
   addEventListener('popstate', () => go(+(new URLSearchParams(location.search).get('n') || 1), { pop: true }));
-
-
-  // ---------------------------------------------------------------- clicks inside the stage
-  stage.addEventListener('click', (e) => {
-    const a = e.target.closest('a[data-n]');
-    if (a && !e.metaKey && !e.ctrlKey) { e.preventDefault(); go(+a.dataset.n, { x: e.clientX, y: e.clientY }); return; }
-    const tab = e.target.closest('.dx-tabs [data-t]');
-    if (tab) { showTab(tab.dataset.t); return; }
-    if (e.target.closest('#random')) { go(1 + Math.floor(Math.random() * TOTAL), { x: e.clientX, y: e.clientY }); return; }
-    const wk = e.target.closest('[data-wake]');
-    if (wk) { wake(e.clientX, e.clientY, wk.closest('.sc-art')); return; }
+  $('prev').addEventListener('click', (e) => { e.preventDefault(); go(n - 1); });
+  $('next').addEventListener('click', (e) => {
+    e.preventDefault();
+    const ep = stage.querySelector(`.ep[data-n="${n + 1}"]`);
+    if (ep) scrollTo({ top: ep.getBoundingClientRect().top + scrollY, behavior: reduced ? 'auto' : 'smooth' }); else go(n + 1);
   });
 
-  function wake(x, y, artEl) {
-    artEl = artEl || (scenes[Math.max(0, activeSc)] || stage).querySelector('.sc-art');
-    const cam = artEl && artEl.querySelector('.sc-cam');
-    const svg = cam && cam.querySelector('.ri-motif');
-    if (!svg) return;
-    svg.classList.remove('is-act'); void svg.getBoundingClientRect(); svg.classList.add('is-act');
-    clearTimeout(wake.t); wake.t = setTimeout(() => svg.classList.remove('is-act'), 1400);
-    fx.burst(x, y, 60);
-    SND.gong();
-    const m = (svg.className.baseVal.match(/ri-m-(\w+)/) || [])[1] || sceneOf(n).motif;
-    if (!reduced) {
-      // an ink shockwave from the click, and the camera punches in
-      const ring = document.createElement('div'); ring.className = 'cv-shock';
-      ring.style.left = x + 'px'; ring.style.top = y + 'px';
-      document.body.append(ring); setTimeout(() => ring.remove(), 1100);
-      cam.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.1) rotate(-1.5deg)' }, { transform: 'scale(1)' }], { duration: 700, easing: 'cubic-bezier(.2,.8,.2,1)' });
-      if (m === 'cicada' || m === 'formation') { fx.rewind(true); document.body.classList.add('is-ripple'); setTimeout(() => { fx.rewind(false); document.body.classList.remove('is-ripple'); }, 700); }
-    }
-    if (m === 'lightning' || m === 'blade') fx.strike();
-    if (!reduced && (m === 'wolf' || m === 'lightning' || m === 'blade' || m === 'skull')) {
-      document.body.animate([{ transform: 'translate(0,0)' }, { transform: 'translate(-6px,3px)' }, { transform: 'translate(5px,-4px)' }, { transform: 'translate(0,0)' }], { duration: 320 });
-    }
+  // ---------------------------------------------------------------- keyboard: space / ↓ next panel, ↑ previous, ← → chapters
+  function panelTarget(p) { const r = p.getBoundingClientRect(); return r.top + scrollY - Math.max(0, (innerHeight - Math.min(r.height, innerHeight)) / 2); }
+  function step(dir) {
+    const list = panels.filter((p) => !p.classList.contains('ep-end') || dir > 0);
+    const y = scrollY + 4;
+    const target = dir > 0 ? list.find((p) => panelTarget(p) > y + 8) : [...list].reverse().find((p) => panelTarget(p) < y - 8);
+    if (target) scrollTo({ top: panelTarget(target), behavior: reduced ? 'auto' : 'smooth' });
+    else if (dir < 0 && n > 1) go(n - 1);
   }
-
-  // ---------------------------------------------------------------- 3D tilt: the art leans toward the pointer, a sheen follows it
-  let tiltRaf = 0, tx = 0, ty = 0;
-  addEventListener('pointermove', (e) => {
-    if (reduced || !matchMedia('(hover: hover)').matches) return;
-    tx = e.clientX; ty = e.clientY;
-    if (tiltRaf) return;
-    tiltRaf = requestAnimationFrame(() => {
-      tiltRaf = 0;
-      const t = (scenes[Math.max(0, activeSc)] || stage).querySelector('.sc-tilt'); if (!t) return;
-      const r = t.getBoundingClientRect();
-      const dx = Math.max(-1, Math.min(1, (tx - (r.left + r.width / 2)) / (r.width * 0.9)));
-      const dy = Math.max(-1, Math.min(1, (ty - (r.top + r.height / 2)) / (r.height * 0.9)));
-      t.style.setProperty('--ry', (dx * 12).toFixed(2) + 'deg'); t.style.setProperty('--rx', (-dy * 10).toFixed(2) + 'deg');
-      t.style.setProperty('--sx', (50 + dx * 35).toFixed(1) + '%'); t.style.setProperty('--sy', (45 + dy * 35).toFixed(1) + '%');
-    });
-  }, { passive: true });
-
-  // ---------------------------------------------------------------- dock: prev/next + scrubber
-  const track = $('track'), thumb = $('thumb'), tip = $('tip'), bands = $('bands');
-  bands.innerHTML = S.volumes.map((v) => `<span style="flex:${v.to - v.from + 1};background:${v.bg}" title="Volume ${v.n}: ${esc(v.title)}"></span>`).join('');
-  function updateDock() {
-    const p = (n - 1) / (TOTAL - 1);
-    thumb.style.left = (p * 100) + '%';
-    track.setAttribute('aria-valuenow', n); track.setAttribute('aria-valuetext', `Chapter ${n}: ${T[n - 1]}`);
-    $('prev').href = chapterUrl(Math.max(1, n - 1)); $('next').href = chapterUrl(Math.min(TOTAL, n + 1));
-    $('prev').setAttribute('aria-disabled', n === 1); $('next').setAttribute('aria-disabled', n === TOTAL);
-  }
-  function drawRead() {
-    const c = $('readmap'), r = track.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2);
-    c.width = r.width * dpr; c.height = r.height * dpr; c.style.width = r.width + 'px'; c.style.height = r.height + 'px';
-    const g = c.getContext('2d'); g.scale(dpr, dpr);
-    const set = progress().set, cs = getComputedStyle(document.documentElement);
-    g.fillStyle = cs.getPropertyValue('--ink');
-    const y0 = r.height / 2 + 9, w = Math.max(1, r.width / TOTAL);
-    for (let i = 1; i <= TOTAL; i++) if (set[i]) g.fillRect(((i - 1) / (TOTAL - 1)) * r.width - w / 2, y0, w, 4);
-  }
-  addEventListener('resize', drawRead);
-  const chAt = (clientX) => { const r = track.getBoundingClientRect(); return clamp(Math.round(((clientX - r.left) / r.width) * (TOTAL - 1)) + 1); };
-  function showTip(c, clientX) {
-    const r = track.getBoundingClientRect();
-    tip.innerHTML = `<b>${c}</b>${esc(T[c - 1])}`;
-    tip.style.left = Math.max(80, Math.min(r.width - 80, clientX - r.left)) + 'px';
-  }
-  let dragging = false;
-  track.addEventListener('pointermove', (e) => { const c = chAt(e.clientX); showTip(c, e.clientX); if (dragging) thumb.style.left = ((c - 1) / (TOTAL - 1) * 100) + '%'; });
-  track.addEventListener('pointerdown', (e) => { dragging = true; track.classList.add('dragging'); track.setPointerCapture(e.pointerId); thumb.style.transition = 'none'; e.stopPropagation(); });
-  track.addEventListener('pointerup', (e) => {
-    if (!dragging) return; dragging = false; track.classList.remove('dragging'); thumb.style.transition = '';
-    go(chAt(e.clientX), { x: e.clientX, y: e.clientY }); updateDock();
-  });
-  track.addEventListener('keydown', (e) => {
-    const step = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, PageUp: 50, PageDown: -50 }[e.key];
-    if (step) { e.preventDefault(); e.stopPropagation(); go(n + step); }
-    if (e.key === 'Home') go(1); if (e.key === 'End') go(TOTAL);
-  });
-  $('prev').addEventListener('click', (e) => { e.preventDefault(); go(n - 1, { x: e.clientX, y: e.clientY }); });
-  $('next').addEventListener('click', (e) => { e.preventDefault(); go(n + 1, { x: e.clientX, y: e.clientY }); });
-
-  // ---------------------------------------------------------------- keyboard
   addEventListener('keydown', (e) => {
-    if (e.target.closest('input, textarea') || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.target.closest('input, textarea, summary') || e.metaKey || e.ctrlKey || e.altKey) return;
     if (!$('keys').hidden && e.key !== 'Escape' && e.key !== '?') return;
-    if (e.key === 'ArrowRight') { e.preventDefault(); go(n + 1); }
+    if (e.key === 'ArrowRight') { e.preventDefault(); $('next').click(); }
     else if (e.key === 'ArrowLeft') { e.preventDefault(); go(n - 1); }
-    else if (e.key === ' ' || e.key === 'ArrowDown' || e.key === 'Enter' && e.target === document.body) { e.preventDefault(); stopCinema(); next(); }
-    else if (e.key === 'ArrowUp') { e.preventDefault(); prev(); }
+    else if (e.key === ' ' || e.key === 'ArrowDown') { e.preventDefault(); stopCinema(); step(1); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); stopCinema(); step(-1); }
     else if (e.key === 'c' || e.key === 'C') toggleCinema();
     else if (e.key === 's' || e.key === 'S') $('sound').click();
     else if (e.key === '?') toggleKeys();
     else if (e.key === 'Escape') { toggleKeys(false); stopCinema(); }
     else if ((e.key === 'r' || e.key === 'R') && !e.repeat) startHold();
-    else if (e.key === 'w' || e.key === 'W') { const a = (scenes[Math.max(0, activeSc)] || stage).querySelector('.sc-art'); if (a) { const b = a.getBoundingClientRect(); wake(b.left + b.width / 2, b.top + b.height / 2, a); } }
+    else if (e.key === 'w' || e.key === 'W') { if (activePn && activePn.querySelector('.ri-motif')) { const b = activePn.querySelector('.ri-motif').getBoundingClientRect(); wake(b.left + b.width / 2, b.top + b.height / 2, activePn); } }
   });
   addEventListener('keyup', (e) => { if (e.key === 'r' || e.key === 'R') endHold(); });
 
-  // ---------------------------------------------------------------- hold anywhere to rewind (the Spring Autumn Cicada)
+  // ---------------------------------------------------------------- hold to rewind (the Spring Autumn Cicada)
   let holdT = 0, holdRaf = 0, holding = false;
   function startHold() {
     if (holding || n === 1) return;
@@ -512,50 +631,46 @@
       const p = Math.min(1, (t - holdT) / 1100);
       cur.hold(p);
       if (p > 0.18 && !document.body.classList.contains('is-rewind')) { document.body.classList.add('is-rewind'); fx.rewind(true); SND.rewind(true); }
-      if (p >= 1) { endHold(); go(n - 1, { lastBeat: false }); return; }
+      if (p >= 1) { endHold(); go(n - 1); return; }
       holdRaf = requestAnimationFrame(loop);
     };
     holdRaf = requestAnimationFrame(loop);
   }
   function endHold() { holding = false; cancelAnimationFrame(holdRaf); cur.hold(0); document.body.classList.remove('is-rewind'); fx.rewind(false); SND.rewind(false); }
   document.addEventListener('pointerdown', (e) => {
-    if (e.button !== 0 || e.pointerType === 'touch' || e.target.closest('a, button, summary, details, .cv-track, .sc-end')) return;
+    // hold on the empty red (not on art, text or controls)
+    if (e.button !== 0 || e.pointerType === 'touch' || e.target.closest('a, button, summary, details, .nb, .ep-end, .ri-bar, .wt-hud, [data-wake]')) return;
     startHold();
   });
   addEventListener('pointerup', endHold); addEventListener('pointercancel', endHold); addEventListener('blur', endHold);
 
-  // ---------------------------------------------------------------- swipe between chapters on touch screens
-  let sx = 0, sy = 0, st = 0;
-  addEventListener('touchstart', (e) => { const t = e.touches[0]; sx = t.clientX; sy = t.clientY; st = Date.now(); }, { passive: true });
+  // swipe sideways between chapters on touch screens
+  let sx = 0, sy = 0, st0 = 0;
+  addEventListener('touchstart', (e) => { const t = e.touches[0]; sx = t.clientX; sy = t.clientY; st0 = Date.now(); }, { passive: true });
   addEventListener('touchend', (e) => {
     const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
-    if (Date.now() - st < 600 && Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.6 && !e.target.closest('.cv-track')) { endHold(); dx < 0 ? go(n + 1) : go(n - 1); }
+    if (Date.now() - st0 < 600 && Math.abs(dx) > 80 && Math.abs(dx) > Math.abs(dy) * 1.8 && !e.target.closest('[data-wake]')) { dx < 0 ? $('next').click() : go(n - 1); }
   }, { passive: true });
 
-  // ---------------------------------------------------------------- cinema mode ("Experience"): plays itself
-  let cinema = false, cinemaT = 0, cinemaStart = 0;
+  // ---------------------------------------------------------------- "Experience": the strip scrolls itself, chapter after chapter
+  let cinema = false, cinemaT = 0;
   const bar = $('cinema-bar');
   function toggleCinema() { cinema ? stopCinema() : startCinema(); }
   function startCinema() {
     cinema = true; $('cinema').setAttribute('aria-pressed', 'true'); document.body.classList.add('cinema');
-    let last = 0, pauseUntil = 0;
+    let last = 0;
     const tick = (t) => {
       if (!cinema) return;
       const dt = last ? Math.min(64, t - last) : 16; last = t;
-      const max = document.documentElement.scrollHeight - innerHeight;
-      bar.style.width = (max > 0 ? (scrollY / max) * 100 : 0) + '%';
-      if (t > pauseUntil && !busy) {
-        if (scrollY >= max - 2) {
-          if (n === TOTAL) { stopCinema(); return; }
-          pauseUntil = t + 1800; setTimeout(() => cinema && go(n + 1), 1200);
-        } else scrollBy(0, innerHeight * 0.00042 * dt * (reduced ? 2 : 1));
-      }
+      if (!busy) scrollBy(0, innerHeight * 0.00036 * dt * (reduced ? 2 : 1));
+      bar.style.width = ((n - 1) / (TOTAL - 1) * 100) + '%';
       cinemaT = requestAnimationFrame(tick);
     };
     cinemaT = requestAnimationFrame(tick);
   }
-  function stopCinema() { cinema = false; cancelAnimationFrame(cinemaT); bar.style.width = '0'; $('cinema').setAttribute('aria-pressed', 'false'); document.body.classList.remove('cinema'); }
+  function stopCinema() { if (!cinema) return; cinema = false; cancelAnimationFrame(cinemaT); bar.style.width = '0'; $('cinema').setAttribute('aria-pressed', 'false'); document.body.classList.remove('cinema'); }
   $('cinema').addEventListener('click', toggleCinema);
+  addEventListener('wheel', () => cinema && stopCinema(), { passive: true });
 
   // sound toggle (browsers only allow audio after a click, so a remembered "on" waits for the first one)
   const sBtn = $('sound');
@@ -567,6 +682,17 @@
     addEventListener('pointerdown', first, true); addEventListener('keydown', first, true);
   }
 
+  // magnetic controls: pills lean toward a nearby cursor
+  if (fine && !reduced) {
+    addEventListener('pointermove', (e) => {
+      document.querySelectorAll('.ri-pill, .wt-hud a').forEach((b) => {
+        const r = b.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+        const dx = e.clientX - cx, dy = e.clientY - cy, d = Math.hypot(dx, dy), R = Math.max(r.width, r.height) * 1.1;
+        b.style.translate = d < R ? `${(dx * 0.22).toFixed(1)}px ${(dy * 0.3).toFixed(1)}px` : '';
+      });
+    }, { passive: true });
+  }
+
   // controls overlay
   function toggleKeys(force) {
     const k = $('keys'), show = force ?? k.hidden;
@@ -575,13 +701,10 @@
   }
   $('keys-close').addEventListener('click', () => toggleKeys(false));
   $('keys').addEventListener('click', (e) => { if (e.target.id === 'keys') toggleKeys(false); });
-
-  // cicada marks on the timeline where the story rewinds
-  $('marks').innerHTML = S.rebirths.map((r) => `<a href="${chapterUrl(r.n)}" data-n="${r.n}" style="left:${((r.n - 1) / (TOTAL - 1)) * 100}%" title="Chapter ${r.n}: ${esc(r.label)}" aria-label="Rebirth at chapter ${r.n}"><svg viewBox="0 0 36 24"><path d="M18,22 c-6,-2 -16,-10 -16,-18 c8,0 14,6 16,12 c2,-6 8,-12 16,-12 c0,8 -10,16 -16,18 Z"/></svg></a>`).join('');
-  $('marks').addEventListener('pointerdown', (e) => e.stopPropagation());
-  $('marks').addEventListener('click', (e) => { const a = e.target.closest('a'); if (a) { e.preventDefault(); e.stopPropagation(); go(+a.dataset.n, { x: e.clientX, y: e.clientY }); } });
+  $('help').addEventListener('click', () => toggleKeys(true));
 
   addEventListener('scroll', () => document.querySelector('.ri-bar').classList.toggle('solid', scrollY > 40), { passive: true });
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
   history.replaceState({ n }, '', chapterUrl(n));
-  render();
+  render(n);
 })();
