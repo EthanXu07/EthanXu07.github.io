@@ -36,7 +36,7 @@ reverend-insanity/
   ri.css                every style for both pages: tokens, cursor, motif animations, viewer, landing
   data/titles.js        window.RI_TITLES: 2,334 titles (generated, see tools/fetch_titles.py)
   data/story.js         window.RI_STORY: volumes, arcs, climb, rebirths, cast, beats (hand-written)
-  data/marks.js         window.RI_MARKS: 635 key moments, chapter → one line, each anchored to the chapter whose title names it
+  data/marks.js         window.RI_MARKS: 775 key moments, chapter → one line, each anchored to the chapter whose title names it
   js/motifs.js          window.RI_MOTIFS: the etched SVG illustration library + keyword→motif picker + live eye/dragon animation
   js/fx.js              window.RI_FX: canvas particle "weather" (rain, snow, embers, stars, motes, petals, blood, bubbles, ash, leaves, lightning)
   js/sound.js           window.RI_SOUND: Web Audio synth (ambient bed, beat plucks, whoosh, gong, rewind tape-stop). Off by default
@@ -64,7 +64,7 @@ Script order matters on both pages: `titles.js → story.js → marks.js → mot
 | `cast[]` | `name, match?, role` | Strips are computed at runtime from title mentions (regex on the name) |
 | `beats{n: {scene?, fx?, beats[]}}` | hand-written lines, shown one at a time | **39 chapters so far**: 1–32, 200, 201, 342–346. These are the only chapters with a wiki summary to check against |
 
-**Key moments** (`data/marks.js`): 635 one-liners keyed by the chapter where the event happens, written from the official titles (plus Fang Yuan's wiki biography). A chapter without its own beats shows its arc's latest key moment at or before it as **"Story so far · from ch. X"** (never one from the previous arc), and links the next key moment. On the key chapter itself it's labelled **"Key moment · this chapter"**. Rule: only write a line when the title (or the biography) shows the event happens in that chapter; when a title doesn't say who did it, keep the line neutral or just echo the title.
+**Key moments** (`data/marks.js`): 775 one-liners keyed by the chapter where the event happens, written from the official titles (plus Fang Yuan's wiki biography). A chapter without its own beats shows its arc's latest key moment at or before it as **"Story so far · from ch. X"** (never one from the previous arc), and links the next key moment. On the key chapter itself it's labelled **"Key moment · this chapter"**. Rule: only write a line when the title (or the biography) shows the event happens in that chapter; when a title doesn't say who did it, keep the line neutral or just echo the title.
 
 **Scene resolution** (`RI.sceneOf(n)`): beats' `scene` → first keyword match in the title (`KEYWORDS` in motifs.js, order matters) → the arc's `motif`. Weather: beats' `fx` → title keyword (snow/rain/blood/stars/fire/lightning) → arc `fx` → volume `fx`.
 
@@ -104,7 +104,7 @@ Landing:
 
 Done:
 - [x] Landing page with all sections above
-- [x] Viewer for every chapter 1–2334 (titles, arcs, scenes, weather for all; hand-written beats for 39; 635 key moments, so every chapter after ch. 33 inside an arc with a key moment shows a "story so far" line)
+- [x] Viewer for every chapter 1–2334 (titles, arcs, scenes, weather for all; hand-written beats for 39; 775 key moments, so every chapter after ch. 33 inside an arc with a key moment shows a "story so far" line)
 - [x] 51 arcs with blurbs, 6 volume blurbs, climb, rebirths, cast
 - [x] Sound, cinema mode, rewind, cursor, seal, mobile layout (checked at 390×844)
 - [x] Linked from `/interests/webnovels-anime/` (new `links` field on interest chapters in `src/interests.json`, rendered by `tools/build.mjs`)
@@ -113,7 +113,7 @@ Done:
 Next (in rough priority):
 - [ ] **More beats.** Only chapters with a checkable source get beats. The wiki has no more per-chapter summaries. Possible sources: wiki character/Gu pages that cite chapters (`list=exturlusage&euquery=boxnovel.com/novel/reverend-insanity/chapter-` lists which pages cite which chapter; citations are sparse), or the owner reading and noting chapters. Never invent events for a chapter.
 - [x] "Story so far" from key moments (done via marks.js instead of per-arc beats)
-- [ ] More key moments in the thin stretches of Volume V and VI (they are every ~5–20 chapters there; Volume I is nearly every chapter)
+- [ ] More key moments where gaps are still >10 chapters (run the gap snippet in §8; the 25 biggest gaps were filled in part 4)
 - [ ] More motifs for common title words that fall back to the arc default today (e.g. a tribe/yurt, a spear, a book, a gourd, a furnace with Gu, a land spirit)
 - [x] OG image `og.png` (1200×630, the title frame; regenerate with the og snippet in §8)
 - [ ] Optional: per-chapter static pages (`/reverend-insanity/chapter/13/`) for SEO; today it's `?n=13`
@@ -136,6 +136,10 @@ Check arcs cover every chapter:
 ```sh
 node -e "global.window={};require('./reverend-insanity/data/story.js');let p=0;for(const a of window.RI_STORY.arcs){if(a.from!==p+1)console.log('gap at',a);p=a.to}console.log('last',p)"
 ```
+Largest gaps between key moments:
+```sh
+node -e "global.window={};require('./reverend-insanity/data/marks.js');const k=Object.keys(window.RI_MARKS).map(Number).sort((a,b)=>a-b);const g=[];for(let i=1;i<k.length;i++)g.push([k[i]-k[i-1],k[i-1],k[i]]);console.log(g.sort((a,b)=>b[0]-a[0]).slice(0,20))"
+```
 Which motifs chapters get (and which title words still fall back):
 ```sh
 node -e "global.window={};global.matchMedia=()=>({matches:false});['data/titles.js','data/story.js','js/motifs.js','js/common.js'].forEach(f=>require('./reverend-insanity/'+f));const T=window.RI_TITLES,c={};let f=0;T.forEach((t,i)=>{const m=window.RI.sceneOf(i+1).motif;c[m]=(c[m]||0)+1;if(window.RI_MOTIFS.pick(t)==='worm')f++});console.log(c,'fallback',f)"
@@ -157,6 +161,7 @@ Deploy: commit and push to `main` of `EthanXu07/EthanXu07.github.io` (GitHub Pag
 
 ## 10. Session log
 
+- **2026-12-03 · session 1 (part 4).** Filled the 25 biggest gaps between key moments (+140, now 775); `marks.js?v=2`. Verified on the live site with the Playwright scripts (`RI_BASE=https://ethanxu.dev`): no console errors.
 - **2026-12-03 · session 1 (part 3).** Wrote 635 key moments (`data/marks.js`) across all six volumes and wired them in as "Story so far" / "Key moment" in the viewer, a ◆ filter + corner triangles + tooltip line in the atlas; top bar turns solid when content scrolls under it; assets `?v=3` (marks.js `?v=1`).
 - **2026-12-03 · session 1 (part 2).** Added 7 motifs (figure, formation, threads, scroll, chess, banner, tree) and a reordered keyword table; redrew the wolf; fixed lotus petals (CSS vs SVG transform); spined dragon; volume title cards, New-arc banners, controls overlay (?), S for sound; share image + og/twitter meta; motif gallery dev page; assets now `?v=2`.
 - **2026-12-03 · session 1.** Read the reference video (cover frame + caption), found the novel's chapter data on the fandom wiki, built everything in §3, wrote 51 arcs + 39 chapters of beats, added climb/rebirths/cast, sound, cinema mode, rewind, seal. Verified with Playwright at 1440×900 and 390×844 (no console errors; beats, wake, arrows, hold-rewind 3→2, scrubber, back button, rebirth mark, cinema auto-advance, sound toggle all pass). Linked from the webnovels interest page. Pushed to `main`.
