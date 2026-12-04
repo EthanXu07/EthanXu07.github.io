@@ -51,6 +51,7 @@ reverend-insanity/
   tools/arc_cast_reference.py  the hand-curated principal cast per arc (also stored in story.js arcs[].cast)
   tools/build_fy.py     rebuilds data/fy.js from the Fang Yuan/Cultivation, /Gu, /Fights, /Techniques, /Split Souls pages in the dump
   tools/build_codex.py  downloads the whole fandom wiki (≈4,300 pages, cached in git-ignored tools/wiki-dump.json) and rebuilds data/codex.js from infobox fields
+  tools/extract_fy_details.py dumps the chapter-tagged description rows of the Fang Yuan tables (fact source for notes; output git-ignored)
   tools/fetch_titles.py regenerates data/titles.js and tools/wiki-summaries.json from the wiki API (uses curl)
   tools/shot.mjs        Playwright screenshots + console errors for any list of pages/scroll positions
   tools/interact.mjs    Playwright walk-through of the viewer (beats, wake, arrows, hold-rewind, scrubber, back, rebirth mark, cinema, sound)
@@ -187,7 +188,9 @@ Session 8 searched for more chapter-level sources and checked each one's terms b
 - **Reverend Insanity fandom wiki**: licence CC BY-SA (confirmed through its own API `meta=siteinfo`). Used for facts, logs and names, credited and linked on chapter pages. Its robots.txt now sits behind a Cloudflare challenge; don't bulk-download again, work from `tools/wiki-dump.json`.
 - **NovelWiki (novelwiki.net)**: has one-line summaries per chapter, but its robots.txt blocks AI crawlers including `anthropic-ai`. Not used (the one page fetched before checking was deleted).
 - **Baidu Baike**: robots.txt disallows all crawlers. Not used.
-- **Moegirl (萌娘百科)**: CC BY-NC-SA, volume-level plot only. Not used so far.
+- **Moegirl (萌娘百科)**: CC BY-NC-SA. Session 10 read its 蛊真人 article (robots.txt allows article pages): it is a stub with a few lines of premise, nothing per chapter. Not used.
+- **TV Tropes**: robots.txt blocks `ClaudeBot`, `anthropic-ai` and `Claude*`. Not used.
+- **The wiki dump, again (session 10)**: the Fang Yuan/Fights, /Gu, /Techniques and /Inheritances tables have a chapter column plus a description column. `tools/extract_fy_details.py` pulls them into `tools/fy-details.json` (git-ignored, wiki prose), and session 10 wrote 392 new own-words notes from them (notes.js now 632 chapters). Chapter-cited sentences in the wiki's ordinary prose are nearly used up (149 more chapters, mostly trivia).
 - **Reddit**: API terms restrict scraping. Not used.
 - **Aggregators (NovelBin, boxnovel, novelfull, Chinese mirror sites)**: unlicensed copies. Not used.
 
@@ -208,6 +211,8 @@ Session 8 searched for more chapter-level sources and checked each one's terms b
 - The beat text is split into per-character spans *inside per-word nowrap spans*; splitting characters alone breaks words across lines.
 
 ## 10. Session log
+
+- **2026-12-04 · session 10.** Looked for more sources: Moegirl is a stub, TV Tropes blocks Claude, and the wiki's other-language and Chinese versions don't exist or have nothing per chapter. Mined the description columns of the wiki's Fang Yuan tables instead and wrote 392 new own-words chapter notes (240 → 632 chapters with a *From the wiki* scene). notes.js v2.
 
 - **2026-12-04 · session 9.** Rebuilt the chapter viewer as a scroll film like the reference video: one etched motif per full screen, drawn by the scroll, words rising word by word, scenes cross-dissolving on fixed pins, then a summary card + dossier + next-chapter card. Removed beat stepping and montage; `tools/interact.mjs` updated for the new DOM. Tested 7 chapters at desktop and 390 px, with and without reduced motion: no console errors. chapter.js v17, ri.css v18.
 
