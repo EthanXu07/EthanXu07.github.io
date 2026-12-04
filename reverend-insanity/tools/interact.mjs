@@ -6,15 +6,15 @@ const errs = [];
 page.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
 page.on('pageerror', (e) => errs.push('pageerror: ' + e.message));
 const B = process.env.RI_BASE || 'http://127.0.0.1:8765';
-const state = async (label) => console.log(label, await page.evaluate(() => ({ url: location.pathname + location.search, beat: document.getElementById('beat-text')?.textContent, title: document.querySelector('.cv-title')?.textContent.trim(), seal: document.querySelector('.cv-seal')?.textContent })));
+const state = async (label) => console.log(label, await page.evaluate(() => ({ url: location.pathname + location.search, scene: document.querySelector('.sc.active')?.dataset.sc, line: document.querySelector('.sc.active .sc-copy')?.textContent.trim().slice(0, 70), y: Math.round(scrollY), seal: document.querySelector('.cv-seal')?.textContent })));
 
 await page.goto(B + '/reverend-insanity/chapter/?n=1', { waitUntil: 'networkidle' });
 await page.waitForTimeout(800); await state('start');
-await page.keyboard.press('Space'); await page.waitForTimeout(400); await state('space1');
-await page.keyboard.press('Space'); await page.waitForTimeout(400); await state('space2');
-await page.click('#wake', { position: { x: 200, y: 200 } }); await page.waitForTimeout(300);
+await page.keyboard.press('Space'); await page.waitForTimeout(1400); await state('space1');
+await page.keyboard.press('Space'); await page.waitForTimeout(1400); await state('space2');
+await page.click('.sc.active .sc-wake'); await page.waitForTimeout(300);
 await page.screenshot({ path: `${out}/i-wake.png` });
-console.log('is-act', await page.evaluate(() => document.querySelector('.ri-motif').classList.contains('is-act')));
+console.log('is-act', await page.evaluate(() => document.querySelector('.sc.active .ri-motif').classList.contains('is-act')));
 await page.keyboard.press('ArrowRight'); await page.waitForTimeout(900); await state('right');
 await page.keyboard.press('ArrowRight'); await page.waitForTimeout(900); await state('right2');
 // hold to rewind on empty space
@@ -26,6 +26,7 @@ const tb = await page.locator('#track').boundingBox();
 await page.mouse.click(tb.x + tb.width * 0.5, tb.y + tb.height / 2); await page.waitForTimeout(1000); await state('scrub-50%');
 await page.goBack(); await page.waitForTimeout(1000); await state('back');
 // rebirth mark
+await page.evaluate(() => scrollTo(0, 0)); await page.waitForTimeout(300);
 await page.click('#marks a[data-n="399"]'); await page.waitForTimeout(1000); await state('mark399');
 await page.screenshot({ path: `${out}/i-399.png` });
 // cinema

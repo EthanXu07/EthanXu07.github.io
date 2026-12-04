@@ -93,8 +93,12 @@ Script order matters on both pages: `titles.js → story.js → marks.js → mot
 
 ## 6. Interactions (all built and tested)
 
-Viewer (`/chapter/?n=N`):
-- kinetic title (words rise in), beats typed in per character; **Space / ↓ / click / wheel** = next beat, **↑** = previous
+Viewer (`/chapter/?n=N`), **a scroll film since session 9** (modelled on the reference video: one etched object per screen, flat colour, scrubbed by the scroll):
+- `#stage.film` holds one tall `section.sc` per scene (title, then each beat) and a closing `.sc-end`. Each section's `.sc-pin` is `position: fixed` and only visible while the section is `.on`. JS (`onScroll`) writes five numbers per section: `--e` enter, `--x` exit, `--d` draw, `--t` words, `--p` overall. Scene *i*'s exit and scene *i+1*'s entry use the same 0.6 viewport of scroll, so scenes cross-dissolve (old art pushes in and blurs, new art rises and engraves itself) with no blank gap.
+- the engraving is drawn by scroll: `.ri-scrub` (clip-path circle grows, outlines → hatching → paper fill, each shape staggered by `--i`); the words rise one at a time from `--t` (`.sw > span`, `--wi`/`--wn`). The title scene plays on load instead (`@property --d` + `titleDraw`).
+- section height is `--vh` (140–190 svh, longer for longer lines). The closing card holds the summary (arc meter, synopsis, cast seals, Fang Yuan's rank + this chapter's chips), the full dossier in a `<details>`, and a big next-chapter card.
+- **Space / ↓ / click** = scroll to the next scene's held point (62% in), **↑** = previous; at the ends they change chapter. Cinema mode auto-scrolls. The controls hint fades once you scroll (`body.is-rolling`).
+- removed in session 9: beat stepping (`showBeat`, `#beat-text`, `#beat-k`, `.cv-step`), wheel stepping, montage, `#wake` (now `.sc-wake` per scene).
 - **← →**, the round buttons, horizontal **swipe**, or the **timeline scrubber** (drag/click, keyboard on focus: arrows, PageUp/Down, Home/End) change chapter with a colour wipe from the pointer
 - **click the art** (or `W`) to wake it: motif animation + spark burst + screen shake for violent motifs + gong
 - **hold anywhere** (or hold `R`) ~1.1 s = Spring Autumn Cicada rewind to the previous chapter (sepia, reversed animations, particles run backwards, tape-stop sound)
@@ -105,7 +109,7 @@ Viewer (`/chapter/?n=N`):
 - **dossier** (session 7): under the beat card, tabs *Story so far* (volume, arc, position meter, arc synopsis with drop cap, arc chapter strip), *Who's here* (people linked to the chapter, then the arc's curated cast; red seal avatars with the Chinese initial, faction · rank), *Codex*. Every element uses `.rv` (staggered rise), replayed on tab switch; the chosen tab persists across chapters.
 - **beat sequence per chapter** (session 7): story so far → key moment → *In this chapter · from the codex* (a sentence built only from codex facts and linked people: deaths with killer, first appearances, killer moves; scene skull/swarm/regions/mask/figure accordingly) → *From the wiki* (when a note exists, also on hand-written chapters) → next.
 - **chapter sequences** (session 4): every chapter without hand-written beats plays 1–3 beats built from key moments: *Story so far · from ch. X* (latest key moment strictly before it in the same arc), *Key moment · this chapter* (if it has one), *Next · ch. Y*. Each beat is `{k, t, shot, fx?, about}`; the shot is the scene of the chapter the beat is about, and the opening beat (this chapter's key moment, else the first) always shows this chapter's own scene. Hand-written chapters use the same object shape. Kicker per beat lives in `#beat-k`.
-- **montage** (session 3, now only for single-beat chapters): chapters without hand-written shots alternate every 7 s (3.3 s in cinema mode) between the title's scene and their key moment's scene (`montageT` in chapter.js)
+- (gone in session 9) **montage** (session 3, for single-beat chapters): chapters without hand-written shots alternate every 7 s (3.3 s in cinema mode) between the title's scene and their key moment's scene (`montageT` in chapter.js)
 - the art sits in `.cv-tilt` (3D tilt toward the pointer + a soft-light sheen that follows it) > `.cv-cam` (slow 11 s camera push); waking it fires an ink **shockwave** ring from the click, a camera punch, a bigger spark burst; cicada/formation wakes also briefly run time backwards (sepia ripple, particles reverse)
 - a rough brush stroke in the accent colour draws itself under every chapter title
 - **codex chips** (session 6): under the beat card, "First seen" (蛊 Gu, 招 killer move, 地 place, 劫 calamity, 新 other; "mentioned" when only named), "Dies" (with killer) and "Killer move", staggered in after the title; the atlas tooltip shows codex counts
@@ -199,9 +203,13 @@ Session 8 searched for more chapter-level sources and checked each one's terms b
 - Volume scrubbing on the landing sets inline `animation: none` on the parts it drives. That's intentional.
 - `common.js` must load after `motifs.js` (sceneOf calls `RI_MOTIFS.pick`).
 - macOS python.org builds lack SSL certificates, so the fetch script shells out to `curl`.
+- Film pins: never put `overflow: hidden` or a `transform` on `.cv`/`.film` ancestors. `overflow: hidden` broke the sticky version; a transform would trap the fixed pins. `.cv` uses `overflow-x: clip`.
+- Inline `--d` on the title section is overridden by the `titleDraw` animation (animations beat inline styles). That's intended.
 - The beat text is split into per-character spans *inside per-word nowrap spans*; splitting characters alone breaks words across lines.
 
 ## 10. Session log
+
+- **2026-12-04 · session 9.** Rebuilt the chapter viewer as a scroll film like the reference video: one etched motif per full screen, drawn by the scroll, words rising word by word, scenes cross-dissolving on fixed pins, then a summary card + dossier + next-chapter card. Removed beat stepping and montage; `tools/interact.mjs` updated for the new DOM. Tested 7 chapters at desktop and 390 px, with and without reduced motion: no console errors. chapter.js v17, ri.css v18.
 
 - **2026-12-03 · session 8.** Searched for more sources and checked their terms (see 8b). Mined the wiki's Fang Yuan subpages into `data/fy.js`; fixed a manhua-vs-novel column bug in the cultivation table; rebuilt the climb chart from wiki data (corrects several title-based guesses); marked Fang Yuan's seven split souls in the people index (Wu Shuai, Li Xiao Bai, Meng Qiu Zhen, He Chun Qiu, Zhan Bu Du, Fang Di Chang, Qi Sea Ancestor); new Fang Yuan tab; CC BY-SA credit linked in the Story tab. fy.js v1, people.js v3, story.js v8, chapter.js v12, landing.js v8, ri.css v13.
 - **2026-12-03 · session 7.** Depth pass: character index (1,065) with Chinese names/factions/ranks; per-chapter people links (1,484 chapters) + hand-curated casts for all 51 arcs; 51 full arc synopses; 240 wiki-sourced chapter notes in my own words; new codex-fact beat; tabbed dossier with consistent animations. Fixed leaked infobox markup in people fields. people.js v2, notes.js v1, story.js v7, chapter.js v10, ri.css v11.

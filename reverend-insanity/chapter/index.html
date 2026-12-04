@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,500..900;1,6..96,500..900&family=Noto+Serif+SC:wght@700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../ri.css?v=14">
+  <link rel="stylesheet" href="../ri.css?v=18">
 </head>
 <body>
   <a class="sr" href="#cv-text">Skip to the chapter</a>
@@ -33,7 +33,7 @@
     <canvas class="cv-canvas" id="fx" aria-hidden="true"></canvas>
     <div class="cv-han" id="han" aria-hidden="true"></div>
     <div class="cv-num" id="num" aria-hidden="true"></div>
-    <section class="cv-stage" id="stage" aria-live="polite"></section>
+    <div class="film" id="stage"></div>
   </main>
 
   <nav class="cv-dock" aria-label="Chapters">
@@ -47,7 +47,7 @@
     </div>
     <a class="cv-nav" id="next" href="#" aria-label="Next chapter" data-cursor="next">→</a>
   </nav>
-  <p class="cv-help" aria-hidden="true"><kbd>←</kbd> <kbd>→</kbd> chapters · <kbd>space</kbd> next beat<br>click the art to wake it · hold anywhere to rewind · <kbd>?</kbd> all controls</p>
+  <p class="cv-help" aria-hidden="true">scroll to play · <kbd>←</kbd> <kbd>→</kbd> chapters · <kbd>space</kbd> next scene<br>click the art to wake it · hold to rewind · <kbd>?</kbd> all controls</p>
 
   <div class="cv-rewind" aria-hidden="true">◀◀ rewind</div>
   <div class="cv-card" id="card" aria-hidden="true"></div>
@@ -56,10 +56,10 @@
       <h2>Controls</h2>
       <dl>
         <dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>previous / next chapter (or swipe)</dd>
-        <dt><kbd>space</kbd> <kbd>↓</kbd> <kbd>↑</kbd></dt><dd>next / previous beat (or scroll, or click the card)</dd>
+        <dt>scroll · <kbd>space</kbd> <kbd>↓</kbd> <kbd>↑</kbd></dt><dd>play the chapter: each scene engraves itself as you scroll; space jumps to the next scene</dd>
         <dt>hold <kbd>R</kbd> / hold the mouse</dt><dd>Spring Autumn Cicada: rewind to the previous chapter</dd>
         <dt><kbd>W</kbd> / click the art</dt><dd>wake the illustration</dd>
-        <dt><kbd>C</kbd></dt><dd>Experience: the story plays itself</dd>
+        <dt><kbd>C</kbd></dt><dd>Experience: scrolls the film for you, chapter after chapter</dd>
         <dt><kbd>S</kbd></dt><dd>sound on / off</dd>
         <dt>timeline</dt><dd>drag or click to jump anywhere in 2,334 chapters; cicadas mark the rebirths</dd>
         <dt><kbd>?</kbd> <kbd>esc</kbd></dt><dd>show / hide this</dd>
@@ -88,6 +88,6 @@
   <script src="../js/fx.js?v=5"></script>
   <script src="../js/sound.js?v=5"></script>
   <script src="../js/common.js?v=5"></script>
-  <script src="../js/chapter.js?v=13"></script>
+  <script src="../js/chapter.js?v=17"></script>
 </body>
 </html>
