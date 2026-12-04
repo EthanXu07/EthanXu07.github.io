@@ -27,6 +27,11 @@ for title, txt in P.items():
     if any(row[1:]) or field(txt, 'gender'): people[title] = row
 people.update({'Fang Yuan': ['方源', 'Gu Yue Clan, later demonic path', 'Rank 9 · Heaven Refining Demon Venerable', 'Southern Border'],
                'Chu Ying': ['', '', '', ''], 'Li Xiao Bai': ['李小白', '', '', ''], 'Wu Shuai': ['吴帅', '', '', '']})
+# Fang Yuan's split souls (wiki: Fang Yuan/Split Souls) are listed as his clones, whatever their own pages say
+for nm, path in [('He Chun Qiu', 'time path'), ('Meng Qiu Zhen', 'dream path'), ('Wu Shuai', 'enslavement path, dragonman'), ('Zhan Bu Du', 'transformation path'),
+                 ('Li Xiao Bai', 'information path'), ('Fang Di Chang', 'wisdom path'), ('Qi Sea Ancestor', 'qi path; also an alias of Fang Yuan')]:
+    row = people.get(nm, ['', '', '', ''])
+    people[nm] = [row[0], 'Fang Yuan’s split soul', path, row[3]]
 D = json.loads(subprocess.run(['node', '-e', """global.window={};for(const f of ['titles','story','marks','codex'])require('%s/data/'+f+'.js');console.log(JSON.stringify({T:window.RI_TITLES,M:window.RI_MARKS,B:Object.fromEntries(Object.entries(window.RI_STORY.beats).map(([k,v])=>[k,v.beats.join(' ')])),C:window.RI_CODEX,cast:window.RI_STORY.arcs.flatMap(a=>a.cast||[])}))""" % ROOT], capture_output=True, text=True).stdout)
 # wiki sentences citing chapters
 CH = re.compile(r'(?:\{\{CC\|1\s*=\s*(\d+)\}\}|[Cc]hapter\s*#?\s*(\d{1,4})|\b[Cc]h\.?\s*(\d{1,4}))')

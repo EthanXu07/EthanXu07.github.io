@@ -10,6 +10,12 @@
 
   const SND = window.RI_SOUND;
   const NOTES = window.RI_NOTES || {}, PEOPLE = window.RI_PEOPLE || [], WHO = window.RI_WHO || {};
+  const FY = window.RI_FY || { cult: [], gu: [], fights: [], moves: [], clones: [] };
+  const FIGHT = { Fi: 'fight', Fled: 'fled', Sp: 'spar', C: 'contest', T: 'trick', A: 'assassination' };
+  const fyAt = (c) => ({
+    cult: FY.cult.filter((x) => x[0] === c), gu: FY.gu.filter((x) => x[0] === c), fights: FY.fights.filter((x) => x[0] === c), moves: FY.moves.filter((x) => x[0] === c),
+    born: FY.clones.filter((x) => x[1] === c), died: FY.clones.filter((x) => x[2] === c),
+  });
   const ROOTS = [146.83, 174.61, 196, 220, 130.81, 164.81];   // D, F, G, A, C, E: one key per volume
   // 2334 → 二千三百三十四
   function hanNum(v) {
@@ -152,7 +158,15 @@
       if (!shot) shot = e.f.some((x) => x[1] === 'gu') ? 'swarm' : e.f.some((x) => x[1] === 'place') ? 'regions' : 'mask';
     }
     if (e.m && e.m.length) { parts.push(`Killer move named: ${listJoin(e.m.map((x) => x[0]).slice(0, 4))}.`); if (!shot) shot = 'blade'; }
-    const people = (WHO[c] || []).map((i) => PEOPLE[i] && PEOPLE[i][0]).filter((nm) => nm && !dead.has(nm) && !(e.f || []).some((x) => x[0] === nm));
+    const fy = fyAt(c);
+    if (fy.cult.length) { parts.unshift(`Fang Yuan reaches ${fy.cult[fy.cult.length - 1][1].replace(/ · passes /, ', passing ').replace(/ · /g, ', ')}.`); shot = shot || 'throne'; }
+    if (fy.gu.length) { parts.push(`Fang Yuan obtains ${listJoin(fy.gu.slice(0, 4).map((g) => g[1] + (g[2] && g[2] !== 'N/A' ? ` (Rank ${g[2]})` : '')))}${fy.gu.length > 4 ? ` and ${fy.gu.length - 4} more` : ''}.`); shot = shot || 'swarm'; }
+    if (fy.moves.length) { parts.push(`He ${fy.moves.some((m) => /self/i.test(m[4])) ? 'creates' : 'gains'} the killer move ${listJoin(fy.moves.slice(0, 3).map((m) => m[1]))}.`); shot = shot || 'blade'; }
+    if (fy.fights.length) { parts.push(fy.fights.slice(0, 3).map((f) => `Against ${f[1].replace(/^(Nearly|About|Around|Several|Many|Over|Two|Three|Four|Five)\b/, (w) => w.toLowerCase())}: ${f[2].toLowerCase()}${f[4] ? ` (${f[4].toLowerCase()})` : ''}.`).join(' ')); shot = shot || 'blade'; }
+    fy.born.forEach((x) => parts.push(`His split soul ${x[0]} is born (${x[3].toLowerCase()}).`));
+    fy.died.forEach((x) => parts.push(`His split soul ${x[0]} dies.`));
+    const fyMentioned = parts.some((x) => /Fang Yuan|^He |His split soul|^Against /.test(x)) || e.d && e.d.some((x) => x[1] === 'Fang Yuan');
+    const people = (WHO[c] || []).map((i) => PEOPLE[i] && PEOPLE[i][0]).filter((nm) => nm && !dead.has(nm) && !(e.f || []).some((x) => x[0] === nm) && !(nm === 'Fang Yuan' && fyMentioned));
     if (people.length) { parts.push(`Also in the chapter: ${listJoin(people.slice(0, 5))}.`); if (!shot) shot = 'figure'; }
     if (!parts.length || (parts.length === 1 && people.length === 1 && people[0] === 'Fang Yuan')) return null;
     return { text: parts.join(' '), shot };
@@ -189,21 +203,62 @@
       `<div class="dx-meter rv" style="--i:2"><span style="width:${pct}%"></span></div>` +
       `<p class="dx-story rv" style="--i:3">${esc(arc.story || arc.blurb)}</p>` +
       (bar ? `<div class="cv-arc-bar rv" style="--i:4" aria-label="Chapters in this arc">${bar}</div>` : '') +
-      `<p class="dx-src rv" style="--i:5">Arc and chapter lines are my own retellings, built from the official chapter titles and the fandom wiki. Only some chapters have hand-written beats.</p>`;
+      `<p class="dx-src rv" style="--i:5">Arc and chapter lines are my own retellings, built from the official chapter titles and the <a href="https://reverend-insanity.fandom.com/" target="_blank" rel="noopener">Reverend Insanity fandom wiki</a> (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA</a>). Facts, names and logs come from the wiki; no wording is copied. Only some chapters have hand-written beats.</p>`;
+  }
+  function countUp(el, to, delay) {
+    if (reduced) { el.textContent = to; return; }
+    const t0 = performance.now() + delay;
+    const tick = (t) => { const p = Math.max(0, Math.min(1, (t - t0) / 900)); el.textContent = Math.round(to * (1 - (1 - p) ** 3)); if (p < 1) requestAnimationFrame(tick); };
+    requestAnimationFrame(tick);
+  }
+  function rankSpark(c) {
+    // Fang Yuan's rank over the whole novel, with a marker at this chapter (same data as the landing's climb chart)
+    const W = 320, H = 70, X = (k) => 4 + ((k - 1) / (TOTAL - 1)) * (W - 8), Y = (r) => H - 6 - (r / 9) * (H - 12);
+    let d = `M${X(1)},${Y(0)}`, last = 0;
+    S.climb.forEach((p) => { d += ` L${X(p.n).toFixed(1)},${Y(last).toFixed(1)} L${X(p.n).toFixed(1)},${Y(p.rank).toFixed(1)}`; last = p.rank; });
+    d += ` L${X(TOTAL)},${Y(last).toFixed(1)}`;
+    const cur = S.climb.filter((p) => p.n <= c).pop(), r = cur ? cur.rank : 0;
+    return `<svg class="fy-spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><path class="fy-line" d="${d}" pathLength="1"/>` +
+      `<line x1="${X(c)}" x2="${X(c)}" y1="2" y2="${H - 2}" class="fy-now" vector-effect="non-scaling-stroke"/></svg><span class="fy-dot-wrap" style="left:${(X(c) / W) * 100}%;top:${(Y(r) / H) * 100}%"><i class="fy-dot"></i></span>`;
+  }
+  function fyHtml(c) {
+    const cur = FY.cult.filter((x) => x[0] <= c).pop();
+    const cnt = (arr) => arr.filter((x) => x[0] <= c).length;
+    const clones = FY.clones.filter((x) => x[1] <= c && (!x[2] || x[2] > c)).length;
+    const f = fyAt(c);
+    let i = 0;
+    const stat = (label, v) => `<div class="fy-stat rv" style="--i:${i++}"><b data-count="${v}">0</b><span>${label}</span></div>`;
+    let out = `<p class="dx-k rv" style="--i:${i++}">Fang Yuan at chapter ${c}</p>` +
+      `<h3 class="dx-h rv" style="--i:${i++}">${esc(cur ? cur[1].replace(/ · passes .*/, '') : c < 5 ? 'Not yet a Gu Master' : 'Rank one')}<small>${cur ? `as of chapter ${cur[0]}` : 'before the Awakening Ceremony'}</small></h3>` +
+      `<div class="fy-spark-box rv" style="--i:${i++}">${rankSpark(c)}</div>` +
+      `<div class="fy-stats">${stat('Gu acquired', cnt(FY.gu))}${stat('killer moves', cnt(FY.moves))}${stat('fights logged', cnt(FY.fights))}${stat('split souls', clones)}</div>`;
+    const ev = [];
+    f.cult.forEach((x) => ev.push(['境', `Reaches ${x[1]}`]));
+    f.gu.forEach((x) => ev.push(['蛊', `Obtains ${x[1]}`, [x[2] && x[2] !== 'N/A' ? `Rank ${x[2]}` : '', x[3] && x[3] !== 'N/A' ? x[3] : ''].filter(Boolean).join(' · ')]));
+    f.moves.forEach((x) => ev.push(['招', `Killer move: ${x[1]}`, [x[2], x[3], x[4]].filter(Boolean).join(' · ')]));
+    f.fights.forEach((x) => ev.push(['战', `Against ${x[1]}`, [x[2], FIGHT[x[3]] || x[3], x[4]].filter(Boolean).join(' · ')]));
+    f.born.forEach((x) => ev.push(['魂', `Split soul ${x[0]} is born`, x[3]]));
+    f.died.forEach((x) => ev.push(['死', `Split soul ${x[0]} dies`, '']));
+    out += ev.length ? `<p class="dx-k rv" style="--i:${i++}">In this chapter</p><ul class="fy-ev">${ev.map(([m, t, sub]) => `<li class="rv" style="--i:${i++}"><b>${m}</b><span>${esc(t)}${sub ? `<small>${esc(sub)}</small>` : ''}</span></li>`).join('')}</ul>`
+      : `<p class="dx-src rv" style="--i:${i++}">Nothing in the wiki’s logs changes for Fang Yuan in this chapter.</p>`;
+    return out + `<p class="dx-src rv" style="--i:${i}">From the fandom wiki’s Fang Yuan logs (cultivation, Gu, fights, techniques, split souls). Totals count every logged entry up to this chapter, across rebirths.</p>`;
   }
   function dossierTabs(c) {
     const e = (window.RI_CODEX || {})[c];
     const whoN = (WHO[c] || []).length;
     const cxN = e ? (e.f || []).length + (e.d || []).length + (e.m || []).length : 0;
+    const f = fyAt(c), fyN = f.cult.length + f.gu.length + f.fights.length + f.moves.length + f.born.length + f.died.length;
     return `<button role="tab" type="button" data-t="arc">Story so far</button>` +
       `<button role="tab" type="button" data-t="who">Who’s here${whoN ? ` <i>${whoN}</i>` : ''}</button>` +
+      `<button role="tab" type="button" data-t="fy">Fang Yuan${fyN ? ` <i>${fyN}</i>` : ''}</button>` +
       (cxN ? `<button role="tab" type="button" data-t="cx">Codex <i>${cxN}</i></button>` : '');
   }
   function showTab(t, animate = true) {
     const panel = $('dx-panel'); if (!panel) return;
     lastTab = t;
     $('dx-tabs').querySelectorAll('[data-t]').forEach((b) => b.setAttribute('aria-selected', b.dataset.t === t));
-    panel.innerHTML = t === 'who' ? whoHtml(n) : t === 'cx' ? codexHtml(n) : arcHtml(n);
+    panel.innerHTML = t === 'who' ? whoHtml(n) : t === 'cx' ? codexHtml(n) : t === 'fy' ? fyHtml(n) : arcHtml(n);
+    panel.querySelectorAll('[data-count]').forEach((el) => countUp(el, +el.dataset.count, animate ? 0 : 1000));
     panel.classList.remove('swap'); void panel.offsetWidth; if (animate) panel.classList.add('swap');
   }
 

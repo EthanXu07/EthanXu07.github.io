@@ -39,6 +39,7 @@ reverend-insanity/
   data/codex.js         window.RI_CODEX: per-chapter facts from wiki infoboxes for 1,113 chapters: first appearances (2,732), deaths with killer (213), killer moves first named (172). Names only
   data/notes.js         window.RI_NOTES: 240 chapter notes, my own-words rewrites of real events the wiki cites to that chapter (trivia, quotes and image captions skipped)
   data/people.js        window.RI_PEOPLE (1,065 characters: name, Chinese name, affiliation, cultivation, region from wiki infoboxes) + RI_WHO (people linked to 1,484 chapters)
+  data/fy.js            window.RI_FY: Fang Yuan's logs from the wiki's structured tables: cultivation (54 milestones, novel chapter links only), Gu acquired (346), fights (205), killer moves (142), split souls (7)
   data/marks.js         window.RI_MARKS: 2,295 key moments, chapter → one line, each anchored to the chapter whose title names it
   js/motifs.js          window.RI_MOTIFS: the etched SVG illustration library + keyword→motif picker + live eye/dragon animation
   js/fx.js              window.RI_FX: canvas particle "weather" (rain, snow, embers, stars, motes, petals, blood, bubbles, ash, leaves, lightning)
@@ -48,6 +49,7 @@ reverend-insanity/
   js/landing.js         the landing: loader, hero canvas, volume scrubbing, climb chart, cast strips, atlas grid + search
   tools/build_people.py rebuilds data/people.js from the wiki dump + titles/marks/beats/codex (name matching with clan/Venerable short forms)
   tools/arc_cast_reference.py  the hand-curated principal cast per arc (also stored in story.js arcs[].cast)
+  tools/build_fy.py     rebuilds data/fy.js from the Fang Yuan/Cultivation, /Gu, /Fights, /Techniques, /Split Souls pages in the dump
   tools/build_codex.py  downloads the whole fandom wiki (≈4,300 pages, cached in git-ignored tools/wiki-dump.json) and rebuilds data/codex.js from infobox fields
   tools/fetch_titles.py regenerates data/titles.js and tools/wiki-summaries.json from the wiki API (uses curl)
   tools/shot.mjs        Playwright screenshots + console errors for any list of pages/scroll positions
@@ -65,7 +67,7 @@ Script order matters on both pages: `titles.js → story.js → marks.js → mot
 |---|---|---|
 | `volumes[6]` | `n, han, from, to, title, short, bg, ink, paper, accent, motif, fx, line, blurb` | Colours drive the whole theme. `han` = Chinese volume name, shown vertically in the viewer. Ranges use Webnovel numbering: 1–199, 200–405, 406–649, 650–1021, 1022–1966, 1967–2334 |
 | `arcs[51]` | `from, to, name, motif, fx, blurb, story, cast` | `story` = a full synopsis paragraph (shown in the dossier's Story so far tab); `cast` = 3–6 hand-curated principals (Who's here tab). Must be contiguous and cover 1–2334 (check with the snippet in §8). Arc boundaries were drawn from the chapter titles + the wiki's per-volume biography of Fang Yuan |
-| `climb[]` | `n, rank, label, gap?` | Fang Yuan's rank, only from chapters whose **titles** name a breakthrough. `gap: true` = dashed line, step not pinned to a chapter (rank five, rank eight). Rank eight is deliberately not marked: no title pins it |
+| `climb[]` | `n, rank, label` | Fang Yuan's rank from the wiki's chapter-linked cultivation log (session 8; replaced the title-based guesses: Rank two is ch. 92 not 81, Rank eight is ch. 1767, the Blood Skull Gu resets him to Rank one at ch. 198). Stage fractions: .25 middle, .5 upper, .75 peak |
 | `rebirths[]` | `n, label` | Spring Autumn Cicada rewinds: 1, 196, 399, 970. Shown as cicadas on the climb chart and the viewer's timeline |
 | `cast[]` | `name, match?, role` | Strips are computed at runtime from title mentions (regex on the name) |
 | `beats{n: {scene?, fx?, beats[]}}` | hand-written lines, shown one at a time | **39 chapters so far**: 1–32, 200, 201, 342–346. These are the only chapters with a wiki summary to check against |
@@ -99,6 +101,7 @@ Viewer (`/chapter/?n=N`):
 - **Experience** (or `C`) = cinema mode: plays beats and chapters by itself with a progress bar
 - **Sound** toggle: synthesized only, remembered; needs a click before audio can start
 - **per-beat shots** (session 2): `S.shots[n]` lists a motif per beat and `S.weather[n]` an optional weather per beat, for all 39 chapters with beats, so they play like short films: on each beat the old drawing blurs out and the new one engraves in, with a camera punch
+- **Fang Yuan tab** (session 8): his rank at the chapter (h3), a sparkline of his rank over the whole novel with a pulsing marker here, four count-up counters (Gu acquired, killer moves, fights logged, active split souls; cumulative across rebirths) and this chapter's events (境 breakthrough, 蛊 Gu, 招 killer move, 战 fight, 魂 split soul). The codex fact beat also states his breakthroughs, Gu, killer moves and fights.
 - **dossier** (session 7): under the beat card, tabs *Story so far* (volume, arc, position meter, arc synopsis with drop cap, arc chapter strip), *Who's here* (people linked to the chapter, then the arc's curated cast; red seal avatars with the Chinese initial, faction · rank), *Codex*. Every element uses `.rv` (staggered rise), replayed on tab switch; the chosen tab persists across chapters.
 - **beat sequence per chapter** (session 7): story so far → key moment → *In this chapter · from the codex* (a sentence built only from codex facts and linked people: deaths with killer, first appearances, killer moves; scene skull/swarm/regions/mask/figure accordingly) → *From the wiki* (when a note exists, also on hand-written chapters) → next.
 - **chapter sequences** (session 4): every chapter without hand-written beats plays 1–3 beats built from key moments: *Story so far · from ch. X* (latest key moment strictly before it in the same arc), *Key moment · this chapter* (if it has one), *Next · ch. Y*. Each beat is `{k, t, shot, fx?, about}`; the shot is the scene of the chapter the beat is about, and the opening beat (this chapter's key moment, else the first) always shows this chapter's own scene. Hand-written chapters use the same object shape. Kicker per beat lives in `#beat-k`.
@@ -174,7 +177,16 @@ Add beats for a chapter: add `N: { scene: 'motif', fx: 'weather', beats: ['…',
 
 Deploy: commit and push to `main` of `EthanXu07/EthanXu07.github.io` (GitHub Pages, custom domain via `CNAME`). No build needed for this folder; run `node tools/build.mjs` only if `src/` changed.
 
-## 8b. Sources policy (agreed with the owner, session 6)
+## 8b. Sources policy (agreed with the owner, sessions 6 and 8)
+
+Session 8 searched for more chapter-level sources and checked each one's terms before use:
+- **Reverend Insanity fandom wiki**: licence CC BY-SA (confirmed through its own API `meta=siteinfo`). Used for facts, logs and names, credited and linked on chapter pages. Its robots.txt now sits behind a Cloudflare challenge; don't bulk-download again, work from `tools/wiki-dump.json`.
+- **NovelWiki (novelwiki.net)**: has one-line summaries per chapter, but its robots.txt blocks AI crawlers including `anthropic-ai`. Not used (the one page fetched before checking was deleted).
+- **Baidu Baike**: robots.txt disallows all crawlers. Not used.
+- **Moegirl (萌娘百科)**: CC BY-NC-SA, volume-level plot only. Not used so far.
+- **Reddit**: API terms restrict scraping. Not used.
+- **Aggregators (NovelBin, boxnovel, novelfull, Chinese mirror sites)**: unlicensed copies. Not used.
+
 
 - Used: chapter titles, the fandom wiki (titles/summaries via the Volumes page; infobox facts via `build_codex.py`; prose only as a fact source, never copied, dumps git-ignored), and Fang Yuan's wiki biography.
 - Not used: NovelBin / boxnovel / novelfull and similar aggregators. They re-host the licensed English translation without permission (the 2019 China ban did not remove copyright), and they sit behind anti-bot redirects. Webnovel, the official source, blocks automated reading. If the owner wants real chapter-level beats, the way is the owner reading on Webnovel and pasting chapters or notes in batches.
@@ -191,6 +203,7 @@ Deploy: commit and push to `main` of `EthanXu07/EthanXu07.github.io` (GitHub Pag
 
 ## 10. Session log
 
+- **2026-12-03 · session 8.** Searched for more sources and checked their terms (see 8b). Mined the wiki's Fang Yuan subpages into `data/fy.js`; fixed a manhua-vs-novel column bug in the cultivation table; rebuilt the climb chart from wiki data (corrects several title-based guesses); marked Fang Yuan's seven split souls in the people index (Wu Shuai, Li Xiao Bai, Meng Qiu Zhen, He Chun Qiu, Zhan Bu Du, Fang Di Chang, Qi Sea Ancestor); new Fang Yuan tab; CC BY-SA credit linked in the Story tab. fy.js v1, people.js v3, story.js v8, chapter.js v12, landing.js v8, ri.css v13.
 - **2026-12-03 · session 7.** Depth pass: character index (1,065) with Chinese names/factions/ranks; per-chapter people links (1,484 chapters) + hand-curated casts for all 51 arcs; 51 full arc synopses; 240 wiki-sourced chapter notes in my own words; new codex-fact beat; tabbed dossier with consistent animations. Fixed leaked infobox markup in people fields. people.js v2, notes.js v1, story.js v7, chapter.js v10, ri.css v11.
 - **2026-12-03 · session 6.** Downloaded the whole fandom wiki (4,267 articles) via its API; extracted infobox facts into `data/codex.js` (1,113 chapters) and render them as codex chips; wrote the 803 remaining key moments for 1001–2334 (using titles plus wiki-recorded deaths), so all 2,334 chapters now play full sequences. Declined to scrape aggregator sites; kept the repo public (see 8b). marks.js v5, codex.js v1, chapter.js v8, landing.js v7, ri.css v10.
 - **2026-12-03 · session 5.** "Keep going till chapter 1000": every chapter 1–1000 now has its own line (39 hand-written + 961 key moments; +557 this session, all title-anchored), so each plays the full story-so-far / this chapter / next sequence. Tried to read the chapters themselves for richer beats: Webnovel (official) blocks automated access and the other sources are unauthorized aggregators, so that was not used. marks.js v4.

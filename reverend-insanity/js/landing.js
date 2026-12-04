@@ -286,7 +286,7 @@
     // points
     pts.forEach((p, i) => {
       const x = X(p.n), y = Y(p.rank), right = x > VW * 0.7;
-      svg += `<a class="pt${[0, 4, 11, 13].includes(i) ? ' key' : ''}" style="--d:${(i / pts.length) * 2.4}" href="${chapterUrl(p.n)}" aria-label="Chapter ${p.n}: ${esc(p.label)}">` +
+      svg += `<a class="pt${[0, 8, 10, 23, 26].includes(i) ? ' key' : ''}" style="--d:${(i / pts.length) * 2.4}" href="${chapterUrl(p.n)}" aria-label="Chapter ${p.n}: ${esc(p.label)}">` +
         `<circle cx="${x}" cy="${y}" r="6"/><text x="${right ? x - 12 : x + 12}" y="${y - 10}" text-anchor="${right ? 'end' : 'start'}">Ch. ${p.n} · ${esc(p.label)}</text></a>`;
     });
     svg += '</svg>';
