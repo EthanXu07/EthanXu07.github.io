@@ -8,10 +8,14 @@
   <meta name="theme-color" content="#d40f16">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="canonical" href="https://ethanxu.dev/reverend-insanity/chapter/">
+  <meta property="og:image" content="https://ethanxu.dev/reverend-insanity/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,500..900;1,6..96,500..900&family=Noto+Serif+SC:wght@700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../ri.css?v=1">
+  <link rel="stylesheet" href="../ri.css?v=2">
 </head>
 <body>
   <a class="sr" href="#cv-text">Skip to the chapter</a>
@@ -43,19 +47,36 @@
     </div>
     <a class="cv-nav" id="next" href="#" aria-label="Next chapter" data-cursor="next">→</a>
   </nav>
-  <p class="cv-help" aria-hidden="true"><kbd>←</kbd> <kbd>→</kbd> chapters · <kbd>space</kbd> next beat<br>click the art to wake it · hold anywhere to rewind</p>
+  <p class="cv-help" aria-hidden="true"><kbd>←</kbd> <kbd>→</kbd> chapters · <kbd>space</kbd> next beat<br>click the art to wake it · hold anywhere to rewind · <kbd>?</kbd> all controls</p>
 
   <div class="cv-rewind" aria-hidden="true">◀◀ rewind</div>
+  <div class="cv-card" id="card" aria-hidden="true"></div>
+  <div class="cv-keys" id="keys" role="dialog" aria-modal="true" aria-label="Keyboard shortcuts" hidden>
+    <div class="cv-keys-in">
+      <h2>Controls</h2>
+      <dl>
+        <dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>previous / next chapter (or swipe)</dd>
+        <dt><kbd>space</kbd> <kbd>↓</kbd> <kbd>↑</kbd></dt><dd>next / previous beat (or scroll, or click the card)</dd>
+        <dt>hold <kbd>R</kbd> / hold the mouse</dt><dd>Spring Autumn Cicada: rewind to the previous chapter</dd>
+        <dt><kbd>W</kbd> / click the art</dt><dd>wake the illustration</dd>
+        <dt><kbd>C</kbd></dt><dd>Experience: the story plays itself</dd>
+        <dt><kbd>S</kbd></dt><dd>sound on / off</dd>
+        <dt>timeline</dt><dd>drag or click to jump anywhere in 2,334 chapters; cicadas mark the rebirths</dd>
+        <dt><kbd>?</kbd> <kbd>esc</kbd></dt><dd>show / hide this</dd>
+      </dl>
+      <button class="ri-pill" type="button" id="keys-close">Got it</button>
+    </div>
+  </div>
   <div class="cv-wipe" id="wipe" aria-hidden="true"></div>
   <div class="ri-grain" aria-hidden="true"></div>
   <div class="ri-vignette" aria-hidden="true"></div>
 
-  <script src="../data/titles.js?v=1"></script>
-  <script src="../data/story.js?v=1"></script>
-  <script src="../js/motifs.js?v=1"></script>
-  <script src="../js/fx.js?v=1"></script>
-  <script src="../js/sound.js?v=1"></script>
-  <script src="../js/common.js?v=1"></script>
-  <script src="../js/chapter.js?v=1"></script>
+  <script src="../data/titles.js?v=2"></script>
+  <script src="../data/story.js?v=2"></script>
+  <script src="../js/motifs.js?v=3"></script>
+  <script src="../js/fx.js?v=2"></script>
+  <script src="../js/sound.js?v=2"></script>
+  <script src="../js/common.js?v=2"></script>
+  <script src="../js/chapter.js?v=2"></script>
 </body>
 </html>

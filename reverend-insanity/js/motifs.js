@@ -172,15 +172,19 @@
 
   // ---------------------------------------------------------------- Howling wolf
   M.wolf = () => {
-    const head = 'M150,360 C140,300 150,250 170,214 L160,150 L196,190 C210,170 222,150 236,118 C250,92 278,74 312,62 C306,78 298,92 288,104 C300,108 312,118 316,130 C298,134 282,140 270,150 C276,178 270,222 286,258 C300,290 300,330 290,360 Z';
-    const ear = 'M170,214 L160,150 L196,190 Z';
+    // a howling wolf's head and neck in profile, snout to the upper right
+    const head = 'M136,400 C146,336 158,292 174,252 C182,228 188,206 194,186 L186,124 L222,166 C238,148 254,128 272,110 L318,72 L324,86 L296,112 L304,122 L272,142 C264,160 260,178 264,198 C272,238 292,282 302,330 C308,362 306,384 302,400 Z';
+    const ear = 'M194,186 L186,124 L222,166 Z';
+    const mane = 'M174,252 l-14,10 l16,2 l-12,14 l18,-2 l-10,16 l18,-6 M190,214 l-12,6 l14,4';
     return glow(110, 110, 90) + `<circle cx="110" cy="110" r="58" fill="var(--paper)" stroke="var(--ink)" stroke-width="2.4"/>` +
-      `<g class="ri-howl">` + etch(head, { box: [140, 62, 176, 298], angle: 25, gap: 4.2, shade: 'right' }) +
-      etch(ear, { box: [160, 150, 36, 64], gap: 3, shade: 'dark' }) +
-      `<path d="M286,104 L312,62 M270,150 C262,146 254,146 246,150" fill="none" stroke="var(--ink)" stroke-width="2.4"/>` +
-      `<path d="M250,140 L262,134" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/><circle class="ri-eye-glint" cx="246" cy="138" r="4" fill="var(--accent)"/>` +
-      `<path d="M190,250 l14,8 M200,290 l16,6 M214,226 l12,10 M180,320 l18,4" stroke="var(--ink)" stroke-width="2.2"/></g>` +
-      `<g class="ri-rings" fill="none" stroke="var(--ink)" stroke-width="2"><path d="M330,60 q16,-14 6,-34"/><path d="M346,72 q26,-22 12,-56"/><path d="M362,84 q36,-30 16,-80"/></g>`;
+      `<g class="ri-howl">` + etch(head, { box: [136, 72, 188, 328], angle: 25, gap: 4, shade: 'right' }) +
+      etch(ear, { box: [186, 124, 36, 62], gap: 2.8, shade: 'dark' }) +
+      `<path d="${mane}" fill="none" stroke="var(--ink)" stroke-width="2.2" stroke-linejoin="round"/>` +
+      `<path d="M296,112 L304,122" stroke="var(--ink)" stroke-width="3"/><path d="M298,114 L284,126" stroke="var(--accent)" stroke-width="2.4"/>` +
+      `<path d="M228,152 L248,146" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/><circle class="ri-eye-glint" cx="240" cy="148" r="3.6" fill="var(--accent)"/>` +
+      `<circle cx="320" cy="78" r="4" fill="var(--ink)"/>` +
+      `<path d="M266,200 l12,4 M272,236 l14,2 M282,272 l14,0" stroke="var(--ink)" stroke-width="2"/></g>` +
+      `<g class="ri-rings" fill="none" stroke="var(--ink)" stroke-width="2"><path d="M336,56 q14,-12 4,-30"/><path d="M350,68 q24,-20 10,-52"/><path d="M364,80 q34,-28 14,-76"/></g>`;
   };
 
   // ---------------------------------------------------------------- Lotus
@@ -188,7 +192,7 @@
     let petals = '';
     const petal = (rot, len, wid, cls) => {
       const d = `M200,300 C${200 - wid},${300 - len * 0.4} ${200 - wid * 0.6},${300 - len * 0.9} 200,${300 - len} C${200 + wid * 0.6},${300 - len * 0.9} ${200 + wid},${300 - len * 0.4} 200,300 Z`;
-      return `<g class="${cls}" style="--r:${rot}deg" transform="rotate(${rot} 200 300)">${etch(d, { box: [200 - wid, 300 - len, wid * 2, len], angle: 0, gap: 4, shade: 'round' })}<path d="M200,300 L200,${300 - len * 0.85}" stroke="var(--ink)" stroke-width="1.2"/></g>`;
+      return `<g class="${cls}" style="--r:${rot}deg;transform:rotate(var(--r))">${etch(d, { box: [200 - wid, 300 - len, wid * 2, len], angle: 0, gap: 4, shade: 'round' })}<path d="M200,300 L200,${300 - len * 0.85}" stroke="var(--ink)" stroke-width="1.2"/></g>`;
     };
     [-78, 78, -56, 56].forEach((r) => { petals += petal(r, 120, 34, 'ri-petal-out'); });
     [-32, 32].forEach((r) => { petals += petal(r, 150, 38, 'ri-petal-mid'); });
@@ -406,10 +410,13 @@
 
   // ---------------------------------------------------------------- Serpentine dragon (JS undulates .ri-dragon-body)
   M.dragon = () => {
-    return glow(200, 200, 180) + `<g class="ri-dragon" data-dragon="1"><path class="ri-dragon-body" d="" fill="none" stroke="var(--ink)" stroke-width="34" stroke-linecap="round"/>` +
-      `<path class="ri-dragon-belly" d="" fill="none" stroke="var(--paper)" stroke-width="24" stroke-linecap="round"/>` +
-      `<path class="ri-dragon-scales" d="" fill="none" stroke="var(--ink)" stroke-width="2.4" stroke-dasharray="3 6"/>` +
-      `<g class="ri-dragon-head"><path d="M0,-20 L46,-12 L60,0 L46,12 L0,20 C-10,10 -10,-10 0,-20 Z" fill="var(--paper)" stroke="var(--ink)" stroke-width="2.6"/>` +
+    return glow(200, 200, 180) + `<g class="ri-dragon" data-dragon="1"><path class="ri-dragon-spine" d="" fill="none" stroke="var(--ink)" stroke-width="62" stroke-dasharray="3 10"/>` +
+      `<path class="ri-dragon-body" d="" fill="none" stroke="var(--ink)" stroke-width="40" stroke-linecap="round"/>` +
+      `<path class="ri-dragon-belly" d="" fill="none" stroke="var(--paper)" stroke-width="30" stroke-linecap="round"/>` +
+      `<path class="ri-dragon-scales" d="" fill="none" stroke="var(--ink)" stroke-width="22" stroke-dasharray="2 5" opacity=".55"/>` +
+      `<path class="ri-dragon-stripe" d="" fill="none" stroke="var(--accent)" stroke-width="4" stroke-linecap="round"/>` +
+      `<g class="ri-dragon-head"><path d="M-6,-26 L50,-14 L68,0 L50,14 L-6,26 C-18,12 -18,-12 -6,-26 Z" fill="var(--paper)" stroke="var(--ink)" stroke-width="2.6"/>` +
+      `<path d="M4,-22 L-14,-52 L12,-28 M4,22 L-14,52 L12,28" fill="var(--accent)" stroke="var(--ink)" stroke-width="2"/><path d="M20,-10 L56,-6 M20,10 L56,6" stroke="var(--ink)" stroke-width="1.4"/>` +
       `<path d="M10,-18 L-8,-40 M14,18 L-4,40" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/><circle cx="28" cy="-6" r="4" fill="var(--accent)" stroke="var(--ink)" stroke-width="1.4"/>` +
       `<path d="M60,0 q24,-10 40,6 M60,0 q24,10 40,-6" fill="none" stroke="var(--ink)" stroke-width="2"/></g></g>`;
   };
@@ -439,10 +446,129 @@
       `<path d="M40,262 Q200,290 360,262" fill="none" stroke="var(--ink)" stroke-width="2" stroke-dasharray="2 8"/>`;
   };
 
+  // ---------------------------------------------------------------- A robed figure seen from behind (Fang Yuan)
+  M.figure = () => {
+    const rock = 'M96,400 L132,336 L196,322 L272,330 L318,400 Z';
+    const robe = 'M182,176 C172,224 166,282 160,330 L252,330 C248,282 242,224 232,176 Z';
+    const sleeveL = 'M184,182 C160,214 148,256 154,292 L172,286 C170,250 178,218 194,198 Z';
+    const sleeveR = 'M230,182 C254,214 266,256 260,292 L242,286 C244,250 236,218 220,198 Z';
+    const tail = 'M244,262 C274,270 312,266 344,250 C322,276 290,296 250,304 Z';
+    return glow(206, 150, 150) + `<circle cx="206" cy="150" r="118" fill="var(--paper)" opacity=".55"/>` +
+      `<circle class="ri-spin-slow" style="transform-origin:206px 150px" cx="206" cy="150" r="128" fill="none" stroke="var(--ink)" stroke-width="1.2" stroke-dasharray="2 9"/>` +
+      `<g class="ri-robe">${etch(tail, { box: [244, 250, 100, 54], angle: 70, gap: 3.2, shade: 'right', stroke: 2 })}</g>` +
+      etch(robe, { box: [160, 176, 92, 154], angle: 0, gap: 3, shade: 'round' }) +
+      etch(sleeveL, { box: [148, 182, 46, 110], angle: 20, gap: 3, shade: 'left', stroke: 2 }) +
+      etch(sleeveR, { box: [220, 182, 46, 110], angle: -20, gap: 3, shade: 'right', stroke: 2 }) +
+      `<path d="M182,214 L232,214" stroke="var(--accent)" stroke-width="5"/>` +
+      etch(circ(207, 156, 19), { box: [188, 137, 38, 38], gap: 2.6, shade: 'dark', stroke: 2 }) +
+      `<circle cx="207" cy="132" r="9" fill="var(--ink)"/><path class="ri-ribbon" d="M212,134 C230,128 244,136 258,128" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round"/>` +
+      fade(etch(rock, { box: [96, 322, 222, 78], angle: -40, gap: 3.6, shade: 'right' }), 360);
+  };
+
+  // ---------------------------------------------------------------- Gu formation (a turning array of rings, bars and nodes)
+  M.formation = () => {
+    let bars = '', nodes = '', runes = '';
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * Math.PI * 2, x = 200 + Math.cos(a) * 128, y = 200 + Math.sin(a) * 128, deg = (a * 180) / Math.PI + 90;
+      const broken = (i * 5) % 3;
+      bars += `<g transform="translate(${r2(x)} ${r2(y)}) rotate(${r2(deg)})">` + [0, 1, 2].map((k) => (broken === k
+        ? `<rect x="-22" y="${-12 + k * 9}" width="18" height="5" fill="var(--ink)"/><rect x="4" y="${-12 + k * 9}" width="18" height="5" fill="var(--ink)"/>`
+        : `<rect x="-22" y="${-12 + k * 9}" width="44" height="5" fill="var(--ink)"/>`)).join('') + '</g>';
+      nodes += `<circle class="ri-node" style="--d:${i * 0.2}s" cx="${r2(200 + Math.cos(a + 0.39) * 88)}" cy="${r2(200 + Math.sin(a + 0.39) * 88)}" r="7" fill="var(--accent)" stroke="var(--ink)" stroke-width="2"/>`;
+    }
+    for (let i = 0; i < 48; i++) { const a = (i / 48) * Math.PI * 2; runes += `<path d="M${r2(200 + Math.cos(a) * 164)},${r2(200 + Math.sin(a) * 164)} l${r2(Math.cos(a + 1.2) * 7)},${r2(Math.sin(a + 1.2) * 7)}" stroke="var(--ink)" stroke-width="2"/>`; }
+    const sq = (r, cls) => `<rect class="${cls}" x="${200 - r}" y="${200 - r}" width="${2 * r}" height="${2 * r}" fill="none" stroke="var(--ink)" stroke-width="2"/>`;
+    return glow(200, 200, 180, 'ri-pulse') +
+      `<g class="ri-spin">${runes}<circle cx="200" cy="200" r="174" fill="none" stroke="var(--ink)" stroke-width="2"/><circle cx="200" cy="200" r="156" fill="none" stroke="var(--ink)" stroke-width="1"/></g>` +
+      `<g class="ri-spin-rev">${bars}</g>` +
+      `<g class="ri-spin">${sq(70, '')}<g transform="rotate(45 200 200)">${sq(70, '')}</g>${nodes}</g>` +
+      etch(circ(200, 200, 40), { box: [160, 160, 80, 80], angle: 45, gap: 3.4, shade: 'round' }) +
+      `<path d="M200,160 A20,20 0 0,1 200,200 A20,20 0 0,0 200,240 A40,40 0 0,1 200,160 Z" fill="var(--ink)"/>` +
+      `<circle cx="200" cy="180" r="6" fill="var(--paper)"/><circle cx="200" cy="220" r="6" fill="var(--ink)" stroke="var(--paper)" stroke-width="2"/>`;
+  };
+
+  // ---------------------------------------------------------------- Red threads of luck and fate, knotted at a coin
+  M.threads = (seed = 3) => {
+    const R = rng(seed * 31 + 7);
+    let th = '';
+    for (let i = 0; i < 9; i++) {
+      const x0 = 20 + R() * 360, x1 = 20 + R() * 360, c1 = 60 + R() * 280, c2 = 60 + R() * 280;
+      const d = `M${r2(x0)},-10 C${r2(c1)},120 ${r2(c2)},160 200,200 S${r2(400 - c1)},300 ${r2(x1)},410`;
+      th += `<path d="${d}" fill="none" stroke="var(--ink)" stroke-width="4.6" stroke-linecap="round"/><path class="ri-thread" style="--d:${(i * 0.3) % 2}s" d="${d}" fill="none" stroke="var(--accent)" stroke-width="2.6" stroke-linecap="round"/>`;
+    }
+    return glow(200, 200, 170) + th +
+      etch(circ(200, 200, 46), { box: [154, 154, 92, 92], angle: 60, gap: 3.2, shade: 'right' }) +
+      `<rect x="186" y="186" width="28" height="28" fill="var(--bg)" stroke="var(--ink)" stroke-width="2.4"/><circle cx="200" cy="200" r="36" fill="none" stroke="var(--ink)" stroke-width="1.4"/>` +
+      `<path class="ri-knot" d="M170,168 C210,150 236,196 200,214 C164,232 190,262 230,246" fill="none" stroke="var(--accent)" stroke-width="5" stroke-linecap="round"/>`;
+  };
+
+  // ---------------------------------------------------------------- An unrolled scroll with 道 (paths, dao, wisdom, attainments)
+  M.scroll = () => {
+    const paper = 'M86,120 L314,120 L314,300 L86,300 Z';
+    let cols = '';
+    for (let x = 108; x < 300; x += 18) {
+      if (x > 170 && x < 232) continue;
+      let y = 140;
+      while (y < 282) { const l = 10 + ((x * 13 + y * 7) % 22); cols += `<path d="M${x},${y} v${Math.min(l, 282 - y)}" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/>`; y += l + 6; }
+    }
+    const roller = (x) => etch(`M${x - 13},104 L${x + 13},104 L${x + 13},316 L${x - 13},316 Z`, { box: [x - 13, 104, 26, 212], angle: 90, gap: 3, shade: 'round', stroke: 2.2 }) +
+      `<rect x="${x - 9}" y="94" width="18" height="10" rx="3" fill="var(--accent)" stroke="var(--ink)" stroke-width="2"/><rect x="${x - 9}" y="316" width="18" height="10" rx="3" fill="var(--accent)" stroke="var(--ink)" stroke-width="2"/>`;
+    return glow(200, 210, 180) + `<g class="ri-unroll">` + etch(paper, { box: [86, 120, 228, 180], angle: 90, gap: 9, shade: 'light' }) + cols +
+      `<text x="200" y="236" text-anchor="middle" font-family="serif" font-size="74" font-weight="700" fill="var(--ink)">道</text>` +
+      `<rect x="232" y="250" width="22" height="22" fill="#b3121b"/><text x="243" y="267" text-anchor="middle" font-family="serif" font-size="15" fill="var(--paper)">蛊</text></g>` +
+      `<g class="ri-roll-l">${roller(80)}</g><g class="ri-roll-r">${roller(320)}</g>` +
+      `<g class="ri-brush"><path d="M300,70 L340,30" stroke="var(--ink)" stroke-width="7" stroke-linecap="round"/><path d="M300,70 C292,78 286,88 284,96 C294,92 302,86 306,76 Z" fill="var(--ink)"/></g>`;
+  };
+
+  // ---------------------------------------------------------------- A Go board mid-game (schemes and plans): black and white stones
+  M.chess = (seed = 5) => {
+    const R = rng(seed * 53 + 11);
+    const board = 'M70,150 L330,150 L380,330 L20,330 Z';
+    const P = (u, v) => { const y = 150 + v * 180, w = 260 + v * 100, x0 = 70 - v * 50; return [x0 + u * w, y]; };
+    let grid = '';
+    for (let i = 0; i <= 8; i++) { const [a1, b1] = P(i / 8, 0), [a2, b2] = P(i / 8, 1); grid += `<path d="M${r2(a1)},${b1} L${r2(a2)},${b2}" stroke="var(--ink)" stroke-width="1.4"/>`; }
+    for (let j = 0; j <= 8; j++) { const v = j / 8, [a1, b1] = P(0, v), [a2] = P(1, v); grid += `<path d="M${r2(a1)},${r2(b1)} L${r2(a2)},${r2(b1)}" stroke="var(--ink)" stroke-width="1.4"/>`; }
+    let stones = '';
+    for (let k = 0; k < 14; k++) {
+      const [x, y] = P(Math.round(R() * 8) / 8, Math.round(R() * 8) / 8), r = 7 + (y - 150) / 180 * 5, blk = k % 2 === 0;
+      stones += `<ellipse class="ri-stone" style="--d:${k * 0.35}s" cx="${r2(x)}" cy="${r2(y)}" rx="${r2(r)}" ry="${r2(r * 0.7)}" fill="${blk ? 'var(--ink)' : 'var(--paper)'}" stroke="var(--ink)" stroke-width="1.8"/>`;
+    }
+    return glow(200, 220, 180) + etch(board, { box: [20, 150, 360, 180], angle: 90, gap: 6, shade: 'light' }) + grid +
+      etch('M20,330 L380,330 L380,352 L20,352 Z', { box: [20, 330, 360, 22], angle: 90, gap: 2.6, shade: 'dark', stroke: 2.2 }) + stones +
+      `<g class="ri-bob"><circle cx="200" cy="84" r="18" fill="var(--ink)" stroke="var(--paper)" stroke-width="2"/><circle cx="194" cy="78" r="4" fill="var(--paper)" opacity=".6"/></g>`;
+  };
+
+  // ---------------------------------------------------------------- War banners (alliances, armies, tribes, sects)
+  M.banner = () => {
+    const flag = (x, y, w, h, cls, fill) => `<g class="${cls}" style="--o:${x}px ${y}px"><path d="M${x},${y} L${x + w},${y + 8} L${x + w - 14},${y + h / 2} L${x + w},${y + h - 4} L${x},${y + h} Z" fill="${fill}" stroke="var(--ink)" stroke-width="2.4"/>` +
+      `<path d="M${x + 8},${y + 14} L${x + w - 26},${y + 18} M${x + 8},${y + h - 14} L${x + w - 26},${y + h - 16}" stroke="var(--ink)" stroke-width="2"/></g>`;
+    const pole = (x, top) => `<path d="M${x},400 L${x},${top}" stroke="var(--ink)" stroke-width="5"/><path d="M${x - 7},${top} L${x},${top - 22} L${x + 7},${top} Z" fill="var(--paper)" stroke="var(--ink)" stroke-width="2"/>`;
+    return glow(200, 160, 170) + pole(110, 120) + flag(110, 124, 120, 70, 'ri-wave', 'var(--paper)') +
+      pole(200, 70) + flag(200, 74, 140, 84, 'ri-wave ri-wave-2', 'var(--accent)') +
+      `<text x="250" y="130" text-anchor="middle" font-family="serif" font-size="38" font-weight="700" fill="var(--ink)">魔</text>` +
+      pole(290, 140) + flag(290, 144, 96, 60, 'ri-wave ri-wave-3', 'var(--paper)') +
+      fade(etch('M0,340 Q200,320 400,340 L400,400 L0,400 Z', { box: [0, 320, 400, 80], angle: 90, gap: 4, shade: 'bottom' }), 360) +
+      `<g fill="var(--ink)">${[40, 72, 150, 240, 330, 362].map((x, i) => `<path d="M${x - 8},400 L${x - 6},${352 - (i % 2) * 8} L${x + 6},${352 - (i % 2) * 8} L${x + 8},400 Z M${x},${348 - (i % 2) * 8} m-6,0 a6,6 0 1,0 12,0 a6,6 0 1,0 -12,0"/><path d="M${x + 4},${350 - (i % 2) * 8} L${x + 4},${300 - (i % 2) * 8}" stroke="var(--ink)" stroke-width="2.4"/>`).join('')}</g>`;
+  };
+
+  // ---------------------------------------------------------------- A gnarled tree in blossom (life, spring, revival)
+  M.tree = () => {
+    const trunk = 'M180,400 C186,340 172,300 150,262 C134,236 118,226 96,222 C122,214 144,224 162,244 C170,218 168,190 154,166 C176,186 188,214 190,246 C200,214 222,190 250,180 C232,202 214,232 212,268 C230,250 256,242 286,246 C258,256 232,276 222,306 C214,334 216,370 224,400 Z';
+    const blossoms = [];
+    const R = rng(77);
+    for (let i = 0; i < 26; i++) {
+      const a = R() * Math.PI * 2, d = R(), x = 196 + Math.cos(a) * (40 + d * 130), y = 170 + Math.sin(a) * (30 + d * 80);
+      blossoms.push(`<circle class="ri-bloom" style="--d:${r2(R() * 3)}s" cx="${r2(x)}" cy="${r2(y)}" r="${r2(5 + R() * 9)}" fill="${i % 3 ? 'var(--paper)' : 'var(--accent)'}" stroke="var(--ink)" stroke-width="1.8"/>`);
+    }
+    return glow(200, 170, 170) + `<ellipse cx="200" cy="170" rx="170" ry="110" fill="var(--paper)" opacity=".2"/>` + blossoms.slice(0, 13).join('') +
+      etch(trunk, { box: [96, 166, 190, 234], angle: 0, gap: 3, shade: 'right' }) + blossoms.slice(13).join('');
+  };
+
   // Keyword → motif for chapters without a hand-picked scene. First match wins, so order matters.
   const KEYWORDS = [
     ['cicada', /spring autumn|cicada|rebirth|rebirths|time path|river of time|regret/i],
     ['wine', /wine|liquor|drunk|alcohol/i],
+    ['threads', /luck|fate|destiny|karma|love|affection|marriage|engage|bond|beloved/i],
     ['moon', /moon|moonblade|night/i],
     ['wolf', /wolf|wolves|dog|hound|lycan|tiger|lion|beast|boar|bear/i],
     ['lotus', /lotus|flower|blossom|petal|orchid/i],
@@ -454,18 +580,24 @@
     ['lightning', /lightning|thunder|storm|tribulation|calamity|explosion|boom/i],
     ['skull', /bone|skull|death|dead|die|dies|died|corpse|zombie|grave|kill|killing|slaughter|murder|demise/i],
     ['coins', /stone|auction|sell|selling|sale|trade|business|profit|fortune|wealth|money|extort|rob|loot|price|transaction|bankrupt|harvest/i],
+    ['formation', /formation|array|seal|convention/i],
+    ['tree', /tree|forest|wood|bamboo|vine|grass|fruit|seed|garden|revival|life/i],
     ['sun', /sun|yang|giant sun|desert|plain/i],
     ['stars', /star|dream|constellation|sky|heaven|venerable/i],
     ['fire', /fire|flame|burn|blazing|refin|furnace/i],
     ['blood', /blood|crimson|red/i],
     ['snow', /snow|ice|frost|winter|blizzard|cold|freez/i],
+    ['chess', /scheme|plot|plan|chess|strateg|trap|situation|deadlock|negotiat|calculat|pawn|move/i],
+    ['banner', /alliance|army|armies|tribe|sect|troops|banner|reinforcement|righteous|demonic/i],
     ['blade', /vs\.?|versus|battle|fight|duel|sword|blade|spear|challenge|war|attack|assault|ambush|clash/i],
     ['mask', /face|mask|disguise|identity|exposed|clone|soul|imposter|fake/i],
     ['door', /inheritance|door|gate|passage|blessed land|grotto|cave|palace|hall|building|tower/i],
-    ['eye', /eye|see|seeing|watch|investigat|suspicion|probing|secret|mystery|scheme|plot|plan|trap|wisdom/i],
+    ['scroll', /path|grandmaster|attainment|dao|recipe|deduc|comprehen|technique|wisdom|learn|book|poem|literature|knowledge|theory|method|insight|realiz|understand/i],
+    ['eye', /eye|see|seeing|watch|investigat|suspicion|probing|secret|mystery/i],
     ['hand', /hand|gift|borrow|lend|take|grasp|palm|help|save|deal/i],
-    ['mountain', /mountain|village|peak|valley|clan|tribe|city/i],
-    ['throne', /rank nine|rank eight|immortal ascension|venerable|sovereign/i],
+    ['mountain', /mountain|village|peak|valley|clan|city/i],
+    ['throne', /\brank\b|advanc|breakthrough|\bstage\b|immortal ascension|venerable|sovereign/i],
+    ['figure', /fang yuan|human|person|self|\bman\b|people|alone|lonel|ambition|road|walk/i],
   ];
   M.snow = () => M.mountain();   // snow scenes reuse the mountain; the canvas adds the snow
 
@@ -510,6 +642,8 @@
           dragon.querySelector('.ri-dragon-body').setAttribute('d', d);
           dragon.querySelector('.ri-dragon-belly').setAttribute('d', d);
           dragon.querySelector('.ri-dragon-scales').setAttribute('d', d);
+          dragon.querySelector('.ri-dragon-spine').setAttribute('d', d);
+          dragon.querySelector('.ri-dragon-stripe').setAttribute('d', d);
           const [hx, hy] = pts[40], [px, py] = pts[38];
           dragon.querySelector('.ri-dragon-head').setAttribute('transform', `translate(${r2(hx)} ${r2(hy)}) rotate(${r2(Math.atan2(hy - py, hx - px) * 57.3)})`);
         }

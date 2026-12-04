@@ -72,7 +72,8 @@ Script order matters on both pages: `titles.js → story.js → motifs.js → fx
 - **Fonts**: Bodoni Moda (display, titles, numerals), Space Grotesk (UI/body), Noto Serif SC (Chinese: 蛊, volume names, seal).
 - **Volume palettes**: I crimson `#d40f16` + wine yellow · II jade `#0e6a58` + bone · III saffron `#e9a514` + sun red · IV ultramarine `#1d2fb0` + star cyan · V violet `#55168a` + gold · VI bone `#ebe2cc` + blood red (VI is pale, so on light backgrounds it is drawn in its accent; see `tickColor` and the atlas stroke).
 - **Etching**: `etch(d, {box, angle, gap, shade})` in motifs.js fills a path with paper, clips parallel burin lines inside it (stroke width follows a shading profile: `flat, left, right, round, dark, light, bottom`), then outlines it. `fade()` masks ground layers (waves, plains) so they dissolve instead of ending in a box.
-- **Motifs (25)**: cicada, wine (jar pouring into a cup, a nod to the reference video), moon, mountain, wolf, lotus, blade, skull, river, raft, crane, toad, coins, eye (follows the cursor), lightning, sun, stars, hand, door, mask, fire, blood, dragon (JS-undulated), throne, worm. `snow` reuses mountain. Each has idle CSS animations and an `.is-act` "wake" animation.
+- **Motifs (32)**: cicada, wine (jar pouring into a cup, a nod to the reference video), moon, mountain, wolf (howling profile), lotus, blade, skull, river, raft, crane, toad, coins, eye (follows the cursor), lightning, sun, stars, hand, door, mask, fire, blood, dragon (JS-undulated, spined), throne (nine-tier pagoda), worm, figure (robed Fang Yuan from behind), formation (turning Gu array), threads (red threads of luck/fate/love), scroll (道), chess (Go board, black and white stones), banner (war banners: alliances/armies/sects), tree. `snow` reuses mountain. Each has idle CSS animations and an `.is-act` "wake" animation. **See them all at `/reverend-insanity/tools/gallery.html`** (dev page, not linked; click a tile to wake it).
+- **Keyword coverage**: 699 of 2,334 titles match no keyword and use their arc's motif (was 1,000 before the 7 new motifs). The leftover common words are names and numbers (immortal, rank, feng, four…). Re-run the stats snippet in §8 after changing `KEYWORDS`.
 - **Weather (11)**: in fx.js. Particles avoid the pointer; `burst()` throws sparks; `rewind(true)` runs them backwards.
 - **Cursor**: white disc + trailing dot, labels from `data-cursor`, fills a ring while you hold to rewind. Hidden on touch.
 
@@ -86,6 +87,8 @@ Viewer (`/chapter/?n=N`):
 - **Experience** (or `C`) = cinema mode: plays beats and chapters by itself with a progress bar
 - **Sound** toggle: synthesized only, remembered; needs a click before audio can start
 - red seal stamp with the chapter in Chinese numerals (第十三章), small seeded tilt per chapter
+- crossing into a new volume shows a full-screen **volume title card** (numeral, title, Chinese name, gong); an arc's first chapter gets a **New arc** banner
+- **?** opens a controls overlay (Esc closes); **S** toggles sound
 - arc strip of clickable cells, read marks on the timeline, cicada marks at rebirths
 - reading progress (seen chapters as a hex bitset + last chapter) in `localStorage` key `ri-motion-v1`
 
@@ -108,7 +111,7 @@ Next (in rough priority):
 - [ ] **More beats.** Only chapters with a checkable source get beats. The wiki has no more per-chapter summaries. Possible sources: wiki character/Gu pages that cite chapters (`list=exturlusage&euquery=boxnovel.com/novel/reverend-insanity/chapter-` lists which pages cite which chapter; citations are sparse), or the owner reading and noting chapters. Never invent events for a chapter.
 - [ ] Per-arc "story so far" beats on each arc's first chapter (arc-level facts are well sourced)
 - [ ] More motifs for common title words that fall back to the arc default today (e.g. a tribe/yurt, a spear, a book, a gourd, a furnace with Gu, a land spirit)
-- [ ] OG image (a screenshot of the title frame) for link previews
+- [x] OG image `og.png` (1200×630, the title frame; regenerate with the og snippet in §8)
 - [ ] Optional: per-chapter static pages (`/reverend-insanity/chapter/13/`) for SEO; today it's `?n=13`
 - [ ] Maybe: a deeper, scroll-scrubbed "director's cut" for the first arc (1–6), one pinned scene per beat
 
@@ -129,6 +132,12 @@ Check arcs cover every chapter:
 ```sh
 node -e "global.window={};require('./reverend-insanity/data/story.js');let p=0;for(const a of window.RI_STORY.arcs){if(a.from!==p+1)console.log('gap at',a);p=a.to}console.log('last',p)"
 ```
+Which motifs chapters get (and which title words still fall back):
+```sh
+node -e "global.window={};global.matchMedia=()=>({matches:false});['data/titles.js','data/story.js','js/motifs.js','js/common.js'].forEach(f=>require('./reverend-insanity/'+f));const T=window.RI_TITLES,c={};let f=0;T.forEach((t,i)=>{const m=window.RI.sceneOf(i+1).motif;c[m]=(c[m]||0)+1;if(window.RI_MOTIFS.pick(t)==='worm')f++});console.log(c,'fallback',f)"
+```
+Regenerate the share image: screenshot the landing at 1200×630 with the hero scrolled to ~0.97 and the bar/scroll hint/CTAs hidden (see `og.mjs` logic in session 1: `addStyleTag` hiding `.ri-bar,.lp-scroll,.lp-progress,.lp-cta`).
+
 Add beats for a chapter: add `N: { scene: 'motif', fx: 'weather', beats: ['…', '…'] }` to `beats` in story.js (3–5 short lines, our own words, each a single moment), then bump `?v=`.
 
 Deploy: commit and push to `main` of `EthanXu07/EthanXu07.github.io` (GitHub Pages, custom domain via `CNAME`). No build needed for this folder; run `node tools/build.mjs` only if `src/` changed.
@@ -144,4 +153,5 @@ Deploy: commit and push to `main` of `EthanXu07/EthanXu07.github.io` (GitHub Pag
 
 ## 10. Session log
 
+- **2026-12-03 · session 1 (part 2).** Added 7 motifs (figure, formation, threads, scroll, chess, banner, tree) and a reordered keyword table; redrew the wolf; fixed lotus petals (CSS vs SVG transform); spined dragon; volume title cards, New-arc banners, controls overlay (?), S for sound; share image + og/twitter meta; motif gallery dev page; assets now `?v=2`.
 - **2026-12-03 · session 1.** Read the reference video (cover frame + caption), found the novel's chapter data on the fandom wiki, built everything in §3, wrote 51 arcs + 39 chapters of beats, added climb/rebirths/cast, sound, cinema mode, rewind, seal. Verified with Playwright at 1440×900 and 390×844 (no console errors; beats, wake, arrows, hold-rewind 3→2, scrubber, back button, rebirth mark, cinema auto-advance, sound toggle all pass). Linked from the webnovels interest page. Pushed to `main`.

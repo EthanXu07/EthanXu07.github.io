@@ -54,6 +54,7 @@
           <a class="cv-tag solid" href="/reverend-insanity/#vol-${vol.n}">Vol. ${roman(vol.n)} · ${esc(vol.short)}</a>
           <span class="cv-tag">Chapter ${n} / ${TOTAL}</span>
         </p>
+        ${n === arc.from ? `<p class="cv-banner"><b>New arc</b>${esc(arc.name)} · chapters ${arc.from}–${arc.to}</p>` : ''}
         <h1 class="cv-title">${words}</h1>
         ${beats.length ? `
           <div class="cv-beats" id="beats" data-cursor="next">
@@ -119,14 +120,22 @@
     wipe.classList.remove('go'); void wipe.offsetWidth;
     SND.whoosh();
     if (!reduced) wipe.classList.add('go');
+    const crossing = volumeOf(to).n !== volumeOf(n).n;
     setTimeout(() => {
       n = to;
       if (!opts.pop) history.pushState({ n }, '', chapterUrl(n));
       render(opts.lastBeat ? 99 : 0);
+      if (crossing && !reduced) volumeCard(volumeOf(n));
       scrollTo({ top: 0 });
       wipe.classList.remove('go');
       busy = false;
     }, reduced ? 0 : 560);
+  }
+  function volumeCard(v) {
+    const card = $('card');
+    card.innerHTML = `<div class="k">Volume</div><div class="n">${roman(v.n)}</div><div class="t">${esc(v.title)}</div><div class="h">${esc(v.han || '')}</div>`;
+    card.classList.remove('show'); void card.offsetWidth; card.classList.add('show');
+    SND.gong();
   }
   addEventListener('popstate', () => go(+(new URLSearchParams(location.search).get('n') || 1), { pop: true }));
 
@@ -202,11 +211,15 @@
   // ---------------------------------------------------------------- keyboard
   addEventListener('keydown', (e) => {
     if (e.target.closest('input, textarea') || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (!$('keys').hidden && e.key !== 'Escape' && e.key !== '?') return;
     if (e.key === 'ArrowRight') { e.preventDefault(); go(n + 1); }
     else if (e.key === 'ArrowLeft') { e.preventDefault(); go(n - 1); }
     else if (e.key === ' ' || e.key === 'ArrowDown' || e.key === 'Enter' && e.target === document.body) { e.preventDefault(); stopCinema(); next(); }
     else if (e.key === 'ArrowUp') { e.preventDefault(); prev(); }
     else if (e.key === 'c' || e.key === 'C') toggleCinema();
+    else if (e.key === 's' || e.key === 'S') $('sound').click();
+    else if (e.key === '?') toggleKeys();
+    else if (e.key === 'Escape') { toggleKeys(false); stopCinema(); }
     else if ((e.key === 'r' || e.key === 'R') && !e.repeat) startHold();
     else if (e.key === 'w' || e.key === 'W') { const b = $('art').getBoundingClientRect(); wake(b.left + b.width / 2, b.top + b.height / 2); }
   });
@@ -280,6 +293,15 @@
     const first = () => { if (!SND.on) { SND.set(true); paintSound(); } removeEventListener('pointerdown', first, true); removeEventListener('keydown', first, true); };
     addEventListener('pointerdown', first, true); addEventListener('keydown', first, true);
   }
+
+  // controls overlay
+  function toggleKeys(force) {
+    const k = $('keys'), show = force ?? k.hidden;
+    k.hidden = !show;
+    if (show) $('keys-close').focus();
+  }
+  $('keys-close').addEventListener('click', () => toggleKeys(false));
+  $('keys').addEventListener('click', (e) => { if (e.target.id === 'keys') toggleKeys(false); });
 
   // cicada marks on the timeline where the story rewinds
   $('marks').innerHTML = S.rebirths.map((r) => `<a href="${chapterUrl(r.n)}" data-n="${r.n}" style="left:${((r.n - 1) / (TOTAL - 1)) * 100}%" title="Chapter ${r.n}: ${esc(r.label)}" aria-label="Rebirth at chapter ${r.n}"><svg viewBox="0 0 36 24"><path d="M18,22 c-6,-2 -16,-10 -16,-18 c8,0 14,6 16,12 c2,-6 8,-12 16,-12 c0,8 -10,16 -16,18 Z"/></svg></a>`).join('');

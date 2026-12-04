@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Motif gallery · Reverend Insanity in motion</title>
+  <link rel="stylesheet" href="../ri.css">
+  <style>
+    body { padding: 1rem; background: #ddd; }
+    .g { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 1rem; }
+    figure { margin: 0; padding: .6rem; border: 2px solid #111; background: var(--bg); }
+    figcaption { font: 700 .75rem/1 var(--ui); letter-spacing: .12em; text-transform: uppercase; margin-top: .4rem; color: var(--ink); }
+  </style>
+</head>
+<body>
+  <!-- Dev page: every motif in every volume palette. Click one to play its "wake" animation. Not linked from the site. -->
+  <div class="g" id="g"></div>
+  <script src="../data/titles.js"></script>
+  <script src="../data/story.js"></script>
+  <script src="../js/motifs.js"></script>
+  <script>
+    const vols = window.RI_STORY.volumes, names = window.RI_MOTIFS.names;
+    document.getElementById('g').innerHTML = names.map((m, i) => {
+      const v = vols[i % vols.length];
+      return `<figure style="--bg:${v.bg};--ink:${v.ink};--paper:${v.paper};--accent:${v.accent}">${window.RI_MOTIFS.svg(m, i + 1)}<figcaption>${m}</figcaption></figure>`;
+    }).join('');
+    document.addEventListener('click', (e) => { const s = e.target.closest('figure')?.querySelector('svg'); if (s) { s.classList.remove('is-act'); void s.getBoundingClientRect(); s.classList.add('is-act'); setTimeout(() => s.classList.remove('is-act'), 1400); } });
+    window.RI_MOTIFS.animate(document.body);
+  </script>
+</body>
+</html>

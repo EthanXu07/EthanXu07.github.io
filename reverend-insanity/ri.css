@@ -65,6 +65,7 @@ button { font: inherit; color: inherit; }
 .ri-spin-slow { transform-origin: 200px 170px; animation: spin 120s linear infinite; }
 .ri-m-stars .ri-spin-slow, .ri-m-throne .ri-spin-slow { transform-origin: 200px 200px; }
 .ri-m-throne .ri-spin-slow { transform-origin: 200px 70px; }
+.ri-m-wolf .ri-howl { transform-origin: 220px 400px; }
 @keyframes spin { to { transform: rotate(360deg); } }
 .ri-pulse { transform-origin: center; transform-box: fill-box; animation: pulse 3.6s ease-in-out infinite; }
 .ri-pulse-fast { transform-origin: center; transform-box: fill-box; animation: pulse 1.6s ease-in-out infinite; }
@@ -88,7 +89,7 @@ button { font: inherit; color: inherit; }
 .ri-drift { animation: drift 14s linear infinite; }
 @keyframes drift { to { transform: translateX(-160px); } }
 .ri-window { animation: glint 3s ease-in-out infinite; animation-delay: var(--d, 0s); }
-.ri-howl { transform-origin: 220px 360px; animation: howl 4s ease-in-out infinite; }
+.ri-howl { transform-origin: 220px 400px; animation: howl 4s ease-in-out infinite; }
 @keyframes howl { 50% { transform: rotate(-2.4deg); } }
 .ri-rings path { opacity: 0; animation: ring 2.4s ease-out infinite; }
 .ri-rings path:nth-child(2) { animation-delay: .25s; } .ri-rings path:nth-child(3) { animation-delay: .5s; }
@@ -149,6 +150,34 @@ button { font: inherit; color: inherit; }
 @keyframes seg { 50% { transform: translateY(-8px); } }
 .ri-crawl { animation: crawl 8s ease-in-out infinite; }
 @keyframes crawl { 50% { transform: translateX(18px); } }
+
+.ri-robe { transform-origin: 244px 262px; animation: robe 3.2s ease-in-out infinite; }
+@keyframes robe { 50% { transform: skewY(-5deg) scaleX(1.08); } }
+.ri-ribbon { animation: ribbon 2.2s ease-in-out infinite; transform-origin: 212px 134px; }
+@keyframes ribbon { 50% { transform: rotate(-10deg) scaleX(1.1); } }
+.ri-node { animation: glint 2s ease-in-out infinite; animation-delay: var(--d, 0s); }
+.ri-thread { stroke-dasharray: 26 14; animation: thread 3s linear infinite; animation-delay: var(--d, 0s); }
+@keyframes thread { to { stroke-dashoffset: -80; } }
+.ri-knot { stroke-dasharray: 260; animation: draw 2.6s var(--ease) both; stroke-dashoffset: 260; }
+.ri-unroll { transform-origin: 200px 210px; animation: unroll 1.4s var(--ease) both; }
+@keyframes unroll { from { transform: scaleX(.05); } }
+.ri-roll-l { animation: rollL 1.4s var(--ease) both; } .ri-roll-r { animation: rollR 1.4s var(--ease) both; }
+@keyframes rollL { from { transform: translateX(110px); } } @keyframes rollR { from { transform: translateX(-110px); } }
+.ri-brush { transform-origin: 340px 30px; animation: brush 3.4s ease-in-out infinite; }
+@keyframes brush { 50% { transform: rotate(-12deg) translate(-8px, 6px); } }
+.ri-stone { animation: drop .5s var(--ease) both; animation-delay: var(--d, 0s); }
+@keyframes drop { from { opacity: 0; transform: translateY(-40px); } }
+.ri-wave { transform-origin: var(--o); animation: flag 1.6s ease-in-out infinite; }
+.ri-wave-2 { animation-duration: 1.9s; } .ri-wave-3 { animation-duration: 1.3s; }
+@keyframes flag { 50% { transform: skewY(5deg) scaleX(.94); } }
+.ri-bloom { transform-origin: center; transform-box: fill-box; animation: pulse 3.4s ease-in-out infinite; animation-delay: var(--d, 0s); }
+.is-act .ri-robe { animation-duration: .5s; }
+.is-act .ri-thread { animation-duration: .6s; }
+.is-act .ri-unroll, .is-act .ri-roll-l, .is-act .ri-roll-r { animation-duration: .9s; animation-iteration-count: 1; }
+.is-act .ri-stone { animation: drop .4s var(--ease) both; animation-delay: calc(var(--d) * .3); }
+.is-act .ri-wave { animation-duration: .4s; }
+.is-act .ri-bloom { animation: pulseBig .7s var(--ease); }
+.is-act .ri-node { animation-duration: .25s; }
 
 /* activation (click / tap on the scene) */
 .is-act .ri-spin, .is-act .ri-spin-rev { animation-duration: 1.2s; animation-direction: reverse; }
@@ -295,7 +324,7 @@ a.cv-tag:hover { background: var(--paper); }
 .lp-title { margin: 0; font: 900 clamp(3.2rem, 13.5vw, 13rem)/.84 var(--display); letter-spacing: -.045em; color: var(--paper); -webkit-text-stroke: 3px var(--ink); paint-order: stroke fill; text-shadow: 8px 8px 0 var(--ink); }
 .lp-title span { display: block; }
 .lp-title span + span { font-style: italic; }
-.lp-sub { margin: 1.6rem auto 0; font: 600 clamp(.78rem, 1.5vw, .95rem)/1.5 var(--ui); letter-spacing: .2em; text-transform: uppercase; color: var(--ink); max-width: 40rem; }
+.lp-sub { margin: clamp(2rem, 5vw, 3.2rem) auto 0; font: 600 clamp(.78rem, 1.5vw, .95rem)/1.5 var(--ui); letter-spacing: .2em; text-transform: uppercase; color: var(--ink); max-width: 40rem; }
 .lp-cta { display: flex; gap: .7rem; justify-content: center; margin-top: 1.6rem; flex-wrap: wrap; pointer-events: auto; }
 .lp-scroll { position: absolute; left: 50%; bottom: 1.6rem; transform: translateX(-50%); font: 700 .64rem/1 var(--ui); letter-spacing: .3em; text-transform: uppercase; display: grid; justify-items: center; gap: .6rem; opacity: .8; }
 .lp-scroll i { width: 2px; height: 2.6rem; background: currentColor; transform-origin: top; animation: scrollHint 1.8s var(--ease) infinite; }
@@ -406,3 +435,25 @@ a.cv-tag:hover { background: var(--paper); }
 .cv-marks a path { fill: var(--accent); stroke: var(--ink); stroke-width: 1.6; }
 #sound[aria-pressed="true"] { background: var(--accent); color: var(--ink); border-color: var(--ink); }
 @media (max-width: 520px) { #sound { display: none; } }
+
+/* ---------------------------------------------------------------- volume title card, arc banner, controls overlay */
+.cv-card { position: fixed; inset: 0; z-index: 80; display: grid; place-content: center; text-align: center; padding: 1rem; pointer-events: none; opacity: 0; }
+.cv-card.show { animation: card 2.3s var(--ease) forwards; }
+@keyframes card { 0% { opacity: 0; } 12%, 78% { opacity: 1; } 100% { opacity: 0; } }
+.cv-card .k { font: 700 .8rem/1 var(--ui); letter-spacing: .4em; text-transform: uppercase; }
+.cv-card .n { font: 900 clamp(6rem, 24vw, 18rem)/.8 var(--display); color: var(--paper); -webkit-text-stroke: 3px var(--ink); text-shadow: 10px 10px 0 var(--ink); margin: .2em 0 .1em; }
+.cv-card .t { font: 800 italic clamp(1.6rem, 4.6vw, 3.6rem)/1 var(--display); max-width: 18ch; margin: 0 auto; }
+.cv-card .h { font: 700 clamp(1.4rem, 3vw, 2rem)/1 var(--han); letter-spacing: .3em; margin-top: 1rem; opacity: .7; }
+.cv-card.show .n { animation: cardNum 2.3s var(--ease) both; }
+@keyframes cardNum { from { transform: scale(1.4); filter: blur(8px); } 30% { transform: none; filter: none; } }
+.cv-card::before { content: ""; position: absolute; inset: 0; background: var(--bg); z-index: -1; }
+.cv-banner { display: inline-flex; align-items: center; gap: .6rem; margin: 0 0 .9rem; padding: .45rem .8rem .45rem .5rem; background: var(--ink); color: var(--bg); font: 700 .7rem/1 var(--ui); letter-spacing: .16em; text-transform: uppercase; border-radius: 2px; animation: banner .9s var(--ease) both .3s; }
+.cv-banner b { background: var(--accent); color: var(--ink); padding: .25rem .4rem; border-radius: 2px; }
+@keyframes banner { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+.cv-keys { position: fixed; inset: 0; z-index: 120; display: grid; place-items: center; background: color-mix(in srgb, var(--ink) 55%, transparent); padding: 1rem; }
+.cv-keys-in { background: var(--paper); border: 2px solid var(--ink); box-shadow: 8px 8px 0 var(--ink); border-radius: 3px; padding: 1.4rem 1.6rem; max-width: 34rem; width: 100%; }
+.cv-keys h2 { margin: 0 0 .8rem; font: 800 2rem/1 var(--display); }
+.cv-keys dl { display: grid; grid-template-columns: auto 1fr; gap: .5rem 1rem; margin: 0 0 1.2rem; font-size: .92rem; }
+.cv-keys dt { font-weight: 700; white-space: nowrap; }
+.cv-keys dd { margin: 0; }
+.cv-keys kbd, .cv-help kbd { font: 600 .8em/1 var(--ui); border: 1.5px solid var(--ink); padding: .1rem .35rem; border-radius: 3px; background: var(--bg); color: var(--ink); }
