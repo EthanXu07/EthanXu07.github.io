@@ -322,8 +322,8 @@ a.cv-tag:hover { background: var(--paper); }
 .cv-track:hover .cv-tip, .cv-track.dragging .cv-tip { opacity: 1; }
 
 /* the colour wipe between chapters */
-.cv-wipe { position: fixed; inset: 0; z-index: 70; pointer-events: none; clip-path: circle(0 at var(--wx, 50%) var(--wy, 50%)); }
-.cv-wipe.go { transition: clip-path .62s cubic-bezier(.7, 0, .3, 1); clip-path: circle(150% at var(--wx, 50%) var(--wy, 50%)); }
+.cv-ink { position: fixed; inset: -4%; width: 108%; height: 108%; z-index: 70; pointer-events: none; overflow: visible; }
+.cv-ink.rev { transform: scaleX(-1); }
 .cv-rewind { position: fixed; inset: 0; z-index: 69; pointer-events: none; opacity: 0; display: grid; place-items: center; font: 900 clamp(3rem, 12vw, 10rem)/1 var(--display); color: var(--paper); -webkit-text-stroke: 2px var(--ink); letter-spacing: -.03em;
   background: repeating-linear-gradient(0deg, rgb(0 0 0 / .08) 0 2px, transparent 2px 5px); transition: opacity .2s; }
 .is-rewind .cv-rewind { opacity: 1; }
@@ -507,3 +507,11 @@ a.cv-tag:hover { background: var(--paper); }
 /* landing: volume art stays un-inked until its panel scrolls in, then engraves itself */
 .lp-vol:not(.in) .ri-ink, .lp-vol:not(.in) .ri-burin { stroke-dasharray: 1; stroke-dashoffset: 1; }
 .lp-vol:not(.in) .ri-wash { opacity: 0; }
+
+/* brush stroke under the chapter title, drawn after the words rise */
+.cv-brush { display: block; width: min(100%, 26rem); height: 1.1rem; margin: .5rem 0 0 -.2rem; overflow: visible; }
+.cv-brush path { fill: none; stroke: var(--accent); stroke-width: 9; stroke-linecap: round; filter: url(#brush-rough); stroke-dasharray: 1; stroke-dashoffset: 1; animation: inkDraw .9s cubic-bezier(.6, 0, .2, 1) .75s forwards; }
+/* the volume card engraves the volume's illustration behind its numeral */
+.cv-card-art { position: absolute; left: 50%; top: 50%; width: min(80vmin, 640px); aspect-ratio: 1; transform: translate(-50%, -50%); opacity: .32; z-index: -1; }
+.cv-card-art .ri-motif { width: 100%; height: 100%; }
+@media (prefers-reduced-motion: reduce) { .cv-brush path { stroke-dashoffset: 0; animation: none; } }

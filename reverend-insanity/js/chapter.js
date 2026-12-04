@@ -1,5 +1,5 @@
 // The chapter viewer: /reverend-insanity/chapter/?n=1 … ?n=2334
-// One animated scene per chapter. Chapters change in place (history.pushState) with a colour wipe.
+// One animated scene per chapter. Chapters change in place (history.pushState) with an ink-brush wipe.
 (function () {
   const { S, T, TOTAL, MARKS, markFor, BOOK_URL, volumeOf, arcOf, clamp, roman, esc, sceneOf, themeFor, applyTheme, markSeen, progress, chapterUrl } = window.RI;
   const $ = (id) => document.getElementById(id);
@@ -59,6 +59,7 @@
         </p>
         ${n === arc.from ? `<p class="cv-banner"><b>New arc</b>${esc(arc.name)} · chapters ${arc.from}–${arc.to}</p>` : ''}
         <h1 class="cv-title">${words}</h1>
+        <svg class="cv-brush" viewBox="0 0 300 24" preserveAspectRatio="none" aria-hidden="true"><path d="M4,15 C60,6 110,20 170,11 S260,8 296,13" pathLength="1"/></svg>
         ${beats.length ? `
           <div class="cv-beats" id="beats" data-cursor="next">
             <p class="cv-beat-k">${beatKicker}</p>
@@ -131,32 +132,39 @@
     $('beat-hint').textContent = beat < beats.length - 1 ? 'space · next beat' : (n < TOTAL ? 'space · next chapter' : 'the end, for now');
   }
 
-  // ---------------------------------------------------------------- navigation with a colour wipe
+  // ---------------------------------------------------------------- navigation with an ink-brush wipe
+  // A rough-edged brush stroke in the next chapter's colours sweeps across, the chapter swaps underneath, and it sweeps off.
+  function inkWipe(th, dir, mid) {
+    const w = $('wipe'), ink = $('wipe-ink'), fill = $('wipe-fill');
+    if (reduced) { mid(); return; }
+    w.classList.toggle('rev', dir < 0);
+    ink.style.stroke = th.ink; fill.style.stroke = th.bg;
+    const o = { duration: 520, easing: 'cubic-bezier(.7, 0, .3, 1)', fill: 'forwards' };
+    ink.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], o);
+    fill.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { ...o, delay: 45 }).onfinish = () => {
+      mid();
+      fill.animate([{ strokeDashoffset: 0 }, { strokeDashoffset: -1 }], { ...o, delay: 60 });
+      ink.animate([{ strokeDashoffset: 0 }, { strokeDashoffset: -1 }], { ...o, delay: 150 });
+    };
+  }
   function go(to, opts = {}) {
     to = clamp(to);
     if (to === n || busy) return;
     busy = true;
-    const wipe = $('wipe'), th = themeFor(to);
-    wipe.style.background = th.bg;
-    wipe.style.setProperty('--wx', (opts.x ?? (to > n ? innerWidth - 40 : 40)) + 'px');
-    wipe.style.setProperty('--wy', (opts.y ?? innerHeight - 40) + 'px');
-    wipe.classList.remove('go'); void wipe.offsetWidth;
     SND.whoosh();
-    if (!reduced) wipe.classList.add('go');
     const crossing = volumeOf(to).n !== volumeOf(n).n;
-    setTimeout(() => {
+    inkWipe(themeFor(to), to > n ? 1 : -1, () => {
       n = to;
       if (!opts.pop) history.pushState({ n }, '', chapterUrl(n));
       render(opts.lastBeat ? 99 : 0);
       if (crossing && !reduced) volumeCard(volumeOf(n));
       scrollTo({ top: 0 });
-      wipe.classList.remove('go');
       busy = false;
-    }, reduced ? 0 : 560);
+    });
   }
   function volumeCard(v) {
     const card = $('card');
-    card.innerHTML = `<div class="k">Volume</div><div class="n">${roman(v.n)}</div><div class="t">${esc(v.title)}</div><div class="h">${esc(v.han || '')}</div>`;
+    card.innerHTML = `<div class="cv-card-art" style="--bg:${v.bg};--ink:${v.ink};--paper:${v.paper};--accent:${v.accent}">${window.RI_MOTIFS.svg(v.motif, v.n * 31, 'ri-draw')}</div><div class="k">Volume</div><div class="n">${roman(v.n)}</div><div class="t">${esc(v.title)}</div><div class="h">${esc(v.han || '')}</div>`;
     card.classList.remove('show'); void card.offsetWidth; card.classList.add('show');
     SND.gong();
   }

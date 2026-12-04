@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,500..900;1,6..96,500..900&family=Noto+Serif+SC:wght@700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../ri.css?v=5">
+  <link rel="stylesheet" href="../ri.css?v=6">
 </head>
 <body>
   <a class="sr" href="#cv-text">Skip to the chapter</a>
@@ -67,17 +67,23 @@
       <button class="ri-pill" type="button" id="keys-close">Got it</button>
     </div>
   </div>
-  <div class="cv-wipe" id="wipe" aria-hidden="true"></div>
+  <svg class="cv-ink" id="wipe" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+    <defs><filter id="brush-rough" x="-5%" y="-60%" width="110%" height="220%"><feTurbulence type="fractalNoise" baseFrequency="0.08" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="4"/></filter><filter id="ink-rough" filterUnits="userSpaceOnUse" x="-120" y="-120" width="360" height="340"><feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="3" seed="7"/><feDisplacementMap in="SourceGraphic" scale="10"/></filter></defs>
+    <g filter="url(#ink-rough)">
+      <path id="wipe-ink" d="M-40,62 C0,38 30,72 62,46 S104,58 140,36" fill="none" stroke-width="150" stroke-linecap="round" pathLength="1" stroke-dasharray="1 1.2" stroke-dashoffset="1"/>
+      <path id="wipe-fill" d="M-40,62 C0,38 30,72 62,46 S104,58 140,36" fill="none" stroke-width="138" stroke-linecap="round" pathLength="1" stroke-dasharray="1 1.2" stroke-dashoffset="1"/>
+    </g>
+  </svg>
   <div class="ri-grain" aria-hidden="true"></div>
   <div class="ri-vignette" aria-hidden="true"></div>
 
   <script src="../data/titles.js?v=4"></script>
   <script src="../data/story.js?v=4"></script>
   <script src="../data/marks.js?v=2"></script>
-  <script src="../js/motifs.js?v=4"></script>
+  <script src="../js/motifs.js?v=5"></script>
   <script src="../js/fx.js?v=4"></script>
   <script src="../js/sound.js?v=4"></script>
   <script src="../js/common.js?v=4"></script>
-  <script src="../js/chapter.js?v=4"></script>
+  <script src="../js/chapter.js?v=5"></script>
 </body>
 </html>

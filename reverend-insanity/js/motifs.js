@@ -638,7 +638,7 @@
     ['reverse', /reverse flow|upstream|waterfall/i],
     ['river', /river|sea|water|fish|shark|ocean|tide|lake|wave/i],
     ['lightning', /lightning|thunder|storm|tribulation|calamity|explosion|boom/i],
-    ['skull', /bone|skull|death|dead|die|dies|died|corpse|zombie|grave|kill|killing|slaughter|murder|demise/i],
+    ['skull', /bone|skull|death|dead\b|die|dies|died|corpse|zombie|grave|kill|killing|slaughter|murder|demise/i],
     ['coins', /stone|auction|sell|selling|sale|trade|business|profit|fortune|wealth|money|extort|rob|loot|price|transaction|bankrupt|harvest/i],
     ['formation', /formation|array|seal|convention/i],
     ['tree', /tree|forest|wood|bamboo|vine|grass|fruit|seed|garden|revival|life/i],
