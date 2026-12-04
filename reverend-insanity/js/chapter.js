@@ -81,6 +81,7 @@
             <p class="cv-beat${data ? '' : ' is-mark'}" id="beat-text"></p>
             <div class="cv-steps" id="steps">${beats.map((_, i) => `<button class="cv-step" type="button" data-b="${i}" aria-label="Beat ${i + 1} of ${beats.length}"></button>`).join('')}<span class="cv-hint" id="beat-hint"></span></div>
           </div>` : ''}
+        ${codexHtml(n)}
         <div class="cv-arc">
           <span class="cv-tag">Arc · ${esc(arc.name)} · ${pos} of ${arcLen}</span>
           <p>${esc(arc.blurb)}</p>
@@ -113,6 +114,20 @@
     updateDock();
     markSeen(n);
     drawRead();
+  }
+
+  // ---------------------------------------------------------------- codex: what the wiki's infoboxes record for this chapter
+  const KIND = { gu: ['Gu', '蛊'], move: ['killer move', '招'], place: ['place', '地'], calamity: ['calamity', '劫'], plant: ['plant', '草'], race: ['race', '族'], '': ['', '新'] };
+  function codexHtml(c) {
+    const e = (window.RI_CODEX || {})[c];
+    if (!e) return '';
+    let i = 0;
+    const chip = (cls, mark, label, sub) => `<li class="cx ${cls}" style="--i:${i++}"><b aria-hidden="true">${mark}</b>${esc(label)}${sub ? `<small>${esc(sub)}</small>` : ''}</li>`;
+    let out = '';
+    if (e.f) out += `<div class="cx-row"><span class="cx-k">First seen</span><ul>${e.f.map(([name, kind, mention]) => chip('cx-f', KIND[kind] ? KIND[kind][1] : '新', name, [KIND[kind] && KIND[kind][0], mention ? 'mentioned' : ''].filter(Boolean).join(' · '))).join('')}</ul></div>`;
+    if (e.d) out += `<div class="cx-row"><span class="cx-k">Dies</span><ul>${e.d.map(([who, by]) => chip('cx-d', '死', who, by && !/^himself$/i.test(by) ? `by ${by}` : by ? 'by own hand' : '')).join('')}</ul></div>`;
+    if (e.m) out += `<div class="cx-row"><span class="cx-k">Killer move</span><ul>${e.m.map(([mv]) => chip('cx-m', '招', mv, '')).join('')}</ul></div>`;
+    return `<section class="cx-box" aria-label="Codex for this chapter"><p class="cx-title">Codex <span>from the fandom wiki</span></p>${out}</section>`;
   }
 
   // ---------------------------------------------------------------- the art: swap the illustration with an ink draw-in

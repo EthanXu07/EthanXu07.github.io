@@ -319,6 +319,8 @@
   const beatSet = new Set(Object.keys(S.beats).map(Number));
   let filter = 'all', query = '', cells = [], matches = null;
   const markSet = new Set(Object.keys(MARKS).map(Number));
+  const CX = window.RI_CODEX || {};
+  const codexLine = (c) => { const e = CX[c]; if (!e) return ''; const parts = []; if (e.f) parts.push(`${e.f.length} first seen`); if (e.d) parts.push(`${e.d.length} ${e.d.length === 1 ? 'death' : 'deaths'}`); if (e.m) parts.push(`${e.m.length} killer move${e.m.length > 1 ? 's' : ''}`); return `<br><small>Codex: ${parts.join(' · ')}</small>`; };
   const FILTERS = [['all', 'All'], ['beats', '★ Has beats'], ['marks', '◆ Key moments'], ['unread', 'Unread'], ...S.volumes.map((v) => ['v' + v.n, 'Vol. ' + roman(v.n)])];
   $('chips').innerHTML = FILTERS.map(([k, l]) => `<button class="lp-chip" type="button" data-f="${k}" aria-pressed="${k === 'all'}">${l}</button>`).join('');
   $('chips').addEventListener('click', (e) => {
@@ -326,7 +328,7 @@
     filter = b.dataset.f; document.querySelectorAll('.lp-chip').forEach((c) => c.setAttribute('aria-pressed', c === b)); drawGrid(); listResults();
   });
   const pct = Math.round((prog.count / TOTAL) * 1000) / 10;
-  $('stats').innerHTML = `<span><b>${TOTAL.toLocaleString()}</b>chapters</span><span><b>${S.arcs.length}</b>arcs</span><span><b>${beatSet.size}</b>with beats</span><span><b>${markSet.size}</b>key moments</span><span><b>${prog.count}</b>opened by you (${pct}%)</span>`;
+  $('stats').innerHTML = `<span><b>${TOTAL.toLocaleString()}</b>chapters</span><span><b>${S.arcs.length}</b>arcs</span><span><b>${beatSet.size}</b>with beats</span><span><b>${markSet.size}</b>key moments</span><span><b>${Object.keys(CX).length}</b>codex chapters</span><span><b>${prog.count}</b>opened by you (${pct}%)</span>`;
 
   function layout() {
     const w = grid.parentElement.clientWidth - 20;
@@ -377,7 +379,7 @@
     if (c !== hoverC) { hoverC = c; drawGrid(); }
     if (!c) { gtip.style.opacity = 0; return; }
     const r = grid.getBoundingClientRect(), wr = grid.parentElement.getBoundingClientRect();
-    gtip.innerHTML = `<b>Ch. ${c} · ${esc(arcOf(c).name)}</b>${esc(T[c - 1])}${beatSet.has(c) ? ' ★' : ''}${markSet.has(c) && !beatSet.has(c) ? `<br><i>◆ ${esc(MARKS[c])}</i>` : ''}`;
+    gtip.innerHTML = `<b>Ch. ${c} · ${esc(arcOf(c).name)}</b>${esc(T[c - 1])}${beatSet.has(c) ? ' ★' : ''}${markSet.has(c) && !beatSet.has(c) ? `<br><i>◆ ${esc(MARKS[c])}</i>` : ''}${codexLine(c)}`;
     gtip.style.left = Math.max(120, Math.min(wr.width - 120, e.clientX - wr.left)) + 'px';
     gtip.style.top = (e.clientY - wr.top) + 'px'; gtip.style.opacity = 1;
     void r;
