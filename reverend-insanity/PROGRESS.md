@@ -37,6 +37,8 @@ reverend-insanity/
   data/titles.js        window.RI_TITLES: 2,334 titles (generated, see tools/fetch_titles.py)
   data/story.js         window.RI_STORY: volumes, arcs, climb, rebirths, cast, beats (hand-written)
   data/codex.js         window.RI_CODEX: per-chapter facts from wiki infoboxes for 1,113 chapters: first appearances (2,732), deaths with killer (213), killer moves first named (172). Names only
+  data/notes.js         window.RI_NOTES: 240 chapter notes, my own-words rewrites of real events the wiki cites to that chapter (trivia, quotes and image captions skipped)
+  data/people.js        window.RI_PEOPLE (1,065 characters: name, Chinese name, affiliation, cultivation, region from wiki infoboxes) + RI_WHO (people linked to 1,484 chapters)
   data/marks.js         window.RI_MARKS: 2,295 key moments, chapter → one line, each anchored to the chapter whose title names it
   js/motifs.js          window.RI_MOTIFS: the etched SVG illustration library + keyword→motif picker + live eye/dragon animation
   js/fx.js              window.RI_FX: canvas particle "weather" (rain, snow, embers, stars, motes, petals, blood, bubbles, ash, leaves, lightning)
@@ -44,6 +46,8 @@ reverend-insanity/
   js/common.js          window.RI: lookups (volumeOf, arcOf, sceneOf, themeFor), reading progress in localStorage, custom cursor
   js/chapter.js         the viewer: render, beats, wipe transitions, scrubber, keyboard, swipe, hold-to-rewind, cinema mode, sound wiring
   js/landing.js         the landing: loader, hero canvas, volume scrubbing, climb chart, cast strips, atlas grid + search
+  tools/build_people.py rebuilds data/people.js from the wiki dump + titles/marks/beats/codex (name matching with clan/Venerable short forms)
+  tools/arc_cast_reference.py  the hand-curated principal cast per arc (also stored in story.js arcs[].cast)
   tools/build_codex.py  downloads the whole fandom wiki (≈4,300 pages, cached in git-ignored tools/wiki-dump.json) and rebuilds data/codex.js from infobox fields
   tools/fetch_titles.py regenerates data/titles.js and tools/wiki-summaries.json from the wiki API (uses curl)
   tools/shot.mjs        Playwright screenshots + console errors for any list of pages/scroll positions
@@ -60,7 +64,7 @@ Script order matters on both pages: `titles.js → story.js → marks.js → mot
 | Key | What | Notes |
 |---|---|---|
 | `volumes[6]` | `n, han, from, to, title, short, bg, ink, paper, accent, motif, fx, line, blurb` | Colours drive the whole theme. `han` = Chinese volume name, shown vertically in the viewer. Ranges use Webnovel numbering: 1–199, 200–405, 406–649, 650–1021, 1022–1966, 1967–2334 |
-| `arcs[51]` | `from, to, name, motif, fx, blurb` | Must be contiguous and cover 1–2334 (check with the snippet in §8). Arc boundaries were drawn from the chapter titles + the wiki's per-volume biography of Fang Yuan |
+| `arcs[51]` | `from, to, name, motif, fx, blurb, story, cast` | `story` = a full synopsis paragraph (shown in the dossier's Story so far tab); `cast` = 3–6 hand-curated principals (Who's here tab). Must be contiguous and cover 1–2334 (check with the snippet in §8). Arc boundaries were drawn from the chapter titles + the wiki's per-volume biography of Fang Yuan |
 | `climb[]` | `n, rank, label, gap?` | Fang Yuan's rank, only from chapters whose **titles** name a breakthrough. `gap: true` = dashed line, step not pinned to a chapter (rank five, rank eight). Rank eight is deliberately not marked: no title pins it |
 | `rebirths[]` | `n, label` | Spring Autumn Cicada rewinds: 1, 196, 399, 970. Shown as cicadas on the climb chart and the viewer's timeline |
 | `cast[]` | `name, match?, role` | Strips are computed at runtime from title mentions (regex on the name) |
@@ -95,6 +99,8 @@ Viewer (`/chapter/?n=N`):
 - **Experience** (or `C`) = cinema mode: plays beats and chapters by itself with a progress bar
 - **Sound** toggle: synthesized only, remembered; needs a click before audio can start
 - **per-beat shots** (session 2): `S.shots[n]` lists a motif per beat and `S.weather[n]` an optional weather per beat, for all 39 chapters with beats, so they play like short films: on each beat the old drawing blurs out and the new one engraves in, with a camera punch
+- **dossier** (session 7): under the beat card, tabs *Story so far* (volume, arc, position meter, arc synopsis with drop cap, arc chapter strip), *Who's here* (people linked to the chapter, then the arc's curated cast; red seal avatars with the Chinese initial, faction · rank), *Codex*. Every element uses `.rv` (staggered rise), replayed on tab switch; the chosen tab persists across chapters.
+- **beat sequence per chapter** (session 7): story so far → key moment → *In this chapter · from the codex* (a sentence built only from codex facts and linked people: deaths with killer, first appearances, killer moves; scene skull/swarm/regions/mask/figure accordingly) → *From the wiki* (when a note exists, also on hand-written chapters) → next.
 - **chapter sequences** (session 4): every chapter without hand-written beats plays 1–3 beats built from key moments: *Story so far · from ch. X* (latest key moment strictly before it in the same arc), *Key moment · this chapter* (if it has one), *Next · ch. Y*. Each beat is `{k, t, shot, fx?, about}`; the shot is the scene of the chapter the beat is about, and the opening beat (this chapter's key moment, else the first) always shows this chapter's own scene. Hand-written chapters use the same object shape. Kicker per beat lives in `#beat-k`.
 - **montage** (session 3, now only for single-beat chapters): chapters without hand-written shots alternate every 7 s (3.3 s in cinema mode) between the title's scene and their key moment's scene (`montageT` in chapter.js)
 - the art sits in `.cv-tilt` (3D tilt toward the pointer + a soft-light sheen that follows it) > `.cv-cam` (slow 11 s camera push); waking it fires an ink **shockwave** ring from the click, a camera punch, a bigger spark burst; cicada/formation wakes also briefly run time backwards (sepia ripple, particles reverse)
@@ -185,6 +191,7 @@ Deploy: commit and push to `main` of `EthanXu07/EthanXu07.github.io` (GitHub Pag
 
 ## 10. Session log
 
+- **2026-12-03 · session 7.** Depth pass: character index (1,065) with Chinese names/factions/ranks; per-chapter people links (1,484 chapters) + hand-curated casts for all 51 arcs; 51 full arc synopses; 240 wiki-sourced chapter notes in my own words; new codex-fact beat; tabbed dossier with consistent animations. Fixed leaked infobox markup in people fields. people.js v2, notes.js v1, story.js v7, chapter.js v10, ri.css v11.
 - **2026-12-03 · session 6.** Downloaded the whole fandom wiki (4,267 articles) via its API; extracted infobox facts into `data/codex.js` (1,113 chapters) and render them as codex chips; wrote the 803 remaining key moments for 1001–2334 (using titles plus wiki-recorded deaths), so all 2,334 chapters now play full sequences. Declined to scrape aggregator sites; kept the repo public (see 8b). marks.js v5, codex.js v1, chapter.js v8, landing.js v7, ri.css v10.
 - **2026-12-03 · session 5.** "Keep going till chapter 1000": every chapter 1–1000 now has its own line (39 hand-written + 961 key moments; +557 this session, all title-anchored), so each plays the full story-so-far / this chapter / next sequence. Tried to read the chapters themselves for richer beats: Webnovel (official) blocks automated access and the other sources are unauthorized aggregators, so that was not used. marks.js v4.
 - **2026-12-03 · session 4.** Consistency pass: rendered all 37 motifs × 6 palettes mid-draw and final; unified entrance (`inkSpread` reveal) so nothing pops in early; mountain mist clipped to the frame. Every chapter now plays a labelled key-moment sequence (story so far / this chapter / next) with a scene per beat; montage kept only for single-beat chapters. Assets: chapter.js v7, motifs.js v7, ri.css v9.

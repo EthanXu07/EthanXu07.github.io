@@ -9,6 +9,7 @@
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const SND = window.RI_SOUND;
+  const NOTES = window.RI_NOTES || {}, PEOPLE = window.RI_PEOPLE || [], WHO = window.RI_WHO || {};
   const ROOTS = [146.83, 174.61, 196, 220, 130.81, 164.81];   // D, F, G, A, C, E: one key per volume
   // 2334 → 二千三百三十四
   function hanNum(v) {
@@ -44,6 +45,7 @@
     const link = (c) => `<a href="${chapterUrl(c)}" data-n="${c}">ch. ${c}</a>`;
     if (data) {
       beats = data.beats.map((t, i) => ({ k: 'This chapter', t, shot: S.shots[n] ? S.shots[n][i] || S.shots[n][S.shots[n].length - 1] : sc.motif, fx: S.weather[n] && S.weather[n][i] }));
+      if (NOTES[n]) beats.push({ k: 'From the wiki · this chapter', t: NOTES[n], shot: beats[beats.length - 1].shot, wiki: 1 });
     } else {
       beats = [];
       // the latest key moment strictly before this chapter, inside the same arc
@@ -51,9 +53,12 @@
       const prevAt = pm && pm.at >= arc.from ? pm.at : 0, here = MARKS[n] ? n : 0;
       if (prevAt) beats.push({ k: `Story so far · from ${link(prevAt)}`, t: MARKS[prevAt], about: prevAt });
       if (here) beats.push({ k: 'Key moment · this chapter', t: MARKS[n], about: n });
+      const fl = factsLine(n);
+      if (fl) beats.push({ k: 'In this chapter · from the codex', t: fl.text, about: n, shotOverride: fl.shot });
+      if (NOTES[n]) beats.push({ k: 'From the wiki · this chapter', t: NOTES[n], about: n, wiki: 1 });
       if (mk.next) beats.push({ k: `Next · ${link(mk.next)}`, t: MARKS[mk.next], about: mk.next });
       const open = here ? beats.findIndex((b) => b.about === n) : 0;
-      beats.forEach((b, i) => { b.shot = i === open || b.about === n ? sc.motif : sceneOf(b.about).motif; });
+      beats.forEach((b, i) => { b.shot = b.shotOverride || (i === open || b.about === n ? sc.motif : sceneOf(b.about).motif); });
       if (!withBeat) withBeat = Math.max(0, open);
     }
     beat = Math.min(withBeat, Math.max(0, beats.length - 1));
@@ -81,13 +86,10 @@
             <p class="cv-beat${data ? '' : ' is-mark'}" id="beat-text"></p>
             <div class="cv-steps" id="steps">${beats.map((_, i) => `<button class="cv-step" type="button" data-b="${i}" aria-label="Beat ${i + 1} of ${beats.length}"></button>`).join('')}<span class="cv-hint" id="beat-hint"></span></div>
           </div>` : ''}
-        ${codexHtml(n)}
-        <div class="cv-arc">
-          <span class="cv-tag">Arc · ${esc(arc.name)} · ${pos} of ${arcLen}</span>
-          <p>${esc(arc.blurb)}</p>
-          ${arcBar ? `<div class="cv-arc-bar" aria-label="Chapters in this arc">${arcBar}</div>` : ''}
-          ${data ? '' : `<p class="cv-note">Scenes are drawn from the chapter titles; key moments come from the titles too. Only some chapters have hand-written beats.</p>`}
-        </div>
+        <section class="dx" id="dx" aria-label="About this chapter">
+          <div class="dx-tabs" role="tablist" id="dx-tabs">${dossierTabs(n)}</div>
+          <div class="dx-panel" id="dx-panel" role="tabpanel"></div>
+        </section>
         <div class="cv-links">
           <a class="ri-pill" href="${BOOK_URL}" target="_blank" rel="noopener" data-cursor="read">Read it on Webnovel ↗</a>
           <button class="ri-pill ghost" type="button" id="random" data-cursor="dice">Random chapter</button>
@@ -111,6 +113,7 @@
       montageT = setInterval(() => { if (!document.hidden && !holding) swapArt(pair[++k % 2]); }, cinema ? 3300 : 7000);
     }
     if (beats.length) showBeat(beat, false);
+    showTab(lastTab && $('dx-tabs').querySelector(`[data-t="${lastTab}"]`) ? lastTab : 'arc', false);
     updateDock();
     markSeen(n);
     drawRead();
@@ -122,12 +125,86 @@
     const e = (window.RI_CODEX || {})[c];
     if (!e) return '';
     let i = 0;
-    const chip = (cls, mark, label, sub) => `<li class="cx ${cls}" style="--i:${i++}"><b aria-hidden="true">${mark}</b>${esc(label)}${sub ? `<small>${esc(sub)}</small>` : ''}</li>`;
+    const chip = (cls, mark, label, sub) => `<li class="cx ${cls} rv" style="--i:${i++}"><b aria-hidden="true">${mark}</b>${esc(label)}${sub ? `<small>${esc(sub)}</small>` : ''}</li>`;
     let out = '';
     if (e.f) out += `<div class="cx-row"><span class="cx-k">First seen</span><ul>${e.f.map(([name, kind, mention]) => chip('cx-f', KIND[kind] ? KIND[kind][1] : '新', name, [KIND[kind] && KIND[kind][0], mention ? 'mentioned' : ''].filter(Boolean).join(' · '))).join('')}</ul></div>`;
     if (e.d) out += `<div class="cx-row"><span class="cx-k">Dies</span><ul>${e.d.map(([who, by]) => chip('cx-d', '死', who, by && !/^himself$/i.test(by) ? `by ${by}` : by ? 'by own hand' : '')).join('')}</ul></div>`;
     if (e.m) out += `<div class="cx-row"><span class="cx-k">Killer move</span><ul>${e.m.map(([mv]) => chip('cx-m', '招', mv, '')).join('')}</ul></div>`;
-    return `<section class="cx-box" aria-label="Codex for this chapter"><p class="cx-title">Codex <span>from the fandom wiki</span></p>${out}</section>`;
+    return out + `<p class="dx-src rv" style="--i:${i}">Facts from the Reverend Insanity fandom wiki’s infoboxes.</p>`;
+  }
+
+  // A factual sentence for the chapter from the codex and the linked characters (no invention: names and facts only)
+  const listJoin = (a) => a.length <= 1 ? (a[0] || '') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
+  function factsLine(c) {
+    const e = (window.RI_CODEX || {})[c] || {}, parts = [];
+    let shot = '';
+    const dead = new Set();
+    if (e.d && e.d.length) {
+      const byGroups = new Map();
+      e.d.forEach(([who, by]) => { dead.add(who); const k = /^himself$/i.test(by) ? 'self' : by || ''; byGroups.set(k, [...(byGroups.get(k) || []), who]); });
+      for (const [by, whos] of byGroups) parts.push(`${listJoin(whos)} ${whos.length > 1 ? 'die' : 'dies'}${by === 'self' ? ' by their own hand' : by ? ` at ${by}’s hand` : ''}.`);
+      shot = 'skull';
+    }
+    if (e.f && e.f.length) {
+      const named = e.f.filter((x) => !x[2]).map((x) => x[0]), mentioned = e.f.filter((x) => x[2]).map((x) => x[0]);
+      if (named.length) parts.push(`First seen here: ${listJoin(named.slice(0, 6))}${named.length > 6 ? ` and ${named.length - 6} more` : ''}.`);
+      if (mentioned.length) parts.push(`First mentioned: ${listJoin(mentioned.slice(0, 4))}.`);
+      if (!shot) shot = e.f.some((x) => x[1] === 'gu') ? 'swarm' : e.f.some((x) => x[1] === 'place') ? 'regions' : 'mask';
+    }
+    if (e.m && e.m.length) { parts.push(`Killer move named: ${listJoin(e.m.map((x) => x[0]).slice(0, 4))}.`); if (!shot) shot = 'blade'; }
+    const people = (WHO[c] || []).map((i) => PEOPLE[i] && PEOPLE[i][0]).filter((nm) => nm && !dead.has(nm) && !(e.f || []).some((x) => x[0] === nm));
+    if (people.length) { parts.push(`Also in the chapter: ${listJoin(people.slice(0, 5))}.`); if (!shot) shot = 'figure'; }
+    if (!parts.length || (parts.length === 1 && people.length === 1 && people[0] === 'Fang Yuan')) return null;
+    return { text: parts.join(' '), shot };
+  }
+
+  // ---------------------------------------------------------------- the dossier: story so far · who's here · codex
+  let lastTab = '';
+  const personIdx = new Map(PEOPLE.map((p, i) => [p[0], i]));
+  function seal(p) {
+    const zh = p[1] || '', init = zh ? zh[0] : p[0].split(/\s+/).map((w) => w[0]).join('').slice(0, 2);
+    return `<b class="pp-seal${zh ? '' : ' latin'}" aria-hidden="true">${esc(init)}</b>`;
+  }
+  function personChip(p, i, muted) {
+    const sub = [p[2], p[3]].filter(Boolean).join(' · ');
+    return `<li class="pp rv${muted ? ' muted' : ''}" style="--i:${i}" title="${esc([p[0], p[1], sub, p[4]].filter(Boolean).join(' · '))}">${seal(p)}<span><em>${esc(p[0])}${p[1] ? ` <i>${esc(p[1])}</i>` : ''}</em>${sub ? `<small>${esc(sub)}</small>` : ''}</span></li>`;
+  }
+  function whoHtml(c) {
+    const arc = arcOf(c);
+    const here = (WHO[c] || []).map((i) => PEOPLE[i]).filter(Boolean);
+    const hereSet = new Set(here.map((p) => p[0]));
+    const cast = (arc.cast || []).filter((nm) => !hereSet.has(nm)).map((nm) => PEOPLE[personIdx.get(nm)] || [nm, '', '', '', '']);
+    let i = 0, out = '';
+    if (here.length) out += `<p class="dx-k rv" style="--i:${i++}">Linked to this chapter</p><ul class="pp-list">${here.map((p) => personChip(p, i++, false)).join('')}</ul>`;
+    if (cast.length) out += `<p class="dx-k rv" style="--i:${i++}">${here.length ? 'Also central to' : 'Central to'} ${esc(arc.name)}</p><ul class="pp-list">${cast.map((p) => personChip(p, i++, true)).join('')}</ul>`;
+    return out + `<p class="dx-src rv" style="--i:${i}">Linked when named in the chapter’s title, key moment, codex or a wiki citation. Faction and rank from the wiki’s infoboxes, as of their latest entry.</p>`;
+  }
+  function arcHtml(c) {
+    const arc = arcOf(c), vol = volumeOf(c), arcLen = arc.to - arc.from + 1, pos = c - arc.from + 1, seen = progress().set;
+    let bar = '';
+    if (arcLen <= 140) for (let k = arc.from; k <= arc.to; k++) bar += `<a href="${chapterUrl(k)}" data-n="${k}" class="${seen[k] ? 'read' : ''}" ${k === c ? 'aria-current="page"' : ''} aria-label="Chapter ${k}" title="${k} · ${esc(T[k - 1])}${MARKS[k] ? ' — ' + esc(MARKS[k]) : ''}"></a>`;
+    const pct = Math.round((pos / arcLen) * 100);
+    return `<p class="dx-k rv" style="--i:0">Volume ${roman(vol.n)} · ${esc(vol.title)}</p>` +
+      `<h3 class="dx-h rv" style="--i:1">${esc(arc.name)} <small>chapters ${arc.from}–${arc.to} · this is ${pos} of ${arcLen}</small></h3>` +
+      `<div class="dx-meter rv" style="--i:2"><span style="width:${pct}%"></span></div>` +
+      `<p class="dx-story rv" style="--i:3">${esc(arc.story || arc.blurb)}</p>` +
+      (bar ? `<div class="cv-arc-bar rv" style="--i:4" aria-label="Chapters in this arc">${bar}</div>` : '') +
+      `<p class="dx-src rv" style="--i:5">Arc and chapter lines are my own retellings, built from the official chapter titles and the fandom wiki. Only some chapters have hand-written beats.</p>`;
+  }
+  function dossierTabs(c) {
+    const e = (window.RI_CODEX || {})[c];
+    const whoN = (WHO[c] || []).length;
+    const cxN = e ? (e.f || []).length + (e.d || []).length + (e.m || []).length : 0;
+    return `<button role="tab" type="button" data-t="arc">Story so far</button>` +
+      `<button role="tab" type="button" data-t="who">Who’s here${whoN ? ` <i>${whoN}</i>` : ''}</button>` +
+      (cxN ? `<button role="tab" type="button" data-t="cx">Codex <i>${cxN}</i></button>` : '');
+  }
+  function showTab(t, animate = true) {
+    const panel = $('dx-panel'); if (!panel) return;
+    lastTab = t;
+    $('dx-tabs').querySelectorAll('[data-t]').forEach((b) => b.setAttribute('aria-selected', b.dataset.t === t));
+    panel.innerHTML = t === 'who' ? whoHtml(n) : t === 'cx' ? codexHtml(n) : arcHtml(n);
+    panel.classList.remove('swap'); void panel.offsetWidth; if (animate) panel.classList.add('swap');
   }
 
   // ---------------------------------------------------------------- the art: swap the illustration with an ink draw-in
@@ -211,6 +288,8 @@
   stage.addEventListener('click', (e) => {
     const a = e.target.closest('a[data-n]');
     if (a && !e.metaKey && !e.ctrlKey) { e.preventDefault(); go(+a.dataset.n, { x: e.clientX, y: e.clientY }); return; }
+    const tab = e.target.closest('.dx-tabs [data-t]');
+    if (tab) { showTab(tab.dataset.t); return; }
     const step = e.target.closest('.cv-step');
     if (step) { showBeat(+step.dataset.b); return; }
     if (e.target.closest('#random')) { go(1 + Math.floor(Math.random() * TOTAL), { x: e.clientX, y: e.clientY }); return; }
