@@ -308,6 +308,10 @@ a.cv-tag:hover { background: var(--paper); }
 @keyframes camPush { from { translate: -1% 1%; scale: 1; } to { translate: 1% -1.5%; scale: 1.05; } }
 .cv-sheen { position: absolute; inset: 4%; border-radius: 50%; pointer-events: none; background: radial-gradient(circle at var(--sx, 50%) var(--sy, 40%), rgb(255 255 255 / .28), transparent 42%); mix-blend-mode: soft-light; }
 .ri-enter { animation: artIn .9s var(--ease) both; }
+/* one entrance for every part of a drawing: an ink-spread reveal from the centre, in step with the line drawing,
+   so plain shapes (moons, discs, characters) don't pop in ahead of the engraved ones */
+.ri-draw.ri-enter, .lp-vol.in .ri-draw, .cv-card-art .ri-draw, .lp-world-map .ri-draw { animation: artIn .9s var(--ease) both, inkSpread 1.5s cubic-bezier(.5, 0, .2, 1) both; }
+@keyframes inkSpread { from { clip-path: circle(4% at 50% 55%); } 70% { clip-path: circle(72% at 50% 52%); } to { clip-path: circle(150% at 50% 50%); } }
 .ri-leave { animation: artOut .5s cubic-bezier(.6, 0, .4, 1) forwards; pointer-events: none; }
 @keyframes artOut { to { opacity: 0; scale: 1.12; filter: blur(8px); } }
 .cv-shock { position: fixed; z-index: 75; width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 50%; border: 3px solid var(--ink); box-shadow: 0 0 0 6px var(--accent), inset 0 0 0 2px var(--paper); pointer-events: none; animation: shock 1s cubic-bezier(.1, .7, .2, 1) forwards; }

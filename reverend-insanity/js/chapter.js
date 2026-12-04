@@ -37,10 +37,25 @@
     document.title = `Ch. ${n} · ${title} · Reverend Insanity in motion`;
     num.textContent = n;
     han.textContent = vol.han || '';
-    // Hand-written beats first; otherwise the arc's latest key moment ("story so far"), clearly labelled with its chapter
+    // Every chapter plays a short sequence. Hand-written beats where they exist; otherwise the arc's story so far,
+    // this chapter's key moment, and the next key moment, each labelled with its chapter. Every beat carries a shot:
+    // the scene of the chapter it is about (the opening beat always shows this chapter's own scene).
     const mk = data ? null : markFor(n);
-    beats = data ? data.beats : (mk && mk.at ? [mk.text] : []);
-    const beatKicker = data ? 'This chapter' : mk && mk.at ? (mk.at === n ? 'Key moment · this chapter' : `Story so far · from <a href="${chapterUrl(mk.at)}" data-n="${mk.at}">ch. ${mk.at}</a>`) : '';
+    const link = (c) => `<a href="${chapterUrl(c)}" data-n="${c}">ch. ${c}</a>`;
+    if (data) {
+      beats = data.beats.map((t, i) => ({ k: 'This chapter', t, shot: S.shots[n] ? S.shots[n][i] || S.shots[n][S.shots[n].length - 1] : sc.motif, fx: S.weather[n] && S.weather[n][i] }));
+    } else {
+      beats = [];
+      // the latest key moment strictly before this chapter, inside the same arc
+      const pm = n > arc.from ? markFor(n - 1) : null;
+      const prevAt = pm && pm.at >= arc.from ? pm.at : 0, here = MARKS[n] ? n : 0;
+      if (prevAt) beats.push({ k: `Story so far · from ${link(prevAt)}`, t: MARKS[prevAt], about: prevAt });
+      if (here) beats.push({ k: 'Key moment · this chapter', t: MARKS[n], about: n });
+      if (mk.next) beats.push({ k: `Next · ${link(mk.next)}`, t: MARKS[mk.next], about: mk.next });
+      const open = here ? beats.findIndex((b) => b.about === n) : 0;
+      beats.forEach((b, i) => { b.shot = i === open || b.about === n ? sc.motif : sceneOf(b.about).motif; });
+      if (!withBeat) withBeat = Math.max(0, open);
+    }
     beat = Math.min(withBeat, Math.max(0, beats.length - 1));
 
     const words = title.split(/\s+/).map((w, i) => `<span class="w"><span style="--i:${i}">${esc(w)}</span></span>`).join(' ');
@@ -62,7 +77,7 @@
         <svg class="cv-brush" viewBox="0 0 300 24" preserveAspectRatio="none" aria-hidden="true"><path d="M4,15 C60,6 110,20 170,11 S260,8 296,13" pathLength="1"/></svg>
         ${beats.length ? `
           <div class="cv-beats" id="beats" data-cursor="next">
-            <p class="cv-beat-k">${beatKicker}</p>
+            <p class="cv-beat-k" id="beat-k"></p>
             <p class="cv-beat${data ? '' : ' is-mark'}" id="beat-text"></p>
             <div class="cv-steps" id="steps">${beats.map((_, i) => `<button class="cv-step" type="button" data-b="${i}" aria-label="Beat ${i + 1} of ${beats.length}"></button>`).join('')}<span class="cv-hint" id="beat-hint"></span></div>
           </div>` : ''}
@@ -70,7 +85,7 @@
           <span class="cv-tag">Arc · ${esc(arc.name)} · ${pos} of ${arcLen}</span>
           <p>${esc(arc.blurb)}</p>
           ${arcBar ? `<div class="cv-arc-bar" aria-label="Chapters in this arc">${arcBar}</div>` : ''}
-          ${data ? '' : `<p class="cv-note">${mk && mk.next ? `Next key moment: <a href="${chapterUrl(mk.next)}" data-n="${mk.next}">ch. ${mk.next}</a> · ` : ''}The scene is drawn from the title; only some chapters have hand-written beats.</p>`}
+          ${data ? '' : `<p class="cv-note">Scenes are drawn from the chapter titles; key moments come from the titles too. Only some chapters have hand-written beats.</p>`}
         </div>
         <div class="cv-links">
           <a class="ri-pill" href="${BOOK_URL}" target="_blank" rel="noopener" data-cursor="read">Read it on Webnovel ↗</a>
@@ -87,19 +102,13 @@
     const art = $('art');
     art.insertAdjacentHTML('beforeend', `<span class="cv-seal" aria-hidden="true">第${hanNum(n)}章</span>`);
     curMotif = '';
-    const shot0 = data && S.shots[n] ? S.shots[n][beat] : sc.motif;
-    swapArt(shot0, null, true);
-    // Montage: chapters without hand-written shots alternate between the title's scene and the key moment's scene
+    swapArt(beats.length ? beats[beat].shot : sc.motif, null, true);
+    // Montage only for chapters with a single beat: alternate between this chapter's scene and the beat's
     clearInterval(montageT);
-    if (!data && mk && mk.at) {
-      let m2 = window.RI_MOTIFS.pick(mk.text);
-      if (m2 === 'worm') m2 = arc.motif;
-      if (m2 !== sc.motif && !reduced) {
-        const pair = [sc.motif, m2]; let k = 0;
-        montageT = setInterval(() => { if (!document.hidden && !holding) swapArt(pair[++k % 2]); }, cinema ? 3300 : 7000);
-      }
+    if (beats.length === 1 && beats[0].about && sceneOf(beats[0].about).motif !== sc.motif && !reduced) {
+      const pair = [sc.motif, sceneOf(beats[0].about).motif]; let k = 0;
+      montageT = setInterval(() => { if (!document.hidden && !holding) swapArt(pair[++k % 2]); }, cinema ? 3300 : 7000);
     }
-    SND.mood(sc.fx, ROOTS[vol.n - 1]);
     if (beats.length) showBeat(beat, false);
     updateDock();
     markSeen(n);
@@ -129,7 +138,8 @@
     if (!beats.length) return;
     beat = Math.max(0, Math.min(beats.length - 1, i));
     const el = $('beat-text');
-    const text = beats[beat];
+    const text = beats[beat].t;
+    $('beat-k').innerHTML = beats[beat].k;
     let k = 0;
     el.innerHTML = reduced ? esc(text) : text.split(' ').map((w) => `<span class="wd">${[...w].map((c) => `<span class="ch" style="--i:${k++}">${esc(c)}</span>`).join('')}</span>`).join(' ');
     el.classList.remove('enter'); void el.offsetWidth; if (animate) { el.classList.add('enter'); SND.pluck(beat + (n % 3)); }
@@ -137,8 +147,7 @@
       b.toggleAttribute('aria-current', false); b.classList.toggle('done', k < beat);
       if (k === beat) b.setAttribute('aria-current', 'true');
     });
-    const shots = S.beats[n] && S.shots[n];
-    if (shots) swapArt(shots[beat] || shots[shots.length - 1], S.weather[n] && S.weather[n][beat]);
+    swapArt(beats[beat].shot, beats[beat].fx);
     $('beat-hint').textContent = beat < beats.length - 1 ? 'space · next beat' : (n < TOTAL ? 'space · next chapter' : 'the end, for now');
   }
 

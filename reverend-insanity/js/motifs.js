@@ -167,8 +167,8 @@
     });
     return glow(300, 110, 90) + `<circle cx="300" cy="110" r="34" fill="var(--paper)" stroke="var(--ink)" stroke-width="2.4"/>` +
       fade(etch(far, { box: [0, 96, 400, 304], angle: -30, gap: 5, shade: 'left' }), 240) +
-      `<g class="ri-drift">` + `<path d="M-40,210 q40,-18 80,0 q40,-18 80,0 q40,-18 80,0" fill="none" stroke="var(--paper)" stroke-width="8" stroke-linecap="round" opacity=".85"/>` +
-      `<path d="M200,236 q40,-18 80,0 q40,-18 80,0 q40,-18 80,0" fill="none" stroke="var(--paper)" stroke-width="6" stroke-linecap="round" opacity=".7"/></g>` +
+      fade(`<g class="ri-drift">` + `<path d="M-40,210 q40,-18 80,0 q40,-18 80,0 q40,-18 80,0" fill="none" stroke="var(--paper)" stroke-width="8" stroke-linecap="round" opacity=".85"/>` +
+      `<path d="M200,236 q40,-18 80,0 q40,-18 80,0 q40,-18 80,0" fill="none" stroke="var(--paper)" stroke-width="6" stroke-linecap="round" opacity=".7"/></g>`, 220) +
       fade(etch(near, { box: [0, 224, 400, 176], angle: 20, gap: 3.8, shade: 'right' }), 280) + houses;
   };
 
