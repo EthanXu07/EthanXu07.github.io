@@ -181,6 +181,30 @@ button { font: inherit; color: inherit; }
 .is-act .ri-bloom { animation: pulseBig .7s var(--ease); }
 .is-act .ri-node { animation-duration: .25s; }
 
+/* ink draw-in: add .ri-draw to an svg and it gets engraved onto the page, shape by shape */
+.ri-draw .ri-ink { stroke-dasharray: 1; stroke-dashoffset: 1; animation: inkDraw 1.1s cubic-bezier(.6, 0, .2, 1) forwards; animation-delay: calc(var(--i, 0) * 60ms); }
+.ri-draw .ri-burin { stroke-dasharray: 1; stroke-dashoffset: 1; animation: inkDraw 1.4s cubic-bezier(.3, 0, .2, 1) forwards; animation-delay: calc(var(--i, 0) * 60ms + .3s); }
+.ri-draw .ri-wash { opacity: 0; animation: wash .9s ease-out forwards; animation-delay: calc(var(--i, 0) * 60ms + .15s); }
+@keyframes inkDraw { to { stroke-dashoffset: 0; } }
+@keyframes wash { to { opacity: 1; } }
+
+.ri-float { animation: bob 5s ease-in-out infinite; }
+.ri-cloud-a { animation: cloud 9s ease-in-out infinite; } .ri-cloud-b { animation: cloud 11s ease-in-out infinite reverse; } .ri-cloud-c { animation: cloud 13s ease-in-out infinite; }
+@keyframes cloud { 50% { transform: translateX(18px); } }
+.ri-zap { opacity: 0; animation: zap 3.2s steps(1) infinite; animation-delay: var(--d, 0s); }
+@keyframes zap { 0%, 8%, 14% { opacity: 1; } 4%, 11%, 18%, 100% { opacity: 0; } }
+.ri-upflow { stroke-dasharray: 18 12; animation: upflow 1.1s linear infinite; animation-delay: calc(var(--d) * -1); }
+@keyframes upflow { to { stroke-dashoffset: 30; } }
+.ri-fish { animation: fishUp 4.4s linear infinite; animation-delay: var(--d, 0s); opacity: 0; }
+@keyframes fishUp { 0% { transform: translate(var(--x), 380px); opacity: 0; } 10% { opacity: 1; } 85% { opacity: 1; } 100% { transform: translate(var(--x), 50px) rotate(8deg); opacity: 0; } }
+.ri-spray circle { animation: spray 1.4s ease-out infinite; animation-delay: var(--d, 0s); }
+@keyframes spray { from { transform: translateY(0); opacity: 1; } to { transform: translateY(-26px); opacity: 0; } }
+.ri-wing { transform-box: fill-box; transform-origin: 50% 100%; animation: buzz .12s linear infinite alternate; }
+.ri-wing-2 { transform-origin: 50% 0%; }
+@keyframes buzz { to { transform: scaleY(.3); } }
+.is-act .ri-upflow { animation-duration: .35s; } .is-act .ri-fish { animation-duration: 1.4s; }
+.is-act .ri-zap { animation-duration: .6s; } .is-act .ri-float { animation: pulseBig .8s var(--ease); }
+
 /* activation (click / tap on the scene) */
 .is-act .ri-spin, .is-act .ri-spin-rev { animation-duration: 1.2s; animation-direction: reverse; }
 .is-act .ri-flap-l, .is-act .ri-flap-r, .is-act .ri-flap-up, .is-act .ri-flap-dn { animation-duration: .18s; }
@@ -223,6 +247,7 @@ button { font: inherit; color: inherit; }
 
 @media (prefers-reduced-motion: reduce) {
   .ri-motif *, .ri-grain { animation-duration: 0s !important; animation-iteration-count: 1 !important; }
+  .ri-draw .ri-ink, .ri-draw .ri-burin { stroke-dashoffset: 0; animation: none; } .ri-draw .ri-wash { opacity: 1; animation: none; }
   .ri-cline { stroke-dashoffset: 0; }
 }
 
@@ -264,9 +289,21 @@ a.cv-tag:hover { background: var(--paper); }
 .cv-arc-bar a[aria-current="page"] { background: var(--ink); opacity: 1; }
 .cv-links { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1.6rem; }
 .cv-art { position: relative; min-width: 0; aspect-ratio: 1; max-height: 72svh; justify-self: center; width: min(100%, 72svh); }
-.cv-art .ri-motif { width: 100%; height: 100%; animation: artIn 1.1s var(--ease); filter: drop-shadow(8px 8px 0 rgb(0 0 0 / .18)); }
+.cv-art .ri-motif { width: 100%; height: 100%; filter: drop-shadow(8px 8px 0 rgb(0 0 0 / .18)); }
+.cv-tilt { position: absolute; inset: 0; transform: perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .35s cubic-bezier(.2, .8, .2, 1); }
+.cv-cam { position: absolute; inset: 0; animation: camPush 11s ease-in-out infinite alternate; }
+.cv-cam .ri-motif { position: absolute; inset: 0; }
+@keyframes camPush { from { translate: -1% 1%; scale: 1; } to { translate: 1% -1.5%; scale: 1.05; } }
+.cv-sheen { position: absolute; inset: 4%; border-radius: 50%; pointer-events: none; background: radial-gradient(circle at var(--sx, 50%) var(--sy, 40%), rgb(255 255 255 / .28), transparent 42%); mix-blend-mode: soft-light; }
+.ri-enter { animation: artIn .9s var(--ease) both; }
+.ri-leave { animation: artOut .5s cubic-bezier(.6, 0, .4, 1) forwards; pointer-events: none; }
+@keyframes artOut { to { opacity: 0; scale: 1.12; filter: blur(8px); } }
+.cv-shock { position: fixed; z-index: 75; width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 50%; border: 3px solid var(--ink); box-shadow: 0 0 0 6px var(--accent), inset 0 0 0 2px var(--paper); pointer-events: none; animation: shock 1s cubic-bezier(.1, .7, .2, 1) forwards; }
+@keyframes shock { to { transform: scale(60); opacity: 0; border-width: .5px; box-shadow: 0 0 0 .3px var(--accent); } }
+.is-ripple .cv-stage { animation: ripple .7s ease-in-out; }
+@keyframes ripple { 30% { filter: sepia(.7) hue-rotate(-12deg) blur(1px); transform: scale(.995); } }
 .cv-art button { position: absolute; inset: 0; background: none; border: 0; padding: 0; border-radius: 50%; cursor: pointer; }
-@keyframes artIn { from { opacity: 0; transform: scale(.86) rotate(-4deg); } }
+@keyframes artIn { from { opacity: 0; scale: .9; } }
 .cv-art-label { position: absolute; left: 50%; bottom: -1.4rem; transform: translateX(-50%); font: 700 .62rem/1 var(--ui); letter-spacing: .2em; text-transform: uppercase; opacity: .65; white-space: nowrap; }
 
 /* timeline scrubber */
@@ -466,3 +503,7 @@ a.cv-tag:hover { background: var(--paper); }
 .cv-beat.is-mark { font-family: var(--display); font-style: italic; font-weight: 600; font-size: clamp(1.2rem, 2.1vw, 1.6rem); }
 .cv-note { opacity: .78; font-size: .86rem; margin-top: .7rem !important; }
 .cv-note a { font-weight: 700; }
+
+/* landing: volume art stays un-inked until its panel scrolls in, then engraves itself */
+.lp-vol:not(.in) .ri-ink, .lp-vol:not(.in) .ri-burin { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.lp-vol:not(.in) .ri-wash { opacity: 0; }

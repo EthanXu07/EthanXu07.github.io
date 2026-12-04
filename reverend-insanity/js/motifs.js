@@ -7,6 +7,7 @@
 
 (function () {
   let uidN = 0;
+  let etchN = 0;   // stagger index for the ink draw-in, reset per drawing
   const uid = (p) => `${p}${(++uidN).toString(36)}`;
   const r2 = (n) => Math.round(n * 10) / 10;
 
@@ -34,14 +35,15 @@
     let lines = '';
     for (let u = -R; u <= R; u += gap) {
       const t = (u + R) / (2 * R);
-      lines += `<line x1="${r2(cx + u)}" y1="${r2(cy - R)}" x2="${r2(cx + u)}" y2="${r2(cy + R)}" stroke-width="${r2(shade(t))}"/>`;
+      lines += `<line x1="${r2(cx + u)}" y1="${r2(cy - R)}" x2="${r2(cx + u)}" y2="${r2(cy + R)}" stroke-width="${r2(shade(t))}" pathLength="1"/>`;
     }
     const fill = o.fill || 'var(--paper)';
     const cls = o.cls ? ` class="${o.cls}"` : '';
-    return `<g${cls}><clipPath id="${id}"><path d="${d}"/></clipPath>` +
-      `<path d="${d}" fill="${fill}"${o.fillOpacity ? ` fill-opacity="${o.fillOpacity}"` : ''}/>` +
-      `<g clip-path="url(#${id})" stroke="var(--ink)" stroke-linecap="round" opacity="${o.lineOpacity || 1}"><g transform="rotate(${angle} ${r2(cx)} ${r2(cy)})">${lines}</g></g>` +
-      `<path d="${d}" fill="none" stroke="var(--ink)" stroke-width="${o.stroke || 2.6}" stroke-linejoin="round"/></g>`;
+    const k = etchN++;
+    return `<g${cls} style="--i:${k}"><clipPath id="${id}"><path d="${d}"/></clipPath>` +
+      `<path class="ri-wash" d="${d}" fill="${fill}"${o.fillOpacity ? ` fill-opacity="${o.fillOpacity}"` : ''}/>` +
+      `<g clip-path="url(#${id})" stroke="var(--ink)" stroke-linecap="round" opacity="${o.lineOpacity || 1}"><g class="ri-burin" transform="rotate(${angle} ${r2(cx)} ${r2(cy)})">${lines}</g></g>` +
+      `<path class="ri-ink" pathLength="1" d="${d}" fill="none" stroke="var(--ink)" stroke-width="${o.stroke || 2.6}" stroke-linejoin="round"/></g>`;
   }
 
   const circ = (cx, cy, r) => `M${cx - r},${cy}a${r},${r} 0 1,0 ${2 * r},0a${r},${r} 0 1,0 ${-2 * r},0Z`;
@@ -57,7 +59,7 @@
   // Soft edges for ground layers (waves, plains, water) so they fade out instead of ending in a box
   function fade(inner, cy = 300) {
     const id = uid('f'), gid = uid('fg');
-    return `<mask id="${id}" maskUnits="userSpaceOnUse" x="-100" y="0" width="600" height="420"><radialGradient id="${gid}" cx="200" cy="${cy}" r="230" gradientUnits="userSpaceOnUse" gradientTransform="translate(0 ${cy}) scale(1 .62) translate(0 ${-cy})"><stop offset=".55" stop-color="#fff"/><stop offset="1" stop-color="#000"/></radialGradient>` +
+    return `<mask id="${id}" maskUnits="userSpaceOnUse" x="-100" y="0" width="600" height="420"><radialGradient id="${gid}" cx="200" cy="${cy}" r="215" gradientUnits="userSpaceOnUse" gradientTransform="translate(0 ${cy}) scale(1 .62) translate(0 ${-cy})"><stop offset=".42" stop-color="#fff"/><stop offset=".92" stop-color="#000"/></radialGradient>` +
       `<rect x="-100" y="0" width="600" height="420" fill="url(#${gid})"/></mask><g mask="url(#${id})">${inner}</g>`;
   }
 
@@ -564,6 +566,63 @@
       etch(trunk, { box: [96, 166, 190, 234], angle: 0, gap: 3, shade: 'right' }) + blossoms.slice(13).join('');
   };
 
+  // ---------------------------------------------------------------- Heavenly Court: a palace floating on drifting clouds
+  M.heaven = () => {
+    const cloud = (cx, cy, w, cls) => {
+      const h = w * 0.32;
+      const d = `M${cx - w / 2},${cy} C${cx - w / 2},${cy - h} ${cx - w / 4},${cy - h * 1.3} ${cx - w / 8},${cy - h * 0.7} C${cx - w / 16},${cy - h * 1.7} ${cx + w / 4},${cy - h * 1.6} ${cx + w / 5},${cy - h * 0.6} C${cx + w / 3},${cy - h * 1.2} ${cx + w / 2},${cy - h * 0.6} ${cx + w / 2},${cy} Z`;
+      return `<g class="${cls}">` + etch(d, { box: [cx - w / 2, cy - h * 1.7, w, h * 1.7], angle: 90, gap: 3.4, shade: 'bottom', stroke: 2.2 }) + '</g>';
+    };
+    let pillars = '', pillars2 = '';
+    for (let x = 122; x <= 278; x += 26) pillars += etch(`M${x - 5},212 L${x + 5},212 L${x + 5},250 L${x - 5},250 Z`, { box: [x - 5, 212, 10, 38], gap: 2.4, shade: 'round', stroke: 1.6 });
+    for (let x = 152; x <= 248; x += 24) pillars2 += etch(`M${x - 4},160 L${x + 4},160 L${x + 4},182 L${x - 4},182 Z`, { box: [x - 4, 160, 8, 22], gap: 2.2, shade: 'round', stroke: 1.4 });
+    let stairs = '';
+    for (let i = 0; i < 9; i++) { const y = 268 + i * 9, w = 34 + i * 9; stairs += `<path d="M${200 - w},${y} L${200 + w},${y}" stroke="var(--ink)" stroke-width="2"/>`; }
+    const bolt = (x, y, s, d) => `<path class="ri-zap" style="--d:${d}s" d="M${x},${y} l${-8 * s},${22 * s} l${8 * s},0 l${-6 * s},${22 * s} l${16 * s},${-28 * s} l${-8 * s},0 l${6 * s},${-16 * s} Z" fill="var(--accent)" stroke="var(--ink)" stroke-width="1.6"/>`;
+    return `<g class="ri-spin-slow" style="transform-origin:200px 170px"><circle cx="200" cy="170" r="150" fill="none" stroke="var(--ink)" stroke-width="1.2" stroke-dasharray="1 7"/></g>` + glow(200, 160, 170) +
+      bolt(70, 80, 1.2, 0) + bolt(330, 96, 1, 1.3) +
+      `<g class="ri-float">` + stairs +
+      etch('M104,250 L296,250 L308,268 L92,268 Z', { box: [92, 250, 216, 18], angle: 90, gap: 2.6, shade: 'bottom', stroke: 2.2 }) + pillars +
+      etch('M78,206 C100,206 116,198 126,182 L274,182 C284,198 300,206 322,206 L304,214 L96,214 Z', { box: [78, 182, 244, 32], angle: 90, gap: 3, shade: 'bottom', fill: 'var(--accent)' }) + pillars2 +
+      etch('M116,156 C130,156 144,148 150,136 L250,136 C256,148 270,156 284,156 L270,162 L130,162 Z', { box: [116, 136, 168, 26], angle: 90, gap: 3, shade: 'bottom', fill: 'var(--accent)' }) +
+      `<path d="M196,136 L200,96 L204,136 Z" fill="var(--ink)"/><circle class="ri-pulse-fast" cx="200" cy="92" r="7" fill="var(--accent)" stroke="var(--ink)" stroke-width="2"/>` +
+      `<rect x="186" y="222" width="28" height="28" fill="var(--ink)"/><text x="200" y="242" text-anchor="middle" font-family="serif" font-size="18" fill="var(--paper)">天</text></g>` +
+      cloud(90, 300, 150, 'ri-cloud-a') + cloud(300, 316, 170, 'ri-cloud-b') + cloud(200, 352, 220, 'ri-cloud-c');
+  };
+
+  // ---------------------------------------------------------------- Reverse Flow River: a waterfall running upward, fish climbing it
+  M.reverse = () => {
+    const cliffL = 'M0,400 L0,150 L40,120 L70,160 L120,140 L150,200 L160,400 Z';
+    const cliffR = 'M400,400 L400,170 L360,130 L330,170 L284,150 L250,210 L240,400 Z';
+    const column = 'M160,400 C166,300 170,180 176,40 L224,40 C230,180 234,300 240,400 Z';
+    let flow = '', fish = '';
+    for (let i = 0; i < 7; i++) {
+      const x = 168 + i * 11;
+      flow += `<path class="ri-upflow" style="--d:${(i * 0.37) % 1.2}s" d="M${x},400 C${x + 6},300 ${x - 6},180 ${x + 3},40" fill="none" stroke="var(--ink)" stroke-width="${1 + (i % 3) * 0.6}" stroke-linecap="round"/>`;
+    }
+    for (let i = 0; i < 4; i++) {
+      fish += `<g class="ri-fish" style="--d:${i * 1.1}s;--x:${178 + (i % 2) * 30}px"><path d="M0,-12 C7,-6 7,6 0,12 C-7,6 -7,-6 0,-12 Z M0,12 L-6,20 L6,20 Z" fill="var(--accent)" stroke="var(--ink)" stroke-width="1.6"/></g>`;
+    }
+    return glow(200, 60, 120) + `<circle cx="200" cy="44" r="30" fill="var(--paper)" stroke="var(--ink)" stroke-width="2.4"/>` +
+      fade(etch(cliffL, { box: [0, 120, 160, 280], angle: -30, gap: 3.8, shade: 'left' }) + etch(cliffR, { box: [240, 130, 160, 270], angle: 30, gap: 3.8, shade: 'right' }), 230) +
+      etch(column, { box: [160, 40, 80, 360], angle: 0, gap: 7, shade: 'light', fillOpacity: 0.9 }) + flow + fish +
+      `<g class="ri-spray">${[0, 1, 2, 3, 4, 5].map((i) => `<circle cx="${176 + i * 9}" cy="40" r="${2 + (i % 3)}" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.2" style="--d:${i * 0.2}s"/>`).join('')}</g>`;
+  };
+
+  // ---------------------------------------------------------------- A swarm of Gu orbiting an essence core (JS flies them: [data-swarm])
+  M.swarm = () => {
+    let bugs = '';
+    for (let i = 0; i < 9; i++) {
+      bugs += `<g class="ri-bug" data-i="${i}"><ellipse class="ri-wing" cx="-2" cy="-7" rx="8" ry="4" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.2" opacity=".85"/><ellipse class="ri-wing ri-wing-2" cx="-2" cy="7" rx="8" ry="4" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.2" opacity=".85"/>` +
+        `<ellipse cx="0" cy="0" rx="11" ry="5" fill="var(--accent)" stroke="var(--ink)" stroke-width="1.6"/><circle cx="9" cy="0" r="2" fill="var(--ink)"/></g>`;
+    }
+    return glow(200, 200, 190, 'ri-pulse') +
+      [[150, 0.42, 20], [120, 0.5, -40], [170, 0.32, 70]].map(([r, k, a]) => `<ellipse cx="200" cy="200" rx="${r}" ry="${r * k}" transform="rotate(${a} 200 200)" fill="none" stroke="var(--ink)" stroke-width="1" stroke-dasharray="2 6"/>`).join('') +
+      etch(circ(200, 200, 44), { box: [156, 156, 88, 88], angle: 60, gap: 3.2, shade: 'right', fill: 'var(--accent)' }) +
+      `<text x="200" y="214" text-anchor="middle" font-family="serif" font-size="38" font-weight="700" fill="var(--ink)">蛊</text>` +
+      `<g data-swarm="1">${bugs}</g>`;
+  };
+
   // Keyword → motif for chapters without a hand-picked scene. First match wins, so order matters.
   const KEYWORDS = [
     ['cicada', /spring autumn|cicada|rebirth|rebirths|time path|river of time|regret/i],
@@ -576,6 +635,7 @@
     ['toad', /toad|frog|rock/i],
     ['dragon', /dragon|snake|python|crocodile|serpent|centipede/i],
     ['raft', /raft|boat|ship|warship/i],
+    ['reverse', /reverse flow|upstream|waterfall/i],
     ['river', /river|sea|water|fish|shark|ocean|tide|lake|wave/i],
     ['lightning', /lightning|thunder|storm|tribulation|calamity|explosion|boom/i],
     ['skull', /bone|skull|death|dead|die|dies|died|corpse|zombie|grave|kill|killing|slaughter|murder|demise/i],
@@ -583,6 +643,7 @@
     ['formation', /formation|array|seal|convention/i],
     ['tree', /tree|forest|wood|bamboo|vine|grass|fruit|seed|garden|revival|life/i],
     ['sun', /sun|yang|giant sun|desert|plain/i],
+    ['heaven', /heavenly court|palace|emperor|court\b/i],
     ['stars', /star|dream|constellation|sky|heaven|venerable/i],
     ['fire', /fire|flame|burn|blazing|refin|furnace/i],
     ['blood', /blood|crimson|red/i],
@@ -597,6 +658,7 @@
     ['hand', /hand|gift|borrow|lend|take|grasp|palm|help|save|deal/i],
     ['mountain', /mountain|village|peak|valley|clan|city/i],
     ['throne', /\brank\b|advanc|breakthrough|\bstage\b|immortal ascension|venerable|sovereign/i],
+    ['swarm', /immortal gu|\bgu\b|insect|swarm|\bants?\b|worm/i],
     ['figure', /fang yuan|human|person|self|\bman\b|people|alone|lonel|ambition|road|walk/i],
   ];
   M.snow = () => M.mountain();   // snow scenes reuse the mountain; the canvas adds the snow
@@ -609,6 +671,7 @@
   // Build a complete <svg>. motif: name; seed: chapter number (changes star layouts etc.)
   function svg(motif, seed = 1, extraClass = '') {
     const draw = M[motif] || M.worm;
+    etchN = 0;
     return `<svg class="ri-motif ri-m-${motif} ${extraClass}" viewBox="0 0 400 400" role="img" aria-label="${motif} illustration" xmlns="http://www.w3.org/2000/svg">${draw(seed)}</svg>`;
   }
 
@@ -627,6 +690,20 @@
           const dx = (mx - (b.left + b.width / 2)) * sx, dy = (my - (b.top + b.height / 2)) * sx;
           const d = Math.hypot(dx, dy) || 1, k = Math.min(1, d / 300);
           iris.setAttribute('transform', `translate(${r2(200 + (dx / d) * 70 * k)} ${r2(200 + (dy / d) * 34 * k)})`);
+        }
+        const swarm = s.querySelector('[data-swarm]');
+        if (swarm) {
+          const fast = s.classList.contains('is-act') ? 3 : 1;
+          swarm.querySelectorAll('.ri-bug').forEach((b) => {
+            const i = +b.dataset.i, orbit = [[150, 0.42, 20], [120, 0.5, -40], [170, 0.32, 70]][i % 3];
+            const sp = (0.00045 + (i % 3) * 0.00012) * (i % 2 ? 1 : -1) * fast;
+            const th = t * sp + i * 2.1, wob = Math.sin(t * 0.003 + i) * 6;
+            const ex = Math.cos(th) * (orbit[0] + wob), ey = Math.sin(th) * (orbit[0] * orbit[1] + wob), a = (orbit[2] * Math.PI) / 180;
+            const x = 200 + ex * Math.cos(a) - ey * Math.sin(a), y = 200 + ex * Math.sin(a) + ey * Math.cos(a);
+            const px = b._x ?? x, py = b._y ?? y; b._x = x; b._y = y;
+            const head = Math.atan2(y - py, x - px) * 57.3;
+            b.setAttribute('transform', `translate(${r2(x)} ${r2(y)}) rotate(${r2(isNaN(head) ? 0 : head)}) scale(1.5)`);
+          });
         }
         const dragon = s.querySelector('[data-dragon]');
         if (dragon) {

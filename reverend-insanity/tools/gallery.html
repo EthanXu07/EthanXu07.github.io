@@ -25,7 +25,7 @@
       const v = vols[i % vols.length];
       return `<figure style="--bg:${v.bg};--ink:${v.ink};--paper:${v.paper};--accent:${v.accent}">${window.RI_MOTIFS.svg(m, i + 1)}<figcaption>${m}</figcaption></figure>`;
     }).join('');
-    document.addEventListener('click', (e) => { const s = e.target.closest('figure')?.querySelector('svg'); if (s) { s.classList.remove('is-act'); void s.getBoundingClientRect(); s.classList.add('is-act'); setTimeout(() => s.classList.remove('is-act'), 1400); } });
+    document.addEventListener('click', (e) => { const s = e.target.closest('figure')?.querySelector('svg'); if (s) { s.classList.remove('is-act', 'ri-draw'); void s.getBoundingClientRect(); s.classList.add('is-act', 'ri-draw'); setTimeout(() => s.classList.remove('is-act'), 1400); } });
     window.RI_MOTIFS.animate(document.body);
   </script>
 </body>

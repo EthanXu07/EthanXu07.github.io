@@ -77,24 +77,41 @@
         </div>
       </div>
       <div class="cv-art" id="art">
-        ${window.RI_MOTIFS.svg(sc.motif, n)}
+        <div class="cv-tilt" id="tilt"><div class="cv-cam" id="cam"></div><div class="cv-sheen" aria-hidden="true"></div></div>
         <button type="button" id="wake" aria-label="Wake the illustration" data-cursor="wake"></button>
-        <span class="cv-art-label">${esc(sc.motif)} · click to wake</span>
+        <span class="cv-art-label" id="art-label"></span>
       </div>`;
 
     // a red seal with the chapter number in Chinese numerals, and a small seeded tilt so no two scenes sit the same way
     const art = $('art');
     art.insertAdjacentHTML('beforeend', `<span class="cv-seal" aria-hidden="true">第${hanNum(n)}章</span>`);
-    const tilt = ((n * 7919) % 9) - 4, sc2 = 0.96 + ((n * 104729) % 8) / 100;
-    art.querySelector('.ri-motif').style.transform = `rotate(${tilt}deg) scale(${sc2})`;
+    curMotif = '';
+    const shot0 = data && S.shots[n] ? S.shots[n][beat] : sc.motif;
+    swapArt(shot0, null, true);
     SND.mood(sc.fx, ROOTS[vol.n - 1]);
-
-    if (stopMotif) stopMotif();
-    stopMotif = window.RI_MOTIFS.animate(stage);
     if (beats.length) showBeat(beat, false);
     updateDock();
     markSeen(n);
     drawRead();
+  }
+
+  // ---------------------------------------------------------------- the art: swap the illustration with an ink draw-in
+  let curMotif = '';
+  function swapArt(motif, weather, first = false) {
+    const cam = $('cam');
+    if (!cam) return;
+    if (weather) fx.set(weather);
+    if (motif === curMotif) return;
+    curMotif = motif;
+    cam.querySelectorAll('.ri-motif').forEach((old) => { old.classList.add('ri-leave'); setTimeout(() => old.remove(), 520); });
+    cam.insertAdjacentHTML('beforeend', window.RI_MOTIFS.svg(motif, n, reduced ? '' : 'ri-draw ri-enter'));
+    const svg = cam.lastElementChild;
+    const tilt = ((n * 7919 + motif.length * 31) % 9) - 4, sc2 = 0.96 + ((n * 104729) % 8) / 100;
+    svg.style.transform = `rotate(${tilt}deg) scale(${sc2})`;
+    $('art-label').textContent = `${motif} · click to wake`;
+    if (!first && !reduced) cam.animate([{ transform: 'scale(1.06)' }, { transform: 'scale(1)' }], { duration: 900, easing: 'cubic-bezier(.2,.8,.2,1)' });
+    if (stopMotif) stopMotif();
+    stopMotif = window.RI_MOTIFS.animate(stage);
   }
 
   function showBeat(i, animate = true) {
@@ -109,6 +126,8 @@
       b.toggleAttribute('aria-current', false); b.classList.toggle('done', k < beat);
       if (k === beat) b.setAttribute('aria-current', 'true');
     });
+    const shots = S.beats[n] && S.shots[n];
+    if (shots) swapArt(shots[beat] || shots[shots.length - 1], S.weather[n] && S.weather[n][beat]);
     $('beat-hint').textContent = beat < beats.length - 1 ? 'space · next beat' : (n < TOTAL ? 'space · next chapter' : 'the end, for now');
   }
 
@@ -158,18 +177,43 @@
   });
 
   function wake(x, y) {
-    const svg = stage.querySelector('.ri-motif');
+    const svg = $('cam') && $('cam').lastElementChild;
     if (!svg) return;
     svg.classList.remove('is-act'); void svg.getBoundingClientRect(); svg.classList.add('is-act');
     clearTimeout(wake.t); wake.t = setTimeout(() => svg.classList.remove('is-act'), 1400);
-    fx.burst(x, y, 44);
+    fx.burst(x, y, 60);
     SND.gong();
-    const m = sceneOf(n).motif;
+    const m = curMotif || sceneOf(n).motif;
+    if (!reduced) {
+      // an ink shockwave from the click, and the camera punches in
+      const ring = document.createElement('div'); ring.className = 'cv-shock';
+      ring.style.left = x + 'px'; ring.style.top = y + 'px';
+      document.body.append(ring); setTimeout(() => ring.remove(), 1100);
+      $('cam').animate([{ transform: 'scale(1)' }, { transform: 'scale(1.1) rotate(-1.5deg)' }, { transform: 'scale(1)' }], { duration: 700, easing: 'cubic-bezier(.2,.8,.2,1)' });
+      if (m === 'cicada' || m === 'formation') { fx.rewind(true); document.body.classList.add('is-ripple'); setTimeout(() => { fx.rewind(false); document.body.classList.remove('is-ripple'); }, 700); }
+    }
     if (m === 'lightning' || m === 'blade') fx.strike();
     if (!reduced && (m === 'wolf' || m === 'lightning' || m === 'blade' || m === 'skull')) {
       document.body.animate([{ transform: 'translate(0,0)' }, { transform: 'translate(-6px,3px)' }, { transform: 'translate(5px,-4px)' }, { transform: 'translate(0,0)' }], { duration: 320 });
     }
   }
+
+  // ---------------------------------------------------------------- 3D tilt: the art leans toward the pointer, a sheen follows it
+  let tiltRaf = 0, tx = 0, ty = 0;
+  addEventListener('pointermove', (e) => {
+    if (reduced || !matchMedia('(hover: hover)').matches) return;
+    tx = e.clientX; ty = e.clientY;
+    if (tiltRaf) return;
+    tiltRaf = requestAnimationFrame(() => {
+      tiltRaf = 0;
+      const t = $('tilt'); if (!t) return;
+      const r = t.getBoundingClientRect();
+      const dx = Math.max(-1, Math.min(1, (tx - (r.left + r.width / 2)) / (r.width * 0.9)));
+      const dy = Math.max(-1, Math.min(1, (ty - (r.top + r.height / 2)) / (r.height * 0.9)));
+      t.style.setProperty('--ry', (dx * 12).toFixed(2) + 'deg'); t.style.setProperty('--rx', (-dy * 10).toFixed(2) + 'deg');
+      t.style.setProperty('--sx', (50 + dx * 35).toFixed(1) + '%'); t.style.setProperty('--sy', (45 + dy * 35).toFixed(1) + '%');
+    });
+  }, { passive: true });
 
   // ---------------------------------------------------------------- dock: prev/next + scrubber
   const track = $('track'), thumb = $('thumb'), tip = $('tip'), bands = $('bands');

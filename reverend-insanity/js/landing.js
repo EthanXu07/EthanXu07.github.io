@@ -161,6 +161,7 @@
     const cp = seg(p, 0.3, 0.42) * (1 - seg(p, 0.5, 0.58));
     cic.style.opacity = cp; cic.style.transform = `translate(-50%, -50%) scale(${0.7 + seg(p, 0.3, 0.5) * 0.5 + seg(p, 0.5, 0.58) * 1.6}) rotate(${seg(p, 0.42, 0.58) * -40}deg)`;
     cic.querySelector('svg').classList.toggle('is-act', p > 0.44 && p < 0.56);
+    if (cp > 0.02) cic.querySelector('svg').classList.add('ri-draw');
     const yp = seg(p, 0.52, 0.74), yv = yp * (1 - seg(p, 0.74, 0.79));
     years.style.opacity = yv; years.firstChild.nodeValue = Math.round(ease(yp) * 500);
     years.style.transform = `translate(-50%, -50%) scale(${0.9 + yp * 0.2})`;
@@ -207,7 +208,7 @@
     for (const sec of vols) {
       const r = sec.getBoundingClientRect();
       if (r.top < vh * 0.55 && r.bottom > vh * 0.45) { theme = 'v' + sec.dataset.vol; active = sec.id; }
-      if (r.top < vh * 0.6 && r.bottom > vh * 0.3) sec.classList.add('in');
+      if (r.top < vh * 0.6 && r.bottom > vh * 0.3 && !sec.classList.contains('in')) { sec.classList.add('in'); sec.querySelector('.ri-motif')?.classList.add('ri-draw'); }
       if (r.bottom > 0 && r.top < vh) scrubVolume(sec, -r.top / (r.height - vh));
     }
     for (const id of ['climb', 'cast', 'atlas']) if ($(id).getBoundingClientRect().top < vh * 0.55) { theme = 'atlas'; active = id; }
