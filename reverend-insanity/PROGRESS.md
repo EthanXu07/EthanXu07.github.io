@@ -194,7 +194,7 @@ Session 8 searched for more chapter-level sources and checked each one's terms b
 - **Baidu Baike**: robots.txt disallows all crawlers. Not used.
 - **Moegirl (萌娘百科)**: CC BY-NC-SA. Session 10 read its 蛊真人 article (robots.txt allows article pages): it is a stub with a few lines of premise, nothing per chapter. Not used.
 - **TV Tropes**: robots.txt blocks `ClaudeBot`, `anthropic-ai` and `Claude*`. Not used.
-- **The wiki dump, again (session 10)**: the Fang Yuan/Fights, /Gu, /Techniques and /Inheritances tables have a chapter column plus a description column. `tools/extract_fy_details.py` pulls them into `tools/fy-details.json` (git-ignored, wiki prose), and session 10 wrote 392 new own-words notes from them (notes.js now 632 chapters). Chapter-cited sentences in the wiki's ordinary prose are nearly used up (149 more chapters, mostly trivia).
+- **The wiki dump, again (session 10)**: the Fang Yuan/Fights, /Gu, /Techniques and /Inheritances tables have a chapter column plus a description column. `tools/extract_fy_details.py` pulls them into `tools/fy-details.json` (git-ignored, wiki prose), and session 10 wrote 392 new own-words notes from them (notes.js now 632 chapters; 657 after session 12). Chapter-cited sentences in the wiki's ordinary prose are nearly used up (149 more chapters, mostly trivia).
 - **Reddit**: API terms restrict scraping. Not used.
 - **Aggregators (NovelBin, boxnovel, novelfull, Chinese mirror sites)**: unlicensed copies. Not used.
 
