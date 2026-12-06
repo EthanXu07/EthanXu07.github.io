@@ -749,7 +749,8 @@
   });
 
   // ---------------------------------------------------------------- keyboard: space / ↓ next panel, ↑ previous, ← → chapters
-  function panelTarget(p) { const r = p.getBoundingClientRect(); return r.top + scrollY - Math.max(0, (innerHeight - Math.min(r.height, innerHeight)) / 2); }
+  // the scroll position that centres a panel (tall panels: their middle)
+  function panelTarget(p) { const r = p.getBoundingClientRect(); return Math.max(0, r.top + scrollY + (r.height - innerHeight) / 2); }
   function step(dir) {
     const list = panels.filter((p) => !p.classList.contains('ep-end') || dir > 0);
     const y = scrollY + 4;
@@ -809,13 +810,28 @@
   let cinema = false, cinemaT = 0;
   const bar = $('cinema-bar');
   function toggleCinema() { cinema ? stopCinema() : startCinema(); }
+  // glide to each panel, hold it long enough to read (longer for more words), then move on, chapter after chapter
   function startCinema() {
     cinema = true; $('cinema').setAttribute('aria-pressed', 'true'); document.body.classList.add('cinema');
-    let last = 0;
+    let phase = 'pick', target = null, holdUntil = 0, from = 0, to = 0, t0 = 0;
+    const glide = (t) => Math.min(1, (t - t0) / 1300);
     const tick = (t) => {
       if (!cinema) return;
-      const dt = last ? Math.min(64, t - last) : 16; last = t;
-      if (!busy) scrollBy(0, innerHeight * 0.00036 * dt * (reduced ? 2 : 1));
+      if (!busy) {
+        if (phase === 'pick') {
+          const y = scrollY + 4;
+          target = panels.find((p) => panelTarget(p) > y + 8);
+          if (target) { from = scrollY; to = panelTarget(target); t0 = t; phase = 'glide'; }
+        } else if (phase === 'glide') {
+          const k = glide(t), e = k < 0.5 ? 4 * k ** 3 : 1 - (-2 * k + 2) ** 3 / 2;
+          scrollTo(0, from + (to - from) * e);
+          if (k >= 1) {
+            const wordsN = target.querySelectorAll('.sw').length + target.querySelectorAll('.gu-card, .face, .arc-card').length * 4;
+            holdUntil = t + (reduced ? 2500 : 1700 + Math.min(9000, wordsN * 140));
+            phase = 'hold';
+          }
+        } else if (phase === 'hold' && t > holdUntil) phase = 'pick';
+      }
       bar.style.width = ((n - 1) / (TOTAL - 1) * 100) + '%';
       cinemaT = requestAnimationFrame(tick);
     };
@@ -824,6 +840,7 @@
   function stopCinema() { if (!cinema) return; cinema = false; cancelAnimationFrame(cinemaT); bar.style.width = '0'; $('cinema').setAttribute('aria-pressed', 'false'); document.body.classList.remove('cinema'); }
   $('cinema').addEventListener('click', toggleCinema);
   addEventListener('wheel', () => cinema && stopCinema(), { passive: true });
+  addEventListener('touchstart', () => cinema && stopCinema(), { passive: true });
 
   // sound toggle (browsers only allow audio after a click, so a remembered "on" waits for the first one)
   const sBtn = $('sound');
