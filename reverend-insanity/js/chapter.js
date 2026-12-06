@@ -54,13 +54,16 @@
     let beats = [];
     if (data) {
       beats = data.beats.map((t, i) => ({ kind: 'hand', k: 'This chapter', t, shot: S.shots[c] ? S.shots[c][i] || S.shots[c][S.shots[c].length - 1] : sc.motif }));
-      if (NOTES[c]) beats.push({ kind: 'wiki', k: 'From the wiki', t: NOTES[c], shot: beats[beats.length - 1].shot });
+      beats.push(...eventsFor(c));
+      if (NOTES[c]) beats.push({ kind: 'wiki', k: 'From the wiki', t: NOTES[c], shot: beats[0].shot });
     } else {
       const pm = c > arc.from ? markFor(c - 1) : null;
       const prevAt = pm && pm.at >= arc.from ? pm.at : 0;
       if (opening && prevAt) beats.push({ kind: 'prev', k: `Previously · ${link(prevAt)}`, t: MARKS[prevAt], shot: sceneOf(prevAt).motif });
       if (MARKS[c]) beats.push({ kind: 'key', k: 'Key moment', t: MARKS[c], shot: sc.motif });
-      const fl = factsLine(c);
+      const ev = eventsFor(c);
+      beats.push(...ev);
+      const fl = factsLine(c, new Set(ev.map((b) => b.lay)));
       if (fl) beats.push({ kind: 'facts', k: 'In this chapter · from the codex', t: fl.text, shot: fl.shot || sc.motif });
       if (NOTES[c]) beats.push({ kind: 'wiki', k: 'From the wiki', t: NOTES[c], shot: sc.motif });
       if (!beats.length || (beats.length === 1 && beats[0].kind === 'prev')) beats.push({ kind: 'key', k: 'This chapter', t: T[c - 1] + '.', shot: sc.motif });
@@ -69,6 +72,7 @@
     const R = rng(c * 7919 + 13);
     let side = R() < 0.5 ? 'L' : 'R', since = 0;
     beats.forEach((b, i) => {
+      if (b.kind === 'event') return;
       if (b.kind === 'prev') b.lay = 'frame';
       else if ((b.kind === 'key' || b.kind === 'hand') && b.t.length <= 96 && i > 0 && since >= 1) { b.lay = 'shout'; since = -1; }
       else if (b.kind === 'facts' || (b.kind === 'hand' && i % 3 === 2)) b.lay = 'frame';
@@ -78,6 +82,89 @@
       b.tilt = (R() - 0.5) * 4;
     });
     return beats;
+  }
+
+  // ---------------------------------------------------------------- event panels: what the wiki's logs record for a chapter
+  // At most three per chapter, in this order: Fang Yuan ranks up · a fight · Gu obtained · deaths · new faces.
+  function eventsFor(c) {
+    const f = fyAt(c), e = (window.RI_CODEX || {})[c] || {}, out = [];
+    if (f.cult.length) out.push({ kind: 'event', lay: 'rank', cult: f.cult[f.cult.length - 1] });
+    const fights = f.fights.filter((x) => x[1] && !/^\{\{|^tab\d/.test(x[1]));
+    if (fights.length) out.push({ kind: 'event', lay: 'vs', fights });
+    const gus = f.gu.filter((x) => x[1]);
+    if (gus.length) out.push({ kind: 'event', lay: 'gu', gus, moves: f.moves });
+    else if (f.moves.length) out.push({ kind: 'event', lay: 'gu', gus: [], moves: f.moves });
+    if (e.d && e.d.length) out.push({ kind: 'event', lay: 'dead', dead: e.d });
+    const faces = (e.f || []).filter((x) => x[1] === '' && !x[2] && personIdx.has(x[0]) && x[0] !== 'Fang Yuan');
+    if (faces.length) out.push({ kind: 'event', lay: 'faces', faces: faces.map((x) => PEOPLE[personIdx.get(x[0])]) });
+    return out.slice(0, 3);
+  }
+  const RESULT = { win: 'Win', lose: 'Loss', draw: 'Draw', fled: 'Fled', interrupted: 'Interrupted', transaction: 'Deal', stalemate: 'Stalemate', slaughter: 'Slaughter' };
+  function resultOf(r) { const k = Object.keys(RESULT).find((w) => new RegExp('^' + w, 'i').test(r || '')); return k ? RESULT[k] : (r || '').split(/[\s/(]/)[0] || '—'; }
+  function rankPanel(b, seed) {
+    const m = b.cult[1].match(/Rank (\d)/), rk = m ? m[1] : '?';
+    const stage = (b.cult[1].match(/· ([a-z]+) stage/) || [])[1] || '';
+    const rest = b.cult[1].replace(/^Rank \d( Gu Master)?( · [a-z]+ stage)?/, '').replace(/^ · /, '');
+    let ticks = '';
+    for (let i = 0; i < 72; i++) { const a = (i / 72) * Math.PI * 2, r0 = i % 6 ? 176 : 164; ticks += `M${(200 + Math.cos(a) * r0).toFixed(1)},${(200 + Math.sin(a) * r0).toFixed(1)}L${(200 + Math.cos(a) * 186).toFixed(1)},${(200 + Math.sin(a) * 186).toFixed(1)}`; }
+    const stages = ['initial', 'middle', 'upper', 'peak'], si = stages.indexOf(stage);
+    return `<section class="pn pn-rank" data-ax="${seed % 2 ? '.1' : '.9'}">
+      <div class="pn-in"><div class="pn-tilt">
+        <svg class="rk-ring" viewBox="0 0 400 400" aria-hidden="true"><circle cx="200" cy="200" r="150" class="rk-disc"/><path d="${ticks}" class="rk-ticks"/>
+          <circle cx="200" cy="200" r="150" class="rk-fill" pathLength="1"/>${stages.map((st, i) => `<circle cx="${200 + Math.cos(-Math.PI / 2 + i * Math.PI / 2) * 150}" cy="${200 + Math.sin(-Math.PI / 2 + i * Math.PI / 2) * 150}" r="11" class="rk-pip${i <= si ? ' on' : ''}"/>`).join('')}</svg>
+        <p class="nb-k shout-k">Fang Yuan breaks through</p>
+        <p class="rk-n x3d"><small>Rank</small>${rk}</p>
+        <p class="rk-stage">${esc(stage ? stage + ' stage' : rest || 'Gu Master')}${stage && rest ? ` · ${esc(rest)}` : ''}</p>
+      </div></div></section>`;
+  }
+  const sealOf = (name) => { const p = PEOPLE[personIdx.get(name)]; return seal(p || [name, '', '', '', '']); };
+  function vsPanel(b, seed) {
+    const [main, ...more] = b.fights, res = resultOf(main[2]);
+    const opp = main[1].replace(/\s*\+\s*/g, ' & ');
+    return `<section class="pn pn-vs" data-ax="${seed % 2 ? '.1' : '.9'}">
+      <div class="pn-in"><div class="pn-tilt">
+        ${speed(seed, 'vs-speed')}
+        <div class="vs-side vs-l"><b class="pp-seal">方</b><span>Fang Yuan</span></div>
+        <p class="vs-x x3d" aria-hidden="true">VS</p>
+        <div class="vs-side vs-r">${sealOf(opp.split(/,| & /)[0].trim())}<span>${esc(opp)}</span></div>
+        <p class="vs-stamp is-${res.toLowerCase()}">${esc(res)}</p>
+        <p class="vs-meta">${esc([FIGHT[main[3].split('/')[0]] || main[3], main[4]].filter(Boolean).join(' · '))}</p>
+        ${more.length ? `<ul class="vs-more">${more.slice(0, 3).map((x) => `<li><b>${esc(resultOf(x[2]))}</b> vs ${esc(x[1])}</li>`).join('')}</ul>` : ''}
+      </div></div></section>`;
+  }
+  function guPanel(b, seed) {
+    const cards = b.gus.slice(0, 6), extra = b.gus.length - cards.length;
+    const pips = (r) => { const k = parseInt(r, 10); return k ? '◆'.repeat(Math.min(9, k)) : 'mortal'; };
+    const card = (g, i) => `<button type="button" class="gu-card" style="--i:${i}" data-flip aria-label="${esc(g[1])}: flip the card">
+        <span class="gu-face"><b class="gu-han" aria-hidden="true">蛊</b><span class="gu-name">${esc(g[1])}</span><span class="gu-pips">${pips(g[2])}</span></span>
+        <span class="gu-back"><span class="gu-k">Rank</span><span class="gu-rank">${esc(String(g[2]).replace(/\?\(?Mortal\)?/i, 'Mortal') || '?')}</span><span class="gu-k">Path</span><span class="gu-path">${esc(g[3] && g[3] !== 'N/A' ? g[3] : 'unrecorded')}</span><span class="gu-k">Obtained</span><span class="gu-path">chapter ${g[0]}</span></span>
+      </button>`;
+    const moves = b.moves.slice(0, 3);
+    return `<section class="pn pn-gu" data-ax="${seed % 2 ? '.1' : '.9'}">
+      <div class="pn-in"><div class="pn-tilt">
+        <p class="nb-k shout-k">${cards.length ? `Fang Yuan obtains ${cards.length + Math.max(0, extra)} Gu` : 'Killer move'}</p>
+        ${cards.length ? `<div class="gu-row">${cards.map(card).join('')}${extra > 0 ? `<span class="gu-more">+${extra}</span>` : ''}</div>` : ''}
+        ${moves.length ? `<p class="gu-moves">${moves.map((m) => `<span><b>招</b>${esc(m[1])}</span>`).join('')}</p>` : ''}
+        ${cards.length ? '<p class="gu-hint">Click a card to turn it over</p>' : ''}
+      </div></div></section>`;
+  }
+  function deadPanel(b, seed) {
+    const list = b.dead.slice(0, 6);
+    return `<section class="pn pn-dead" data-ax="${seed % 2 ? '.1' : '.9'}">
+      <div class="pn-in"><div class="pn-tilt">
+        <p class="dead-han x3d" aria-hidden="true">死</p>
+        <ul class="dead-list">${list.map(([who, by], i) => `<li style="--i:${i}"><span class="dead-name">${esc(who)}</span>${by ? `<small>${/^himself$/i.test(by) ? 'by their own hand' : 'by ' + esc(by)}</small>` : ''}</li>`).join('')}</ul>
+        ${b.dead.length > list.length ? `<p class="gu-hint">and ${b.dead.length - list.length} more</p>` : ''}
+      </div></div></section>`;
+  }
+  function facesPanel(b, seed) {
+    const list = b.faces.slice(0, 6);
+    return `<section class="pn pn-faces" data-ax="${seed % 2 ? '.1' : '.9'}">
+      <div class="pn-in"><div class="pn-tilt">
+        <p class="nb-k shout-k">First seen in this chapter</p>
+        <ul class="face-row">${list.map((p, i) => `<li class="face" style="--i:${i}">${seal(p)}<span class="face-name">${esc(p[0])}</span>${p[1] ? `<span class="face-zh">${esc(p[1])}</span>` : ''}${p[2] || p[3] ? `<small>${esc([p[2], p[3]].filter(Boolean).join(' · '))}</small>` : ''}</li>`).join('')}</ul>
+        ${b.faces.length > list.length ? `<p class="gu-hint">and ${b.faces.length - list.length} more in the dossier</p>` : ''}
+      </div></div></section>`;
   }
 
   // ---------------------------------------------------------------- panel markup
@@ -122,6 +209,7 @@
 
   function panelHtml(b, i, c) {
     const seed = c * 13 + i;
+    if (b.kind === 'event') return { rank: rankPanel, vs: vsPanel, gu: guPanel, dead: deadPanel, faces: facesPanel }[b.lay](b, seed);
     const violent = VIOLENT.has(b.shot);
     const box = `<div class="nb${b.kind === 'wiki' ? ' is-long' : ''}${b.kind === 'key' ? ' is-key' : ''}"><p class="nb-k">${kick(b.k)}</p><p class="nb-t">${words(b.t)}</p></div>`;
     if (b.lay === 'shout') {
@@ -235,11 +323,11 @@
     return out + `<p class="dx-src rv" style="--i:${i}">Facts from the Reverend Insanity fandom wiki’s infoboxes.</p>`;
   }
   const listJoin = (a) => a.length <= 1 ? (a[0] || '') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
-  function factsLine(c) {
+  function factsLine(c, skip = new Set()) {
     const e = (window.RI_CODEX || {})[c] || {}, parts = [];
     let shot = '';
     const dead = new Set();
-    if (e.d && e.d.length) {
+    if (e.d && e.d.length && !skip.has('dead')) {
       const byGroups = new Map();
       e.d.forEach(([who, by]) => { dead.add(who); const k = /^himself$/i.test(by) ? 'self' : by || ''; byGroups.set(k, [...(byGroups.get(k) || []), who]); });
       for (const [by, whos] of byGroups) parts.push(`${listJoin(whos)} ${whos.length > 1 ? 'die' : 'dies'}${by === 'self' ? ' by their own hand' : by ? ` at ${by}’s hand` : ''}.`);
@@ -247,16 +335,17 @@
     }
     if (e.f && e.f.length) {
       const named = e.f.filter((x) => !x[2]).map((x) => x[0]), mentioned = e.f.filter((x) => x[2]).map((x) => x[0]);
+      if (skip.has('faces')) named.splice(0, named.length, ...named.filter((nm) => !personIdx.has(nm)));
       if (named.length) parts.push(`First seen here: ${listJoin(named.slice(0, 6))}${named.length > 6 ? ` and ${named.length - 6} more` : ''}.`);
       if (mentioned.length) parts.push(`First mentioned: ${listJoin(mentioned.slice(0, 4))}.`);
       if (!shot) shot = e.f.some((x) => x[1] === 'gu') ? 'swarm' : e.f.some((x) => x[1] === 'place') ? 'regions' : 'mask';
     }
     if (e.m && e.m.length) { parts.push(`Killer move named: ${listJoin(e.m.map((x) => x[0]).slice(0, 4))}.`); if (!shot) shot = 'blade'; }
     const fy = fyAt(c);
-    if (fy.cult.length) { parts.unshift(`Fang Yuan reaches ${fy.cult[fy.cult.length - 1][1].replace(/ · passes /, ', passing ').replace(/ · /g, ', ')}.`); shot = shot || 'throne'; }
-    if (fy.gu.length) { parts.push(`Fang Yuan obtains ${listJoin(fy.gu.slice(0, 4).map((g) => g[1] + (g[2] && g[2] !== 'N/A' ? ` (Rank ${g[2]})` : '')))}${fy.gu.length > 4 ? ` and ${fy.gu.length - 4} more` : ''}.`); shot = shot || 'swarm'; }
+    if (fy.cult.length && !skip.has('rank')) { parts.unshift(`Fang Yuan reaches ${fy.cult[fy.cult.length - 1][1].replace(/ · passes /, ', passing ').replace(/ · /g, ', ')}.`); shot = shot || 'throne'; }
+    if (fy.gu.length && !skip.has('gu')) { parts.push(`Fang Yuan obtains ${listJoin(fy.gu.slice(0, 4).map((g) => g[1] + (g[2] && g[2] !== 'N/A' ? ` (Rank ${g[2]})` : '')))}${fy.gu.length > 4 ? ` and ${fy.gu.length - 4} more` : ''}.`); shot = shot || 'swarm'; }
     if (fy.moves.length) { parts.push(`He ${fy.moves.some((m) => /self/i.test(m[4])) ? 'creates' : 'gains'} the killer move ${listJoin(fy.moves.slice(0, 3).map((m) => m[1]))}.`); shot = shot || 'blade'; }
-    if (fy.fights.length) { parts.push(fy.fights.slice(0, 3).map((f) => `Against ${f[1].replace(/^(Nearly|About|Around|Several|Many|Over|Two|Three|Four|Five)\b/, (w) => w.toLowerCase())}: ${f[2].toLowerCase()}${f[4] ? ` (${f[4].toLowerCase()})` : ''}.`).join(' ')); shot = shot || 'blade'; }
+    if (fy.fights.length && !skip.has('vs')) { parts.push(fy.fights.slice(0, 3).map((f) => `Against ${f[1].replace(/^(Nearly|About|Around|Several|Many|Over|Two|Three|Four|Five)\b/, (w) => w.toLowerCase())}: ${f[2].toLowerCase()}${f[4] ? ` (${f[4].toLowerCase()})` : ''}.`).join(' ')); shot = shot || 'blade'; }
     fy.born.forEach((x) => parts.push(`His split soul ${x[0]} is born (${x[3].toLowerCase()}).`));
     fy.died.forEach((x) => parts.push(`His split soul ${x[0]} dies.`));
     const fyMentioned = parts.some((x) => /Fang Yuan|^He |His split soul|^Against /.test(x)) || e.d && e.d.some((x) => x[1] === 'Fang Yuan');
@@ -555,6 +644,8 @@
       else go(to);
       return;
     }
+    const card = e.target.closest('[data-flip]');
+    if (card) { card.classList.toggle('is-flipped'); SND.pluck(2); return; }
     const tab = e.target.closest('.dx-tabs [data-t]');
     if (tab) { showTab(tab.closest('.ep'), tab.dataset.t); return; }
     if (e.target.closest('[data-random]')) go(1 + Math.floor(Math.random() * TOTAL));

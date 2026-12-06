@@ -43,9 +43,16 @@ seen = set(); cult = [c for c in sorted(cult) if not (tuple(c) in seen or seen.a
 cult.append([2211, 'Rank 9 · Venerable'])
 
 gus = []
+# When a row's path cell is merged with the row above (rowspan), its cells shift left: the chapter is then c[3].
+gu_cols = lambda c: (c[3], '', c[4:]) if re.fullmatch(r'\s*\d{1,4}(\s*[-~–,&]\s*\d{1,4})*\s*(\(.*\))?\s*', c[3] or '') else (c[4], c[3], c[5:])
+last_path = ''
 for r in P['Fang Yuan/Gu'].split('\n|-'):
     c = cells(r)
-    if len(c) >= 5 and c[0].isdigit() and (n := chs(c[4])): gus.append([n[0], c[1][:60], c[2][:10], c[3][:30]])
+    if len(c) < 4 or not c[0].isdigit(): continue
+    ch, path, rest = gu_cols(c + [''])
+    if path and not re.fullmatch(r'[\d\s?()A-Za-z]*Mortal\)?|N/A', path): last_path = path
+    elif not path: path = last_path
+    if (n := chs(ch)): gus.append([n[0], c[1][:60], c[2][:10], path[:30]])
 fights = []
 for r in P['Fang Yuan/Fights'].split('\n|-'):
     c = cells(r)

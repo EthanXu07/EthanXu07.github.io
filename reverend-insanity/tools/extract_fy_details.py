@@ -12,9 +12,12 @@ exec(open(__file__).read().split('# cultivation')[0])   # reuse P, link, strip, 
 out = collections.defaultdict(list)
 def add(n, kind, head, txt):
     if txt and len(txt) >= 40: out[n].append({'k': kind, 'h': head, 't': txt})
+gu_cols = lambda c: (c[3], '', c[4:]) if re.fullmatch(r'\s*\d{1,4}(\s*[-~–,&]\s*\d{1,4})*\s*(\(.*\))?\s*', c[3] or '') else (c[4], c[3], c[5:])   # see build_fy.py
 for r in P['Fang Yuan/Gu'].split('\n|-'):
     c = cells(r)
-    if len(c) >= 6 and c[0].isdigit() and (n := chs(c[4])): add(n[0], 'gu', ' · '.join(c[1:4]), max(c[5:], key=len))
+    if len(c) < 5 or not c[0].isdigit(): continue
+    ch, path, rest = gu_cols(c + [''])
+    if (n := chs(ch)) and rest: add(n[0], 'gu', ' · '.join([c[1], c[2], path]), max(rest, key=len))
 for r in P['Fang Yuan/Fights'].split('\n|-'):
     c = cells(r)
     if len(c) >= 6 and '===' not in r and c[0] and len(c[0]) < 120 and (n := chs(c[4])): add(n[0], 'fight', ' · '.join(c[0:4]), max(c[5:], key=len))

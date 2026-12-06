@@ -6,6 +6,8 @@
   window.RI.cursor();
   const prog = progress();
   const DARK = { bg: '#0c0b0a', ink: '#0c0b0a', paper: '#f3e9d2', accent: '#ffd34a' };
+  // the reference video's palette, shared with the chapter strip: every volume is the same flat red
+  const RED = { bg: '#e20a0a', ink: '#111111', paper: '#fffdf7', accent: '#ffd21f' };
   applyTheme(DARK);
 
   // ---------------------------------------------------------------- loader: 500 counts down to the present
@@ -34,7 +36,7 @@
     const shielded = v.n > 1 && prog.last < v.from;
     return `<section class="lp-vol" id="vol-${v.n}" data-vol="${v.n}" aria-labelledby="vol-${v.n}-h">
       <div class="lp-vol-pin">
-        <div class="lp-vol-num" aria-hidden="true">${roman(v.n)}</div>
+        <div class="lp-vol-num x3d" aria-hidden="true">${roman(v.n)}</div>
         <div class="lp-vol-text">
           <div class="lp-vol-k reveal"><span class="cv-tag solid">Volume ${roman(v.n)}</span><span class="cv-tag">Chapters ${v.from}–${v.to}</span><span class="cv-tag">${arcs.length} arcs</span></div>
           <h2 class="reveal" id="vol-${v.n}-h">${esc(v.title)}</h2>
@@ -44,7 +46,7 @@
           <div class="lp-arcs reveal">${arcs.map((a) => `<a href="${chapterUrl(a.from)}" title="Chapters ${a.from}–${a.to}: ${esc(a.blurb)}">${esc(a.name)}</a>`).join('')}</div>
           <div class="cv-links reveal"><a class="ri-pill" href="${chapterUrl(v.from)}" data-cursor="enter">Enter volume ${roman(v.n)} →</a></div>
         </div>
-        <div class="lp-vol-art" style="--bg:${v.bg};--ink:${v.ink};--paper:${v.paper};--accent:${v.accent}">${window.RI_MOTIFS.svg(v.motif, v.n * 31)}</div>
+        <div class="lp-vol-art"><div class="lp-vol-plate" aria-hidden="true"></div>${window.RI_MOTIFS.svg(v.motif, v.n * 31)}</div>
       </div>
     </section>`;
   }).join('');
@@ -142,7 +144,7 @@
     }
     // Qing Mao Mountain's red rain, five hundred years earlier
     if (red > 0) {
-      g.fillStyle = S.volumes[0].bg;
+      g.fillStyle = RED.bg;
       g.beginPath(); g.arc(W / 2, H / 2, red * Math.hypot(W, H) * 0.6, 0, 7); g.fill();
       g.strokeStyle = '#fff3dc'; g.lineWidth = 1.2;
       for (const d of drops) {
@@ -179,14 +181,14 @@
     const v = +sec.dataset.vol, svg = sec.querySelector('.ri-motif'), art = sec.querySelector('.lp-vol-art');
     if (!svg) return;
     const k = Math.max(0, Math.min(1, p));
-    art.style.transform = `translateY(${(0.5 - k) * 40}px) rotate(${(k - 0.5) * 6}deg)`;
+    art.style.setProperty('--k', k.toFixed(3)); art.style.setProperty('--lift', '0px');
     if (v === 1) {   // the cup fills as you scroll (after the pour in the reference video)
       const f = svg.querySelector('.ri-fill'); f.style.animation = 'none'; f.style.transform = `translateY(${54 - k * 52}px)`;
     } else if (v === 2) {
       const r = svg.querySelector('.ri-bob'); r.style.translate = `${(k - 0.5) * 180}px 0`;
     } else if (v === 3) {
       const rays = svg.querySelector('.ri-spin-slow'); rays.style.animation = 'none'; rays.style.transform = `rotate(${k * 120}deg)`;
-      art.style.transform = `translateY(${(1 - k) * 90}px)`;
+      art.style.setProperty('--lift', ((1 - k) * 90).toFixed(1) + 'px');
     } else if (v === 4) {
       svg.querySelectorAll('.ri-cline').forEach((l, i, all) => { l.style.animation = 'none'; l.style.strokeDashoffset = 400 * (1 - Math.max(0, Math.min(1, k * all.length * 1.2 - i))); });
     } else if (v === 5) {
@@ -195,6 +197,10 @@
       svg.querySelectorAll('.ri-tier').forEach((tr, i) => { tr.style.animation = 'none'; const on = Math.max(0, Math.min(1, k * 11 - i)); tr.style.opacity = on; tr.style.transform = `translateY(${(1 - on) * 30}px)`; });
     }
   }
+
+  // the volume art turns toward the pointer (eased), like the chapter strip's panels
+  let ptx = 0, pty = 0, tiltX = 0, tiltY = 0;
+  if (!reduced && matchMedia('(hover: hover)').matches) addEventListener('pointermove', (e) => { ptx = e.clientX / innerWidth * 2 - 1; pty = e.clientY / innerHeight * 2 - 1; }, { passive: true });
 
   // ---------------------------------------------------------------- the scroll loop
   let lastTheme = '';
@@ -215,11 +221,13 @@
     if (theme !== lastTheme) {
       lastTheme = theme;
       if (theme === 'dark') applyTheme(DARK);
-      else if (theme === 'atlas') applyTheme({ bg: '#efe6cf', ink: '#120d08', paper: '#fffaf0', accent: '#d40f16' });
-      else { const v = S.volumes[+theme.slice(1) - 1]; applyTheme({ bg: v.bg, ink: v.ink, paper: v.paper, accent: v.accent }); }
+      else if (theme === 'atlas') applyTheme({ bg: '#fffdf7', ink: '#111111', paper: '#ffffff', accent: '#e20a0a' });
+      else applyTheme(RED);
       if (theme !== 'dark') document.querySelector('.ri-bar').style.color = '';
       drawGrid();
     }
+    tiltX += (ptx - tiltX) * 0.07; tiltY += (pty - tiltY) * 0.07;
+    document.documentElement.style.setProperty('--tx', tiltX.toFixed(3)); document.documentElement.style.setProperty('--ty', tiltY.toFixed(3));
     dots.forEach((d) => d.setAttribute('aria-current', d.dataset.for === active));
     document.querySelector('.ri-bar').classList.toggle('solid', hr.bottom < 0 && theme === 'atlas');
     requestAnimationFrame(loop);
