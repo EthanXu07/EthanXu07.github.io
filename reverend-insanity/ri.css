@@ -696,7 +696,7 @@ a.cv-tag:hover { background: var(--paper); }
 
 /* splash: the chapter opener. A giant extruded numeral far back, the art, then the title in front */
 .x3d { color: var(--paper); -webkit-text-stroke: 2px var(--ink);
-  text-shadow: 1px 1px 0 var(--ink), 2px 2px 0 var(--ink), 3px 3px 0 var(--ink), 4px 4px 0 var(--ink), 5px 5px 0 var(--ink), 6px 6px 0 var(--ink), 7px 7px 0 var(--ink), 8px 8px 0 var(--ink), 9px 9px 0 var(--ink), 10px 10px 0 var(--ink), 11px 11px 0 var(--ink), 12px 12px 0 var(--ink), 24px 30px 0 rgb(0 0 0 / .16); }
+  text-shadow: 1px 1px 0 var(--ink), 2px 2px 0 var(--ink), 3px 3px 0 var(--ink), 4px 4px 0 var(--ink), 5px 5px 0 var(--ink), 6px 6px 0 var(--ink), 7px 7px 0 var(--ink), 8px 8px 0 var(--ink), 9px 9px 0 var(--ink), 10px 10px 0 var(--ink), 11px 11px 0 var(--ink), 12px 12px 0 var(--ink); }
 .pn-splash { min-height: 128svh; display: grid; align-items: center; padding: 14svh 1rem 4svh; }
 .pn-splash .pn-tilt { width: min(100%, 1180px); margin: 0 auto; display: grid; justify-items: center; }
 .splash-num { position: absolute; z-index: 0; top: -6%; left: 50%; margin: 0; font: 900 clamp(11rem, 34vw, 30rem)/.8 var(--display); letter-spacing: -.04em; pointer-events: none;
@@ -758,7 +758,7 @@ a.cv-tag:hover { background: var(--paper); }
 .pn-shout .pn-speed { left: 50%; top: 50%; width: max(140vw, 140svh); height: max(140vw, 140svh); transform: translate3d(-50%, -50%, -260px) rotate(calc(var(--v, .5) * 30deg)) scale(calc(.6 + var(--t, 0) * .6)); opacity: calc(var(--t, 0) * .55); }
 .shout-k { position: relative; display: inline-block; background: var(--paper); border: 2px solid var(--ink); padding: .35rem .6rem; transform: translateZ(60px); }
 .shout-t { position: relative; margin: 1.2rem auto 0; max-width: 15ch; font: 800 clamp(1.9rem, 7vw, 6.6rem)/1.02 var(--display); letter-spacing: -.02em; color: var(--paper); overflow-wrap: break-word; text-wrap: balance;
-  text-shadow: -1.5px -1.5px 0 var(--ink), 1.5px -1.5px 0 var(--ink), -1.5px 1.5px 0 var(--ink), 2px 2px 0 var(--ink), 4px 4px 0 var(--ink), 6px 6px 0 var(--ink), 8px 8px 0 var(--ink), 18px 22px 0 rgb(0 0 0 / .18); transform: translateZ(140px); }
+  text-shadow: -1.5px -1.5px 0 var(--ink), 1.5px -1.5px 0 var(--ink), -1.5px 1.5px 0 var(--ink), 2px 2px 0 var(--ink), 4px 4px 0 var(--ink), 6px 6px 0 var(--ink), 8px 8px 0 var(--ink); transform: translateZ(140px); }
 
 /* event panels: rank-ups, fights, Gu obtained, deaths, first appearances (from the wiki's logs) */
 .pn-rank, .pn-vs, .pn-gu, .pn-dead, .pn-faces { min-height: 96svh; display: grid; place-items: center; padding: 12svh 1rem; text-align: center; overflow-x: clip; }
@@ -836,6 +836,73 @@ a.cv-tag:hover { background: var(--paper); }
 .face-zh { font: 700 .9rem/1 var(--han); letter-spacing: .15em; }
 .face small { font: 500 .7rem/1.3 var(--ui); opacity: .85; }
 
+/* arc opener: the arc's art far back, its name extruded, a synopsis card and the cast dealt as a fanned hand */
+.pn-arc { min-height: 120svh; display: grid; place-items: center; padding: 12svh 1rem 16svh; overflow-x: clip; text-align: center; }
+.pn-arc .pn-tilt { width: min(96vw, 1180px); display: grid; justify-items: center; }
+.arc-art { position: absolute; left: 50%; top: 0; width: min(110vw, 1000px); aspect-ratio: 1; opacity: .9; transform: translate3d(-50%, calc(-12% + (.5 - var(--v, .5)) * 14vh), -320px) rotate(calc((var(--v, .5) - .5) * -10deg)); pointer-events: none; }
+.arc-art .ri-motif { width: 100%; height: 100%; }
+.arc-k { position: relative; margin: 0; background: var(--ink); color: var(--paper); padding: .45rem .8rem; font: 700 .7rem/1 var(--ui); letter-spacing: .22em; text-transform: uppercase; transform: translateZ(80px); }
+.arc-name { position: relative; margin: .25em 0 .3em; max-width: 14ch; font: 900 clamp(3rem, 9vw, 8.4rem)/.9 var(--display); letter-spacing: -.03em; text-wrap: balance; transform: translateZ(150px); }
+.arc-story { margin-top: .5rem; text-align: left; max-width: 40rem; transform: translateZ(110px); }
+.arc-story .nb-t { font: 500 clamp(1rem, 1.35vw, 1.15rem)/1.55 var(--ui); }
+.arc-hand { list-style: none; margin: 3rem 0 0; padding: 0; display: flex; justify-content: center; transform-style: preserve-3d; }
+.arc-card { --c: clamp(0, calc(var(--t, 0) * 3.4 - var(--i) * .3), 1); --f: calc(var(--i) - (var(--n) - 1) / 2);
+  display: grid; justify-items: center; align-content: start; gap: .3rem; width: clamp(8.5rem, 13vw, 10.5rem); min-height: 12.5rem; margin: 0 -1.4rem; padding: 1.1rem .7rem; background: var(--paper); border: 2.5px solid var(--ink); border-radius: 6px; box-shadow: 6px 6px 0 var(--ink);
+  transform-origin: 50% 140%; transform: translate3d(0, calc((1 - var(--c)) * 30vh + var(--f) * var(--f) * 6px), calc(90px + var(--i) * 4px)) rotate(calc(var(--f) * var(--c) * 7deg)); transition: translate .3s var(--ease), margin .3s var(--ease); }
+.arc-card:hover { translate: 0 -22px; z-index: 2; }
+.arc-card .pp-seal { width: 3.2rem; height: 3.2rem; font-size: 1.6rem; }
+.arc-card b { font: 800 1rem/1.1 var(--display); }
+.arc-card i { font: 700 .82rem/1 var(--han); font-style: normal; letter-spacing: .12em; }
+.arc-card small { font: 500 .68rem/1.3 var(--ui); opacity: .85; }
+
+/* rebirth: a clock face that runs backwards with the scroll, the cicada in front; the whole page turns sepia */
+.pn-rebirth { min-height: 160svh; display: grid; place-items: center; padding: 10svh 1rem; overflow-x: clip; text-align: center; }
+.pn-rebirth .pn-tilt { width: min(96vw, 1100px); display: grid; justify-items: center; }
+.rb-clock { position: absolute; left: 50%; top: 50%; width: min(92vw, 86svh); transform: translate3d(-50%, -50%, -200px) rotate(calc(var(--v, .5) * -540deg)); }
+.rb-face { fill: var(--paper); stroke: var(--ink); stroke-width: 3; }
+.rb-ticks { stroke: var(--ink); stroke-width: 2.4; }
+.rb-ring { fill: none; stroke: var(--accent); stroke-width: 18; stroke-dasharray: 1; stroke-dashoffset: calc(var(--v, .5) * 1.4 - .2); transform: rotate(-90deg) scaleY(-1); transform-origin: 200px 200px; }
+.rb-hand { stroke: var(--ink); stroke-width: 7; stroke-linecap: round; }
+.rb-hands { transform: rotate(calc(var(--v, .5) * -2160deg)); transform-origin: 200px 200px; }
+.rb-hand.short { stroke-width: 10; }
+.rb-pin { fill: var(--ink); }
+.rb-cicada { position: relative; width: min(60vw, 46svh); aspect-ratio: 1; transform: translateZ(90px) scale(calc(.8 + var(--t, 0) * .3)); }
+.rb-cicada .ri-motif { width: 100%; height: 100%; }
+.rb-cicada [class*="ri-spin"] { display: none; }
+.pn-rebirth .shout-k { transform: translateZ(120px); }
+.rb-t { position: relative; margin: .6rem 0 0; max-width: 14ch; font: 900 clamp(2.6rem, 7vw, 6.4rem)/.95 var(--display); transform: translateZ(160px); }
+.rb-sub { position: relative; margin: 1.2rem 0 0; font: 700 .7rem/1 var(--ui); letter-spacing: .24em; text-transform: uppercase; transform: translateZ(100px); }
+/* a screen-sized colour veil, not a filter on the (very tall) strip */
+.rb-veil { position: fixed; inset: 0; z-index: 50; pointer-events: none; background: radial-gradient(120% 90% at 50% 50%, rgb(122 86 36 / .55), rgb(60 38 12 / .8)); opacity: 0; display: none; }
+body.is-rebirth .rb-veil { display: block; }
+
+/* the VS stamp lands: a flash ring and a shake of the panel */
+.pn-vs.is-hit .vs-stamp { animation: stampHit .5s cubic-bezier(.2, 1.6, .4, 1) both; }
+@keyframes stampHit { 0% { filter: none; } 30% { filter: drop-shadow(0 0 0 var(--accent)) brightness(1.4); } 100% { filter: none; } }
+.pn-vs.is-hit .vs-x { animation: vsPulse .6s ease-out; }
+@keyframes vsPulse { 40% { scale: 1.18; } }
+
+/* jump: a search over every chapter title */
+.wt-hud-in { background: none; border: 0; color: inherit; text-align: left; cursor: pointer; font: inherit; border-radius: 2px; }
+.wt-hud-in:hover { background: color-mix(in srgb, var(--accent) 40%, transparent); }
+.jump { position: fixed; inset: 0; z-index: 120; display: grid; place-items: start center; padding: 12svh 1rem 1rem; background: rgb(17 17 17 / .45); }
+.jump[hidden] { display: none; }
+.jump-in { width: min(100%, 44rem); background: var(--paper); border: 3px solid var(--ink); box-shadow: 12px 12px 0 var(--ink); border-radius: 3px; padding: 1rem; animation: jumpIn .35s var(--ease) both; }
+@keyframes jumpIn { from { transform: translateY(-20px) rotateX(18deg); opacity: 0; } }
+.jump-k { display: block; font: 700 .66rem/1 var(--ui); letter-spacing: .2em; text-transform: uppercase; margin-bottom: .6rem; }
+.jump-q { width: 100%; box-sizing: border-box; padding: .8rem .9rem; border: 2.5px solid var(--ink); border-radius: 2px; font: 700 1.2rem/1.2 var(--display); background: #fff; color: var(--ink); }
+.jump-q:focus { outline: 3px solid var(--accent); outline-offset: 2px; }
+.jump-list { list-style: none; margin: .8rem 0 0; padding: 0; max-height: min(52svh, 30rem); overflow: auto; }
+.jump-list li { display: grid; grid-template-columns: 3.4rem 1fr auto; align-items: center; gap: .6rem; padding: .55rem .5rem; border-bottom: 1px solid rgb(0 0 0 / .12); cursor: pointer; }
+.jump-list li[aria-selected="true"], .jump-list li:hover { background: var(--accent); }
+.jump-list b { font: 900 1.15rem/1 var(--display); }
+.jump-list span { font: 600 .95rem/1.25 var(--display); }
+.jump-list small { display: block; font: 500 .76rem/1.3 var(--ui); opacity: .75; }
+.jump-list i { font: 700 .6rem/1 var(--ui); letter-spacing: .12em; text-transform: uppercase; font-style: normal; opacity: .7; }
+.jump-none { display: block !important; opacity: .7; cursor: default !important; }
+.jump-hint { margin: .7rem 0 0; font: 600 .7rem/1 var(--ui); letter-spacing: .1em; opacity: .7; }
+.jump-hint kbd { font: inherit; border: 1.5px solid var(--ink); padding: 0 .3rem; border-radius: 2px; }
+
 /* the end of a chapter: the stream fills an engraved glass */
 .ep-end { padding: 12svh 1rem 18svh; }
 .ep-end .pn-in { transform: none; opacity: 1; }
@@ -910,10 +977,19 @@ a.cv-tag:hover { background: var(--paper); }
   .vs-side .pp-seal { width: 5rem; height: 5rem; font-size: 2.6rem; }
   .gu-row { gap: .8rem; } .gu-card { width: 8.4rem; }
   .face { width: 8.6rem; }
+  .arc-card { width: 5.4rem; min-height: 7.6rem; margin: 0 -1rem; padding: .6rem .3rem; }
+  .arc-card small, .arc-card i { display: none; }
+  .arc-card b { font-size: .78rem; }
+  .arc-card .pp-seal { width: 2.4rem; height: 2.4rem; font-size: 1.2rem; }
+  .arc-name { font-size: clamp(2.4rem, 12vw, 3.4rem); }
+  .pn-in { perspective: 2800px; }
+  .arc-story { width: calc(100% - 1rem); box-sizing: border-box; }
+  .rb-t { font-size: clamp(1.8rem, 8.4vw, 3rem); }
+  .jump-list li { grid-template-columns: 2.8rem 1fr; } .jump-list i { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .sw > span { transform: none; opacity: 1; }
   .pn-in { transform: none; opacity: 1; }
-  .gu-card, .face { transform: none; } .vs-l, .vs-r { transform: none; }
+  .gu-card, .face, .arc-card { transform: none; } .vs-l, .vs-r { transform: none; } .rb-clock, .rb-hands { transform: translate(-50%, -50%); } .rb-hands { transform: none; }
   .ri-scrub { clip-path: none; } .ri-scrub .ri-ink, .ri-scrub .ri-burin { stroke-dashoffset: 0; } .ri-scrub .ri-wash { opacity: 1; }
 }

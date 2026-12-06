@@ -108,7 +108,7 @@
     let ticks = '';
     for (let i = 0; i < 72; i++) { const a = (i / 72) * Math.PI * 2, r0 = i % 6 ? 176 : 164; ticks += `M${(200 + Math.cos(a) * r0).toFixed(1)},${(200 + Math.sin(a) * r0).toFixed(1)}L${(200 + Math.cos(a) * 186).toFixed(1)},${(200 + Math.sin(a) * 186).toFixed(1)}`; }
     const stages = ['initial', 'middle', 'upper', 'peak'], si = stages.indexOf(stage);
-    return `<section class="pn pn-rank" data-ax="${seed % 2 ? '.1' : '.9'}">
+    return `<section class="pn pn-rank" data-hit="rank" data-ax="${seed % 2 ? '.1' : '.9'}">
       <div class="pn-in"><div class="pn-tilt">
         <svg class="rk-ring" viewBox="0 0 400 400" aria-hidden="true"><circle cx="200" cy="200" r="150" class="rk-disc"/><path d="${ticks}" class="rk-ticks"/>
           <circle cx="200" cy="200" r="150" class="rk-fill" pathLength="1"/>${stages.map((st, i) => `<circle cx="${200 + Math.cos(-Math.PI / 2 + i * Math.PI / 2) * 150}" cy="${200 + Math.sin(-Math.PI / 2 + i * Math.PI / 2) * 150}" r="11" class="rk-pip${i <= si ? ' on' : ''}"/>`).join('')}</svg>
@@ -121,7 +121,7 @@
   function vsPanel(b, seed) {
     const [main, ...more] = b.fights, res = resultOf(main[2]);
     const opp = main[1].replace(/\s*\+\s*/g, ' & ');
-    return `<section class="pn pn-vs" data-ax="${seed % 2 ? '.1' : '.9'}">
+    return `<section class="pn pn-vs" data-hit="vs" data-ax="${seed % 2 ? '.1' : '.9'}">
       <div class="pn-in"><div class="pn-tilt">
         ${speed(seed, 'vs-speed')}
         <div class="vs-side vs-l"><b class="pp-seal">方</b><span>Fang Yuan</span></div>
@@ -140,7 +140,7 @@
         <span class="gu-back"><span class="gu-k">Rank</span><span class="gu-rank">${esc(String(g[2]).replace(/\?\(?Mortal\)?/i, 'Mortal') || '?')}</span><span class="gu-k">Path</span><span class="gu-path">${esc(g[3] && g[3] !== 'N/A' ? g[3] : 'unrecorded')}</span><span class="gu-k">Obtained</span><span class="gu-path">chapter ${g[0]}</span></span>
       </button>`;
     const moves = b.moves.slice(0, 3);
-    return `<section class="pn pn-gu" data-ax="${seed % 2 ? '.1' : '.9'}">
+    return `<section class="pn pn-gu" data-hit="gu" data-ax="${seed % 2 ? '.1' : '.9'}">
       <div class="pn-in"><div class="pn-tilt">
         <p class="nb-k shout-k">${cards.length ? `Fang Yuan obtains ${cards.length + Math.max(0, extra)} Gu` : 'Killer move'}</p>
         ${cards.length ? `<div class="gu-row">${cards.map(card).join('')}${extra > 0 ? `<span class="gu-more">+${extra}</span>` : ''}</div>` : ''}
@@ -150,7 +150,7 @@
   }
   function deadPanel(b, seed) {
     const list = b.dead.slice(0, 6);
-    return `<section class="pn pn-dead" data-ax="${seed % 2 ? '.1' : '.9'}">
+    return `<section class="pn pn-dead" data-hit="dead" data-ax="${seed % 2 ? '.1' : '.9'}">
       <div class="pn-in"><div class="pn-tilt">
         <p class="dead-han x3d" aria-hidden="true">死</p>
         <ul class="dead-list">${list.map(([who, by], i) => `<li style="--i:${i}"><span class="dead-name">${esc(who)}</span>${by ? `<small>${/^himself$/i.test(by) ? 'by their own hand' : 'by ' + esc(by)}</small>` : ''}</li>`).join('')}</ul>
@@ -159,7 +159,7 @@
   }
   function facesPanel(b, seed) {
     const list = b.faces.slice(0, 6);
-    return `<section class="pn pn-faces" data-ax="${seed % 2 ? '.1' : '.9'}">
+    return `<section class="pn pn-faces" data-hit="faces" data-ax="${seed % 2 ? '.1' : '.9'}">
       <div class="pn-in"><div class="pn-tilt">
         <p class="nb-k shout-k">First seen in this chapter</p>
         <ul class="face-row">${list.map((p, i) => `<li class="face" style="--i:${i}">${seal(p)}<span class="face-name">${esc(p[0])}</span>${p[1] ? `<span class="face-zh">${esc(p[1])}</span>` : ''}${p[2] || p[3] ? `<small>${esc([p[2], p[3]].filter(Boolean).join(' · '))}</small>` : ''}</li>`).join('')}</ul>
@@ -254,6 +254,37 @@
         </div></div></section>`;
   }
 
+  // the first chapter of an arc: a title card with the arc's synopsis and its cast dealt like a hand of cards
+  function arcHtml2(c) {
+    const arc = arcOf(c), k = S.arcs.indexOf(arc) + 1;
+    const cast = (arc.cast || []).slice(0, 6).map((nm) => PEOPLE[personIdx.get(nm)] || [nm, '', '', '', '']);
+    const story = arc.story || arc.blurb || '';
+    return `<section class="pn pn-arc" data-ax="${c % 2 ? '.08' : '.92'}" data-hit="arc">
+      <div class="pn-in"><div class="pn-tilt">
+        <div class="arc-art" aria-hidden="true">${art(arc.motif || sceneOf(c).motif, c * 3 + 1)}</div>
+        <p class="arc-k">Arc ${k} of ${S.arcs.length} · chapters ${arc.from}–${arc.to}</p>
+        <h2 class="arc-name x3d">${words(arc.name)}</h2>
+        <div class="nb arc-story"><p class="nb-k">The arc in brief</p><p class="nb-t">${esc(story.length > 520 ? story.slice(0, story.lastIndexOf('.', 520) + 1) : story)}</p></div>
+        ${cast.length ? `<ul class="arc-hand" aria-label="Central to this arc">${cast.map((p, i) => `<li class="arc-card" style="--i:${i};--n:${cast.length}">${seal(p)}<b>${esc(p[0])}</b>${p[1] ? `<i>${esc(p[1])}</i>` : ''}<small>${esc([p[2], p[3]].filter(Boolean).join(' · '))}</small></li>`).join('')}</ul>` : ''}
+      </div></div></section>`;
+  }
+  // a rebirth: the Spring Autumn Cicada turns, the clock runs backwards as you scroll
+  function rebirthHtml(c) {
+    const rb = S.rebirths.find((r) => r.n === c);
+    let ticks = '';
+    for (let i = 0; i < 60; i++) { const a = (i / 60) * Math.PI * 2, r0 = i % 5 ? 182 : 166; ticks += `M${(200 + Math.cos(a) * r0).toFixed(1)},${(200 + Math.sin(a) * r0).toFixed(1)}L${(200 + Math.cos(a) * 194).toFixed(1)},${(200 + Math.sin(a) * 194).toFixed(1)}`; }
+    const nth = S.rebirths.indexOf(rb);
+    return `<section class="pn pn-rebirth" data-ax="${c % 2 ? '.92' : '.08'}" data-hit="rebirth">
+      <div class="pn-in"><div class="pn-tilt">
+        <svg class="rb-clock" viewBox="0 0 400 400" aria-hidden="true"><circle cx="200" cy="200" r="196" class="rb-face"/><path d="${ticks}" class="rb-ticks"/>
+          <circle cx="200" cy="200" r="150" class="rb-ring" pathLength="1"/><g class="rb-hands"><path d="M200,200 L200,64" class="rb-hand"/><path d="M200,200 L292,200" class="rb-hand short"/></g><circle cx="200" cy="200" r="9" class="rb-pin"/></svg>
+        <div class="rb-cicada" aria-hidden="true">${art('cicada', c + 7)}</div>
+        <p class="nb-k shout-k">${nth === 0 ? 'The Spring Autumn Cicada' : `Rebirth ${nth}`}</p>
+        <p class="rb-t x3d">${words(rb.label)}</p>
+        <p class="rb-sub">Time runs backwards. Keep scrolling.</p>
+      </div></div></section>`;
+  }
+
   function endHtml(c) {
     const nextN = Math.min(TOTAL, c + 1);
     return `<section class="pn ep-end" data-ax=".5">
@@ -282,6 +313,8 @@
     return `<article class="ep${first ? ' is-first' : ''}" data-n="${c}" aria-label="Chapter ${c}">
       <svg class="ep-pour" aria-hidden="true"><path class="pour-ink" pathLength="1"/><path class="pour-fill" pathLength="1"/><path class="pour-shine" pathLength="1"/><circle class="pour-drop" r="9"/></svg>
       ${splashHtml(c, first)}
+      ${S.rebirths.some((r) => r.n === c) ? rebirthHtml(c) : ''}
+      ${c === arcOf(c).from ? arcHtml2(c) : ''}
       ${beats.map((b, i) => panelHtml(b, i + 1, c)).join('')}
       ${endHtml(c)}
     </article>`;
@@ -531,7 +564,7 @@
     const dy = scrollY - lastY; lastY = scrollY;
     vel += (Math.max(-60, Math.min(60, dy)) - vel) * 0.18;
     if (!reduced) stage.style.setProperty('--vel', vel.toFixed(2));
-    let best = null, bestD = 1e9;
+    let best = null, bestD = 1e9, rbOn = false;
     for (const p of panels) {
       const r = p.getBoundingClientRect();
       if (r.bottom < -vh * 0.6 || r.top > vh * 1.6) { if (p._on) { p._on = false; p.classList.remove('on'); } continue; }
@@ -555,9 +588,12 @@
       if (!tl.drag) { tl.spin += tl.sv; tl.sv *= 0.9; if (Math.abs(tl.sv) < 4) tl.spin += (Math.round(tl.spin / 360) * 360 - tl.spin) * 0.08; }   // a flick settles on a whole turn
       st.setProperty('--ry', tl.ry.toFixed(2) + 'deg'); st.setProperty('--spin', (tl.spin % 360).toFixed(2) + 'deg'); st.setProperty('--rx', tl.rx.toFixed(2) + 'deg');
       st.setProperty('--px', (tl.ry / 9).toFixed(3)); st.setProperty('--py', (tl.rx / 6).toFixed(3));
+      if (p.dataset.hit && !p._hit && t > (p.dataset.hit === 'vs' ? 0.68 : 0.5)) { p._hit = true; hit(p); }
+      if (p.dataset.hit === 'rebirth') { rebirthFx(p, r, vh); rbOn = true; }
       const dist = Math.abs(r.top + r.height / 2 - vh / 2);
       if (dist < bestD && !p.classList.contains('ep-end')) { bestD = dist; best = p; }
     }
+    if (!rbOn && document.body.classList.contains('is-rebirth')) { document.body.classList.remove('is-rebirth'); veil.style.opacity = 0; }
     if (best && best !== activePn) {
       if (activePn) activePn.classList.remove('active');
       activePn = best; best.classList.add('active');
@@ -590,6 +626,31 @@
   const kick2 = () => { if (!raf) raf = requestAnimationFrame(frame); };
   addEventListener('scroll', kick2, { passive: true });
   addEventListener('pointermove', kick2, { passive: true });
+
+  // ---------------------------------------------------------------- impacts: event panels land with a sound and a jolt
+  function jolt(px2 = 7) {
+    if (reduced) return;
+    document.body.animate([{ transform: 'translate(0,0)' }, { transform: `translate(${-px2}px,${px2 / 2}px)` }, { transform: `translate(${px2 * 0.7}px,${-px2 * 0.6}px)` }, { transform: `translate(${-px2 * 0.3}px,${px2 * 0.2}px)` }, { transform: 'translate(0,0)' }], { duration: 340, easing: 'ease-out' });
+  }
+  function hit(p) {
+    const k = p.dataset.hit;
+    if (k === 'vs') { SND.thud(); jolt(9); p.classList.add('is-hit'); }
+    else if (k === 'dead') { SND.drum(); jolt(5); }
+    else if (k === 'rank') { SND.gong(); }
+    else if (k === 'gu') p.querySelectorAll('.gu-card').forEach((_, i) => SND.flick(i * 0.09));
+    else if (k === 'faces') p.querySelectorAll('.face').forEach((_, i) => setTimeout(() => SND.pluck(i + 2), i * 110));
+    else if (k === 'arc') SND.gong();
+  }
+  // while a rebirth panel is on screen the page turns sepia and the clock ticks backwards with the scroll
+  let rbTick = 0;
+  const veil = document.querySelector('.rb-veil');
+  function rebirthFx(p, r, vh) {
+    const k = clamp01(1 - Math.abs(r.top + r.height / 2 - vh / 2) / (vh * 0.7));
+    veil.style.opacity = (k * 0.6).toFixed(3);   // only the veil changes per frame (a variable on <body> would restyle everything)
+    if ((k > 0.05) !== document.body.classList.contains('is-rebirth')) document.body.classList.toggle('is-rebirth', k > 0.05);
+    const step = Math.floor((1 - (r.top + r.height) / (vh + r.height)) * 40);
+    if (k > 0.3 && step !== rbTick) { rbTick = step; SND.tick(step % 5 === 0); }
+  }
 
   // ---------------------------------------------------------------- drag an illustration to spin it in 3D; click to wake it
   let drag = null;
@@ -645,7 +706,7 @@
       return;
     }
     const card = e.target.closest('[data-flip]');
-    if (card) { card.classList.toggle('is-flipped'); SND.pluck(2); return; }
+    if (card) { card.classList.toggle('is-flipped'); SND.flick(); return; }
     const tab = e.target.closest('.dx-tabs [data-t]');
     if (tab) { showTab(tab.closest('.ep'), tab.dataset.t); return; }
     if (e.target.closest('[data-random]')) go(1 + Math.floor(Math.random() * TOTAL));
@@ -698,6 +759,7 @@
   }
   addEventListener('keydown', (e) => {
     if (e.target.closest('input, textarea, summary') || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.key === '/') { e.preventDefault(); openJump(); return; }
     if (!$('keys').hidden && e.key !== 'Escape' && e.key !== '?') return;
     if (e.key === 'ArrowRight') { e.preventDefault(); $('next').click(); }
     else if (e.key === 'ArrowLeft') { e.preventDefault(); go(n - 1); }
@@ -783,6 +845,42 @@
       });
     }, { passive: true });
   }
+
+  // ---------------------------------------------------------------- jump: "/" or the HUD opens a search over every title
+  const jump = $('jump'), jq = $('jump-q'), jl = $('jump-list');
+  let jsel = 0, jres = [];
+  function openJump() {
+    jump.hidden = false; jq.value = ''; renderJump(); jq.focus();
+    document.body.classList.add('is-jumping');
+  }
+  function closeJump() { jump.hidden = true; document.body.classList.remove('is-jumping'); }
+  function renderJump() {
+    const q = jq.value.trim().toLowerCase();
+    if (/^\d+$/.test(q)) jres = [clamp(+q)];
+    else if (!q) jres = [n, ...S.rebirths.map((r) => r.n), ...S.volumes.map((v) => v.from)].filter((v, i, a) => a.indexOf(v) === i).slice(0, 12);
+    else { jres = []; for (let i = 0; i < TOTAL && jres.length < 40; i++) if (T[i].toLowerCase().includes(q) || (MARKS[i + 1] || '').toLowerCase().includes(q)) jres.push(i + 1); }
+    jsel = 0;
+    jl.innerHTML = jres.length ? jres.map((c, i) => `<li role="option" id="jo-${c}" aria-selected="${i === 0}" data-c="${c}"><b>${c}</b><span>${esc(T[c - 1])}${MARKS[c] ? `<small>${esc(MARKS[c])}</small>` : ''}</span><i>${esc(volumeOf(c).short)}</i></li>`).join('')
+      : '<li class="jump-none">No chapter title matches.</li>';
+    jq.setAttribute('aria-activedescendant', jres.length ? `jo-${jres[0]}` : '');
+  }
+  function moveJump(d) {
+    if (!jres.length) return;
+    jsel = (jsel + d + jres.length) % jres.length;
+    jl.querySelectorAll('li').forEach((li, i) => li.setAttribute('aria-selected', i === jsel));
+    const li = jl.children[jsel]; li.scrollIntoView({ block: 'nearest' }); jq.setAttribute('aria-activedescendant', li.id);
+  }
+  function pickJump(c) { closeJump(); const ep = stage.querySelector(`.ep[data-n="${c}"]`); if (ep) scrollTo({ top: ep.getBoundingClientRect().top + scrollY, behavior: reduced ? 'auto' : 'smooth' }); else go(c); }
+  jq.addEventListener('input', renderJump);
+  jq.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown') { e.preventDefault(); moveJump(1); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); moveJump(-1); }
+    else if (e.key === 'Enter' && jres.length) { e.preventDefault(); pickJump(jres[jsel]); }
+    else if (e.key === 'Escape') { e.preventDefault(); closeJump(); }
+  });
+  jl.addEventListener('click', (e) => { const li = e.target.closest('[data-c]'); if (li) pickJump(+li.dataset.c); });
+  jump.addEventListener('click', (e) => { if (e.target === jump) closeJump(); });
+  $('hud-open').addEventListener('click', openJump);
 
   // controls overlay
   function toggleKeys(force) {

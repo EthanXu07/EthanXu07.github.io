@@ -1,6 +1,6 @@
 // Optional sound, all synthesized with the Web Audio API (no audio files): an ambient bed that follows the
 // scene's weather, a plucked pentatonic note per beat, a whoosh between chapters, a gong when the art wakes,
-// and a falling tape-stop while rewinding. Off until the reader turns it on; the choice is remembered.
+// a falling tape-stop while rewinding, and hits for the strip's event panels (thud, flick, drum, tick). Off until the reader turns it on; the choice is remembered.
 (function () {
   const KEY = 'ri-sound';
   let ctx = null, master = null, bed = null, on = false;
@@ -85,6 +85,44 @@
       o.connect(g); out(g, 0.8); o.start(t); o.stop(t + 3.3);
     });
   }
+  // a stamp landing: a sine that drops fast, plus a click of noise
+  function thud(depth = 1) {
+    if (!on) return;
+    const t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain();
+    o.frequency.setValueAtTime(150 * depth, t); o.frequency.exponentialRampToValueAtTime(42 * depth, t + 0.22);
+    g.gain.setValueAtTime(0.9, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.5);
+    o.connect(g); out(g, 0.25); o.start(t); o.stop(t + 0.55);
+    const n = ctx.createBufferSource(); n.buffer = noiseBuffer();
+    const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 1800;
+    const ng = ctx.createGain(); ng.gain.setValueAtTime(0.35, t); ng.gain.exponentialRampToValueAtTime(0.001, t + 0.06);
+    n.connect(hp).connect(ng); out(ng, 0.1); n.start(t); n.stop(t + 0.08);
+  }
+  // a card turning over: a short sweep of filtered noise
+  function flick(delay = 0) {
+    if (!on) return;
+    const t = ctx.currentTime + delay, n = ctx.createBufferSource(); n.buffer = noiseBuffer();
+    const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 2.5;
+    bp.frequency.setValueAtTime(1200, t); bp.frequency.exponentialRampToValueAtTime(4200, t + 0.09);
+    const g = ctx.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.45, t + 0.015); g.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
+    n.connect(bp).connect(g); out(g, 0.2); n.start(t); n.stop(t + 0.15);
+  }
+  // a low frame drum
+  function drum() {
+    if (!on) return;
+    const t = ctx.currentTime;
+    [[62, 0.9, 1.4], [93, 0.35, 0.8]].forEach(([f, a, d]) => {
+      const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.setValueAtTime(f * 1.4, t); o.frequency.exponentialRampToValueAtTime(f, t + 0.12);
+      g.gain.setValueAtTime(a, t); g.gain.exponentialRampToValueAtTime(0.001, t + d); o.connect(g); out(g, 0.6); o.start(t); o.stop(t + d + 0.05);
+    });
+  }
+  // a clock tick (the Spring Autumn Cicada)
+  function tick(hi) {
+    if (!on) return;
+    const t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = 'square'; o.frequency.value = hi ? 2600 : 1900;
+    g.gain.setValueAtTime(0.12, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.04);
+    o.connect(g); out(g, 0.5); o.start(t); o.stop(t + 0.05);
+  }
   let tape = null;
   function rewind(start) {
     if (!on) return;
@@ -107,5 +145,5 @@
   }
   const wanted = () => { try { return localStorage.getItem(KEY) === '1'; } catch { return false; } };
 
-  window.RI_SOUND = { set, wanted, get on() { return on; }, mood, pluck, whoosh, gong, rewind };
+  window.RI_SOUND = { set, wanted, get on() { return on; }, mood, pluck, whoosh, gong, rewind, thud, flick, drum, tick };
 })();
