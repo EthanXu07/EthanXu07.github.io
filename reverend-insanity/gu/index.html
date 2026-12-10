@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>The Gu Collection · Reverend Insanity in motion</title>
+  <meta name="description" content="Every Gu Fang Yuan obtains across Reverend Insanity's 2,334 chapters, as a wall of engraved trading cards: filter by path and rank, flip a card, jump to its chapter.">
+  <meta name="theme-color" content="#e20a0a">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="canonical" href="https://ethanxu.dev/reverend-insanity/gu/">
+  <meta property="og:image" content="https://ethanxu.dev/reverend-insanity/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,500..900;1,6..96,500..900&family=Noto+Serif+SC:wght@700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../ri.css?v=24">
+</head>
+<body class="is-wt is-gu">
+  <header class="ri-bar">
+    <a class="ri-brand" href="/reverend-insanity/" data-cursor="home"><b>蛊</b><span>Reverend Insanity · in motion</span></a>
+    <div class="ri-bar-right">
+      <a class="ri-link" href="/reverend-insanity/#atlas" data-cursor="all">All chapters</a>
+      <button class="ri-link" id="sound" type="button" aria-pressed="false" data-cursor="sound">Sound off</button>
+      <a class="ri-pill" href="/reverend-insanity/chapter/?n=1" data-cursor="enter"><i class="dot"></i>Experience</a>
+    </div>
+  </header>
+
+  <div class="gc gc-top">
+    <section class="gc-hero">
+      <p class="gc-k">Fang Yuan’s</p>
+      <h1 class="gc-title x3d">The Gu Collection</h1>
+      <p class="gc-stats" id="stats"></p>
+      <p class="gc-intro">Every Gu the fandom wiki logs Fang Yuan obtaining: bought, stolen, refined, inherited or cut from a corpse. Scroll to watch the collection grow, arc by arc; the great ones get a coin you can spin. Mortal Gu are paper, Immortal Gu are gold, rank nine is black. Click a card to turn it over. Or <a href="#binder">skip to the binder</a>.</p>
+      <p class="sc-hint gc-hint">Scroll <i></i></p>
+    </section>
+  </div>
+
+  <div class="gj" id="journey" aria-label="Fang Yuan's Gu, in the order he gets them"></div>
+  <button class="gj-jar" id="jar" type="button" aria-label="Collection so far; open the binder" data-cursor="open">
+    <svg viewBox="0 0 120 150" aria-hidden="true"><defs><clipPath id="jar-clip"><path d="M30,34 C18,44 14,70 16,104 C18,132 36,144 60,144 C84,144 102,132 104,104 C106,70 102,44 90,34 Z"/></clipPath></defs>
+      <path d="M30,34 C18,44 14,70 16,104 C18,132 36,144 60,144 C84,144 102,132 104,104 C106,70 102,44 90,34 Z" fill="var(--paper)"/>
+      <g clip-path="url(#jar-clip)"><g id="jar-fill" class="jar-fill"><path class="jar-wave" d="M-60,30 Q-45,24 -30,30 T0,30 T30,30 T60,30 T90,30 T120,30 T150,30 T180,30 V160 H-60 Z" fill="var(--accent)"/></g></g>
+      <path d="M30,34 C18,44 14,70 16,104 C18,132 36,144 60,144 C84,144 102,132 104,104 C106,70 102,44 90,34 Z" fill="none" stroke="var(--ink)" stroke-width="4"/>
+      <rect x="34" y="18" width="52" height="16" rx="3" fill="var(--ink)"/><text x="60" y="98" text-anchor="middle" class="jar-han">蛊</text></svg>
+    <span class="jar-txt"><b id="jar-n">0</b><small>Gu collected</small><i id="jar-c"></i></span>
+  </button>
+
+  <main class="gc" id="binder">
+    <section class="gc-binder-h">
+      <p class="gc-k">Part two</p>
+      <h2 class="gc-title x3d">The binder</h2>
+      <p class="gc-stats">Every card at once. Filter by tier or path, search, or click a tick on the timeline.</p>
+    </section>
+
+    <section class="gc-time" aria-label="When each Gu was obtained">
+      <div class="gc-axis" id="axis"></div>
+      <div class="gc-vols" id="vols"></div>
+    </section>
+
+    <section class="gc-tools" aria-label="Filter the collection">
+      <input class="jump-q gc-q" id="q" type="search" placeholder="Search a Gu (try “wolf”, “cicada”, “strength”)" aria-label="Search Gu by name" autocomplete="off">
+      <div class="gc-row">
+        <span class="gc-lbl">Tier</span>
+        <div class="gc-chips" id="tiers" role="group" aria-label="Tier"></div>
+        <span class="gc-lbl">Sort</span>
+        <div class="gc-chips" id="sorts" role="group" aria-label="Sort"></div>
+      </div>
+      <div class="gc-chips gc-paths" id="paths" role="group" aria-label="Path"></div>
+      <p class="gc-count" id="count" aria-live="polite"></p>
+    </section>
+
+    <ul class="gc-grid" id="grid"></ul>
+  </main>
+
+  <footer class="lp-foot">
+    <p>Names, ranks, paths and chapters from the <a href="https://reverend-insanity.fandom.com/wiki/Fang_Yuan/Gu" target="_blank" rel="noopener">Fang Yuan/Gu</a> table of the Reverend Insanity fandom wiki (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA</a>); the notes on the backs are my own words. A Gu obtained twice appears twice. <a href="/reverend-insanity/">Back to Reverend Insanity in motion</a>.</p>
+  </footer>
+
+  <script src="../data/titles.js?v=5"></script>
+  <script src="../data/story.js?v=8"></script>
+  <script src="../data/marks.js?v=5"></script>
+  <script src="../data/notes.js?v=3"></script>
+  <script src="../data/fy.js?v=2"></script>
+  <script src="../js/motifs.js?v=8"></script>
+  <script src="../js/common.js?v=5"></script>
+  <script src="../js/sound.js?v=6"></script>
+  <script src="../js/gu.js?v=3"></script>
+</body>
+</html>

@@ -145,7 +145,7 @@
         <p class="nb-k shout-k">${cards.length ? `Fang Yuan obtains ${cards.length + Math.max(0, extra)} Gu` : 'Killer move'}</p>
         ${cards.length ? `<div class="gu-row">${cards.map(card).join('')}${extra > 0 ? `<span class="gu-more">+${extra}</span>` : ''}</div>` : ''}
         ${moves.length ? `<p class="gu-moves">${moves.map((m) => `<span><b>招</b>${esc(m[1])}</span>`).join('')}</p>` : ''}
-        ${cards.length ? '<p class="gu-hint">Click a card to turn it over</p>' : ''}
+        ${cards.length ? '<p class="gu-hint">Click a card to turn it over · <a href="/reverend-insanity/gu/">all 446 in the Gu collection →</a></p>' : ''}
       </div></div></section>`;
   }
   function deadPanel(b, seed) {
