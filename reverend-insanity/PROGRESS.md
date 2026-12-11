@@ -51,6 +51,8 @@ reverend-insanity/
   tools/arc_cast_reference.py  the hand-curated principal cast per arc (also stored in story.js arcs[].cast)
   tools/build_fy.py     rebuilds data/fy.js from the Fang Yuan/Cultivation, /Gu, /Fights, /Techniques, /Split Souls pages in the dump
   tools/build_codex.py  downloads the whole fandom wiki (≈4,300 pages, cached in git-ignored tools/wiki-dump.json) and rebuilds data/codex.js from infobox fields
+  tools/read_epub.py        extract + condense the owner's epub into a scratch dir for reading (never into the repo)
+  tools/build_beats.py      private/desc/*.json → data/beats.js (beats, place, cast only)
   tools/sweep.mjs           no-console-error sweep over chapters, landing and /gu/ (desktop, reduced motion)
   tools/extract_fy_details.py dumps the chapter-tagged description rows of the Fang Yuan tables (fact source for notes; output git-ignored)
   tools/fetch_titles.py regenerates data/titles.js and tools/wiki-summaries.json from the wiki API (uses curl)
@@ -214,6 +216,17 @@ Session 8 searched for more chapter-level sources and checked each one's terms b
 - Used: chapter titles, the fandom wiki (titles/summaries via the Volumes page; infobox facts via `build_codex.py`; prose only as a fact source, never copied, dumps git-ignored), and Fang Yuan's wiki biography.
 - Not used: NovelBin / boxnovel / novelfull and similar aggregators. They re-host the licensed English translation without permission (the 2019 China ban did not remove copyright), and they sit behind anti-bot redirects. Webnovel, the official source, blocks automated reading. If the owner wants real chapter-level beats, the way is the owner reading on Webnovel and pasting chapters or notes in batches.
 - The repo stays public: GitHub Pages on the free plan can't serve a private repo, so making `EthanXu07.github.io` private would take ethanxu.dev offline.
+
+## 8c. Chapter scripts from the owner's copy of the novel (session 15, in progress)
+
+The owner bought the novel on Webnovel and asked me to read their downloaded copy (iCloud Drive/Downloads/Reverend_Insanity 2.epub, a NovelFull compile of the official translation) to write the chapter panels. Rules agreed with the owner: the file is a reading reference only; it is never committed or published, and nothing from it is quoted. I write a private record per chapter (`private/desc/NNNN.json`, git-ignored: where, who, a summary, 3–6 beats) and only the beats, place and cast are published, via `tools/build_beats.py` → `data/beats.js`.
+
+Workflow (resume from the first batch without a `private/desc/NNNN.json`):
+1. `python3 -I tools/read_epub.py <scratch dir>` (writes full text, condensed text and 10-chapter batch files to the scratch dir only).
+2. Read `<scratch>/b/NNNN.txt`, write `private/desc/NNNN.json` (a list of `{n, where, who, sum, beats: [[text, motif], ...]}`; beats are short, present tense, my own words; "!" = shout; motifs from js/motifs.js).
+3. Every ~100 chapters: `python3 tools/build_beats.py`, check a chapter, bump `beats.js?v=` in chapter/index.html, commit (private/ stays ignored) and push.
+
+In the viewer (`beatsFor`), a chapter with a script plays its beats (first one labelled with the place, "!" lines as shouts, every third as a frame, the rest bleeding off alternate edges); the wiki's event panels go in before the last beat; on rebirth chapters the clock follows the beat whose motif is the cicada; the end card's cast comes from the script.
 
 ## 9. Gotchas
 
