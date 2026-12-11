@@ -15,6 +15,7 @@
   fx.set('none', { ink: RED.ink, paper: RED.paper, accent: RED.accent });
   const cur = window.RI.cursor();
   const SND = window.RI_SOUND;
+  const SCRIPT = window.RI_BEATS || {};
   const NOTES = window.RI_NOTES || {}, PEOPLE = window.RI_PEOPLE || [], WHO = window.RI_WHO || {};
   const FY = window.RI_FY || { cult: [], gu: [], fights: [], moves: [], clones: [] };
   const FIGHT = { Fi: 'fight', Fled: 'fled', Sp: 'spar', C: 'contest', T: 'trick', A: 'assassination' };
@@ -52,7 +53,13 @@
     const data = S.beats[c], sc = sceneOf(c), arc = arcOf(c);
     const link = (k) => `<a href="${chapterUrl(k)}" data-n="${k}">ch. ${k}</a>`;
     let beats = [];
-    if (data) {
+    const sb = SCRIPT[c];
+    if (sb) {
+      // the panel script written from my reading of the chapter; the wiki's event panels slot in before the last beat
+      beats = sb.b.map(([t, m], i) => ({ kind: 'scene', k: i === 0 ? sb.w : '', t: t.replace(/^!/, ''), shout: t[0] === '!', shot: m }));
+      const ev = eventsFor(c);
+      if (ev.length) beats.splice(Math.max(1, beats.length - 1), 0, ...ev);
+    } else if (data) {
       beats = data.beats.map((t, i) => ({ kind: 'hand', k: 'This chapter', t, shot: S.shots[c] ? S.shots[c][i] || S.shots[c][S.shots[c].length - 1] : sc.motif }));
       beats.push(...eventsFor(c));
       if (NOTES[c]) beats.push({ kind: 'wiki', k: 'From the wiki', t: NOTES[c], shot: beats[0].shot });
@@ -71,8 +78,18 @@
     // layouts: short key lines become full-width "shouts"; recaps sit in frames; the rest bleed off alternate edges
     const R = rng(c * 7919 + 13);
     let side = R() < 0.5 ? 'L' : 'R', since = 0;
+    let sceneN = 0;
     beats.forEach((b, i) => {
       if (b.kind === 'event') return;
+      if (b.kind === 'scene') {
+        if (b.shout) { b.lay = 'shout'; sceneN++; return; }
+        b.lay = sceneN % 3 === 2 ? 'frame' : 'bleed';
+        if (b.lay === 'bleed') { b.side = side; side = side === 'L' ? 'R' : 'L'; }
+        sceneN++;
+        b.focal = [[38, 42], [58, 46], [50, 34], [44, 58], [62, 60]][Math.floor(R() * 5)];
+        b.tilt = (R() - 0.5) * 4;
+        return;
+      }
       if (b.kind === 'prev') b.lay = 'frame';
       else if ((b.kind === 'key' || b.kind === 'hand') && b.t.length <= 96 && i > 0 && since >= 1) { b.lay = 'shout'; since = -1; }
       else if (b.kind === 'facts' || (b.kind === 'hand' && i % 3 === 2)) b.lay = 'frame';
@@ -211,11 +228,11 @@
     const seed = c * 13 + i;
     if (b.kind === 'event') return { rank: rankPanel, vs: vsPanel, gu: guPanel, dead: deadPanel, faces: facesPanel }[b.lay](b, seed);
     const violent = VIOLENT.has(b.shot);
-    const box = `<div class="nb${b.kind === 'wiki' ? ' is-long' : ''}${b.kind === 'key' ? ' is-key' : ''}"><p class="nb-k">${kick(b.k)}</p><p class="nb-t">${words(b.t)}</p></div>`;
+    const box = `<div class="nb${b.kind === 'wiki' ? ' is-long' : ''}${b.kind === 'key' ? ' is-key' : ''}">${b.k ? `<p class="nb-k">${kick(b.k)}</p>` : ''}<p class="nb-t">${words(b.t)}</p></div>`;
     if (b.lay === 'shout') {
       return `<section class="pn pn-shout" data-ax=".5" data-shot="${b.shot}">
         <div class="pn-in"><div class="pn-tilt">${speed(seed)}
-          <p class="nb-k shout-k">${kick(b.k)}</p><p class="shout-t">${words(b.t)}</p>
+          ${b.k ? `<p class="nb-k shout-k">${kick(b.k)}</p>` : ''}<p class="shout-t">${words(b.t)}</p>
         </div></div></section>`;
     }
     if (b.lay === 'frame') {
@@ -310,12 +327,15 @@
 
   function epHtml(c, first) {
     const beats = beatsFor(c, first);
+    // on a rebirth chapter the clock runs backwards right after the panel where the Cicada fires
+    const isRb = S.rebirths.some((r) => r.n === c);
+    const rbAt = isRb ? beats.findIndex((b) => b.kind === 'scene' && b.shot === 'cicada') : -1;
     return `<article class="ep${first ? ' is-first' : ''}" data-n="${c}" aria-label="Chapter ${c}">
       <svg class="ep-pour" aria-hidden="true"><path class="pour-ink" pathLength="1"/><path class="pour-fill" pathLength="1"/><path class="pour-shine" pathLength="1"/><circle class="pour-drop" r="9"/></svg>
       ${splashHtml(c, first)}
-      ${S.rebirths.some((r) => r.n === c) ? rebirthHtml(c) : ''}
+      ${rbAt < 0 && isRb ? rebirthHtml(c) : ''}
       ${c === arcOf(c).from ? arcHtml2(c) : ''}
-      ${beats.map((b, i) => panelHtml(b, i + 1, c)).join('')}
+      ${beats.map((b, i) => panelHtml(b, i + 1, c) + (i === rbAt ? rebirthHtml(c) : '')).join('')}
       ${endHtml(c)}
     </article>`;
   }
@@ -323,7 +343,8 @@
   // ---------------------------------------------------------------- the closing card: concise facts, full dossier on demand
   function summaryHtml(c) {
     const arc = arcOf(c), pos = c - arc.from + 1, len = arc.to - arc.from + 1;
-    const here = (WHO[c] || []).map((i) => PEOPLE[i]).filter(Boolean);
+    const scriptCast = SCRIPT[c] ? SCRIPT[c].p.map((nm) => PEOPLE[personIdx.get(nm)] || [nm, '', '', '', '']) : [];
+    const here = scriptCast.length ? scriptCast : (WHO[c] || []).map((i) => PEOPLE[i]).filter(Boolean);
     const people = (here.length ? here : (arc.cast || []).map((nm) => PEOPLE[personIdx.get(nm)] || [nm, '', '', '', ''])).slice(0, 6);
     const cu = FY.cult.filter((x) => x[0] <= c).pop();
     const e = (window.RI_CODEX || {})[c] || {};
