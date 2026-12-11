@@ -24,7 +24,8 @@ for name in z.namelist():
 # names to prefer when condensing
 names = []
 for f, key in (('people.js', 'RI_PEOPLE'), ('fy.js', 'RI_FY')):
-    src = open(os.path.join(ROOT, 'data', f)).read(); data = json.loads(src[src.index('=') + 1:].strip().rstrip(';'))
+    src = open(os.path.join(ROOT, 'data', f)).read(); i = re.search(r'window\.' + key + r'\s*=\s*', src).end()
+    data = json.JSONDecoder().raw_decode(src, i)[0]
     names += [p[0] for p in data] if key == 'RI_PEOPLE' else [g[1] for g in data['gu']]
 toks = set()
 for nm in names:
