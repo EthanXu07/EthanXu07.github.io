@@ -255,19 +255,30 @@
     const [a, b, g, paper, ink, accent] = PAL[ms[seed % 2]];
     return `--pg-a:${a};--pg-b:${b};--pg-g:${g};--paper:${paper};--ink:${ink};--accent:${accent}`;
   }
+  // motifs whose drawing sits small in its square are blown up so they still fill the screen (measured by the frame audit)
+  const ZOOM = { worm: 1.55, lightning: 1.3, fire: 1.25, dragon: 1.35 };
   function pageArt(b, seed, motif) {
     const R = rng(seed * 101 + 5);
     const [fx, fy] = b.focal || [50, 46];
     const ang = Math.round(150 + R() * 60);
     return `<div class="pg-sky" style="--ang:${ang}deg;--gx:${fx}%;--gy:${Math.max(20, fy - 14)}%" aria-hidden="true"></div>
       ${VIOLENT.has(motif) || b.lay === 'shout' ? speed(seed, 'pg-speed') : ''}
-      <div class="pg-art" style="--fx:${fx};--fy:${fy}">${art(motif, seed)}</div>
+      <div class="pg-art" style="--fx:${fx};--fy:${fy};--k:${ZOOM[motif] || 1}">${art(motif, seed)}</div>
       <div class="pg-tone" aria-hidden="true"></div>${wakeBtn}`;
+  }
+
+  // the frames that are not story beats (events, arc and volume openers, rebirths, the end card) get a painted,
+  // interactive illustration behind them too, so no frame of the strip is a bare colour field
+  const EVENT_ART = { rank: 'throne', vs: 'blade', gu: 'swarm', dead: 'skull', faces: 'mask', arc: '', rebirth: 'reverse', vol: '', end: 'wine' };
+  function withBg(html, motif, seed) {
+    if (!html) return html;
+    const bg = `<div class="pg-bg">${pageArt({ focal: [50, 48] }, seed, motif)}</div>`;
+    return html.replace(/<section class="pn ([^"]*)"([^>]*)>/, (_, cls, rest) => `<section class="pn ${cls} has-bg" style="${paletteFor(motif, seed + 1)}"${rest}>${bg}`);
   }
 
   function panelHtml(b, i, c) {
     const seed = c * 13 + i;
-    if (b.kind === 'event') return { rank: rankPanel, vs: vsPanel, gu: guPanel, dead: deadPanel, faces: facesPanel }[b.lay](b, seed);
+    if (b.kind === 'event') return withBg({ rank: rankPanel, vs: vsPanel, gu: guPanel, dead: deadPanel, faces: facesPanel }[b.lay](b, seed), EVENT_ART[b.lay], seed);
     const pal = paletteFor(b.shot, seed);
     if (b.lay === 'shout') {
       return `<section class="pn pn-page is-shout" data-ax=".5" data-shot="${b.shot}" style="${pal}">
@@ -279,7 +290,7 @@
     const pos = i % 2 ? 'is-top' : 'is-bot';
     const box = `<div class="nb pg-cap ${pos}${b.kind === 'wiki' ? ' is-long' : ''}${b.kind === 'key' ? ' is-key' : ''}">${b.k ? `<p class="nb-k">${kick(b.k)}</p>` : ''}<p class="nb-t">${words(b.t)}</p></div>`;
     return `<section class="pn pn-page" data-ax=".5" data-shot="${b.shot}" style="${pal}">
-      ${pageArt(b, seed, b.shot)}
+      ${pageArt(b, seed, b.shot)}${i === 1 ? '<p class="pg-hint" aria-hidden="true">Tap to wake<br>drag to turn</p>' : ''}
       ${box}
     </section>`;
   }
@@ -288,10 +299,11 @@
     const vol = volumeOf(c), arc = arcOf(c), sc = sceneOf(c);
     const H = first ? 'h1' : 'h2';
     const volOpen = c === vol.from;
-    return `${volOpen ? `<section class="pn pn-vol" data-ax=".5" data-shot="${vol.motif}">
+    const volHtml = volOpen ? withBg(`<section class="pn pn-vol" data-ax=".5" data-shot="${vol.motif}">
         <div class="pn-in"><div class="pn-tilt">
           <p class="vol-k">Volume</p><p class="vol-n x3d">${roman(vol.n)}</p><p class="vol-t">${esc(vol.title)}</p><p class="vol-h">${esc(vol.han || '')}</p>
-        </div></div></section>` : ''}
+        </div></div></section>`, vol.motif, c * 7) : '';
+    return `${volHtml}
       <section class="pn pn-page pn-splash" data-ax=".5" data-shot="${sc.motif}" style="${paletteFor(sc.motif, c)}">
         ${pageArt({ focal: [50, 44] }, c, sc.motif)}
         <p class="splash-num x3d" aria-hidden="true">${c}</p>
@@ -365,10 +377,10 @@
     return `<article class="ep${first ? ' is-first' : ''}" data-n="${c}" aria-label="Chapter ${c}">
       <svg class="ep-pour" aria-hidden="true"><path class="pour-ink" pathLength="1"/><path class="pour-fill" pathLength="1"/><path class="pour-shine" pathLength="1"/><circle class="pour-drop" r="9"/></svg>
       ${splashHtml(c, first)}
-      ${rbAt < 0 && isRb ? rebirthHtml(c) : ''}
-      ${c === arcOf(c).from ? arcHtml2(c) : ''}
-      ${beats.map((b, i) => panelHtml(b, i + 1, c) + (i === rbAt ? rebirthHtml(c) : '')).join('')}
-      ${endHtml(c)}
+      ${rbAt < 0 && isRb ? withBg(rebirthHtml(c), 'reverse', c) : ''}
+      ${c === arcOf(c).from ? withBg(arcHtml2(c), arcOf(c).motif || sceneOf(c).motif, c * 3) : ''}
+      ${beats.map((b, i) => panelHtml(b, i + 1, c) + (i === rbAt ? withBg(rebirthHtml(c), 'reverse', c) : '')).join('')}
+      ${withBg(endHtml(c), 'wine', c * 5)}
     </article>`;
   }
 
@@ -734,6 +746,7 @@
     const svg = p && p.querySelector('.ri-motif');
     if (!svg) return;
     svg.classList.remove('is-act'); void svg.getBoundingClientRect(); svg.classList.add('is-act');
+    document.body.classList.add('has-woken');
     clearTimeout(wake.t); wake.t = setTimeout(() => svg.classList.remove('is-act'), 1400);
     fx.burst(x, y, 60);
     SND.gong();
