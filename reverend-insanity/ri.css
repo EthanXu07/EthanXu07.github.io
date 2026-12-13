@@ -1153,3 +1153,71 @@ body.is-rebirth .rb-veil { display: block; }
 }
 @media (prefers-reduced-motion: reduce) { .gj-slot { transform: none; opacity: 1; } .jar-wave { animation: none; } }
 .gu-hint a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+
+/* ================================================================ full-screen manhwa pages (session 16)
+   Every illustration fills the screen: .pn-page is one viewport tall, a painted sky (.pg-sky: a two-colour gradient
+   with a glow behind the focal point), the engraving scaled to cover the frame in the page's own palette (set inline:
+   --pg-a/--pg-b/--pg-g sky, --paper/--ink/--accent for the art), halftone dots and a vignette (.pg-tone), then a caption
+   box or a giant shout. Pages butt together with a thin ink gutter, like panels on a long strip. */
+.ep-pour { visibility: hidden; }   /* the stream would run under opaque pages; the glass still fills from --pour */
+.pn-page { position: relative; height: 100svh; min-height: 520px; overflow: hidden; isolation: isolate; color: var(--ink);
+  border-top: 6px solid #0c0a10; border-bottom: 6px solid #0c0a10; background: var(--pg-b); }
+.pn-page + .pn-page { border-top: 0; }
+.pg-sky { position: absolute; inset: -12% 0; z-index: 0;
+  background: radial-gradient(circle at var(--gx, 50%) var(--gy, 35%), color-mix(in srgb, var(--pg-g) 95%, transparent) 0, color-mix(in srgb, var(--pg-g) 45%, transparent) 16%, transparent 46%),
+              linear-gradient(var(--ang, 170deg), var(--pg-a), var(--pg-b));
+  transform: translate3d(0, calc((.5 - var(--v, .5)) * 10vh), 0); }
+.pg-art { position: absolute; z-index: 2; left: 50%; top: 50%; width: max(88vw, 118svh); aspect-ratio: 1; pointer-events: none;
+  translate: calc(-50% - (var(--fx, 50) - 50) * 1%) calc(-50% - (var(--fy, 50) - 50) * .6%);
+  transform: translate3d(calc(var(--px, 0) * -14px), calc((.5 - var(--v, .5)) * 14vh), 0) scale(calc(1.1 - var(--d, 1) * .1 + var(--x, 0) * .06)); }
+.pg-art .ri-motif { position: relative; width: 100%; height: 100%; overflow: visible; transform: perspective(1600px) rotateY(var(--spin, 0deg)); }
+/* a soft pool of shade under the art; a blurred drop-shadow on the SVG itself halves the frame rate (measured) */
+.pg-art::before { content: ""; position: absolute; inset: 14% 10% 4%; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--ink) 38%, transparent), transparent); translate: 0 6%; }
+.is-wt .pn-page [fill^="url(#g"] { display: inline; }   /* glows back on: the pages are painted, not flat */
+.pg-speed { position: absolute; z-index: 1; left: 50%; top: 50%; width: max(150vw, 150svh); height: max(150vw, 150svh); translate: -50% -50%;
+  transform: rotate(calc(var(--v, .5) * 24deg)) scale(calc(.75 + var(--t, 0) * .35)); opacity: calc(var(--d, 0) * .42); pointer-events: none; }
+.pg-speed path { fill: var(--pg-g); }
+.pg-tone { position: absolute; inset: 0; z-index: 3; pointer-events: none;
+  background: radial-gradient(ellipse at 50% 45%, transparent 55%, color-mix(in srgb, var(--pg-b) 70%, #000) 130%),
+              radial-gradient(color-mix(in srgb, var(--ink) 22%, transparent) 1.1px, transparent 1.6px) 0 0 / 7px 7px;
+  -webkit-mask: linear-gradient(180deg, #000 0, transparent 26%, transparent 74%, #000 100%); mask: linear-gradient(180deg, #000 0, transparent 26%, transparent 74%, #000 100%); }
+.pn-page .pn-wake { z-index: 4; inset: 22% 26%; border-radius: 40%; }
+
+/* captions: square narration boxes, top-left or bottom-right, in white with the page's ink */
+.pn-page .pg-cap { position: absolute; z-index: 5; max-width: min(30rem, calc(100vw - 2.4rem)); background: #fffdf7; color: #111;
+  border: 3px solid #111; box-shadow: 9px 9px 0 color-mix(in srgb, var(--ink) 85%, #000);
+  transform: translate3d(0, calc((1 - min(var(--t, 0) * 2.2, 1)) * 34px + (.5 - var(--v, .5)) * -5vh), 0); }
+.pn-page .pg-cap.is-top { left: clamp(1rem, 6vw, 6rem); top: clamp(4.5rem, 12svh, 9rem); }
+.pn-page .pg-cap.is-bot { right: clamp(1rem, 6vw, 6rem); bottom: clamp(5.5rem, 13svh, 9rem); }
+.pn-page .pg-cap .nb-k { color: var(--pg-b); color: color-mix(in srgb, var(--pg-b) 80%, #000); }
+.pn-page .pg-cap .nb-t { font-size: clamp(1.2rem, 2vw, 1.75rem); }
+.pn-page .pg-cap:hover { box-shadow: 13px 13px 0 color-mix(in srgb, var(--ink) 85%, #000); }
+
+/* shouts: the line itself is the art, a sound effect across the page */
+.pg-sfx { position: absolute; z-index: 5; inset: 0; display: grid; place-content: center; justify-items: center; text-align: center; padding: 12svh 1rem; pointer-events: none; transform: rotate(var(--rot, 0deg)); }
+.pg-k { margin: 0 0 1rem; background: #111; color: #fff; font: 700 .66rem/1.4 var(--ui); letter-spacing: .2em; text-transform: uppercase; padding: .35rem .7rem; }
+.pg-shout { margin: 0; max-width: 14ch; font: 900 clamp(2.4rem, 8.4vw, 8rem)/.98 var(--display); letter-spacing: -.02em; color: var(--accent); text-wrap: balance; overflow-wrap: break-word;
+  -webkit-text-stroke: 3px var(--ink); paint-order: stroke fill;
+  text-shadow: 3px 3px 0 var(--ink), 6px 6px 0 var(--ink), 9px 9px 0 var(--ink), 12px 12px 0 var(--ink), 0 0 60px color-mix(in srgb, var(--pg-g) 70%, transparent); }
+.is-shout .pg-art { opacity: .55; }
+
+/* the splash is a page too: the numeral far back, the art, the title over the lower third */
+.pn-page.pn-splash { display: block; height: 100svh; min-height: 560px; padding: 0; }
+.pn-page.pn-splash .splash-num { z-index: 1; top: 4svh; translate: -50% 0; color: color-mix(in srgb, var(--pg-a) 55%, #fff); opacity: .9;
+  transform: translate3d(0, calc((.5 - var(--v, .5)) * 18vh), 0); }
+.pn-page.pn-splash .pg-art { width: max(76vw, 100svh); }
+.pn-page.pn-splash .ep-head { position: absolute; z-index: 5; left: 50%; bottom: clamp(4.5rem, 10svh, 8rem); width: min(94vw, 1080px); margin: 0; translate: -50% 0; transform: none; color: #fff; }
+.pn-page.pn-splash .ep-title { color: #fff; -webkit-text-stroke: 2px #111; paint-order: stroke fill; text-shadow: 4px 4px 0 #111, 0 6px 40px rgb(0 0 0 / .45); }
+.pn-page.pn-splash .ep-k, .pn-page.pn-splash .ep-k a { color: #fff; text-shadow: 0 1px 8px rgb(0 0 0 / .5); }
+.pn-page.pn-splash .pg-tone { -webkit-mask: linear-gradient(180deg, #000 0, transparent 22%, transparent 45%, #000 100%); mask: linear-gradient(180deg, #000 0, transparent 22%, transparent 45%, #000 100%); }
+
+@media (max-width: 860px) {
+  .pg-art { width: max(100vw, 96svh); }
+  .pn-page.pn-splash .pg-art { width: max(100vw, 80svh); }
+  .pn-page .pg-cap.is-top, .pn-page .pg-cap.is-bot { left: 1rem; right: 1rem; max-width: none; }
+  .pn-page .pg-cap.is-top { top: 4.2rem; }
+  .pn-page .pg-cap.is-bot { bottom: 5rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pg-sky, .pg-art, .pn-page .pg-cap, .pg-speed, .pn-page.pn-splash .splash-num { transform: none; }
+}

@@ -224,30 +224,64 @@
   }
   const wakeBtn = '<button type="button" class="pn-wake" data-wake aria-label="Wake the illustration (drag to turn it)" data-cursor="drag"></button>';
 
+  // ---------------------------------------------------------------- full-screen pages, colour-graded per scene
+  // Every illustration is a whole screen, like a manhwa page: a painted sky, the engraving filling the frame in that
+  // scene's colours, glows on, and the words in a caption box or as a giant sound-effect shout. Palettes are picked
+  // by motif (the mood of what is shown), two per motif, alternated by a per-page seed so a chapter never repeats one.
+  //            sky top    sky bottom  glow       paper      ink        accent
+  const PAL = {
+    ember:  ['#ff4a1c', '#6d0020', '#ffd84a', '#fff0d9', '#2a0610', '#ffd21f'],
+    storm:  ['#3b2bff', '#0a0430', '#7af6ff', '#eaf4ff', '#0b0a2a', '#7af6ff'],
+    night:  ['#24168a', '#5a0f78', '#ffe46e', '#f3ecff', '#140a33', '#ffe46e'],
+    tide:   ['#00c6d6', '#063f73', '#f6ff8f', '#e8fffb', '#04243a', '#ff6b6b'],
+    dawn:   ['#ff4fa3', '#ff9a2e', '#fff27a', '#fff5ec', '#3a0b2e', '#fff27a'],
+    jade:   ['#00c27f', '#06463d', '#dcff5a', '#effff3', '#062a22', '#dcff5a'],
+    gold:   ['#ffbe0b', '#e0382a', '#fff8c8', '#fffaf0', '#3b1600', '#fffbe6'],
+    orchid: ['#9b2cf0', '#ff2e86', '#ffd6ff', '#fff0fb', '#26062e', '#ffe14d'],
+    frost:  ['#5fc4ff', '#1d3fbf', '#ffffff', '#f4fbff', '#0b2340', '#ff3b5c'],
+  };
+  const MOOD = {
+    fire: ['ember', 'gold'], blood: ['ember', 'orchid'], demon: ['ember', 'night'], skull: ['ember', 'night'], blade: ['ember', 'storm'],
+    lightning: ['storm', 'orchid'], dragon: ['storm', 'jade'], heaven: ['gold', 'storm'], swarm: ['jade', 'ember'],
+    moon: ['night', 'frost'], stars: ['night', 'storm'], eye: ['orchid', 'night'], mask: ['night', 'orchid'], door: ['night', 'gold'],
+    river: ['tide', 'dawn'], raft: ['tide', 'dawn'], reverse: ['tide', 'storm'], toad: ['tide', 'jade'],
+    mountain: ['dawn', 'frost'], snow: ['frost', 'night'], crane: ['dawn', 'tide'], lotus: ['dawn', 'tide'], sun: ['gold', 'dawn'], wine: ['dawn', 'gold'],
+    figure: ['dawn', 'night'], wolf: ['frost', 'night'], tree: ['jade', 'dawn'], worm: ['jade', 'orchid'], formation: ['jade', 'storm'], cicada: ['jade', 'gold'],
+    coins: ['gold', 'jade'], throne: ['gold', 'orchid'], banner: ['ember', 'gold'], regions: ['gold', 'tide'], chess: ['frost', 'gold'],
+    threads: ['orchid', 'dawn'], hand: ['orchid', 'ember'], scroll: ['gold', 'orchid'],
+  };
+  function paletteFor(motif, seed) {
+    const ms = MOOD[motif] || ['dawn', 'orchid'];
+    const [a, b, g, paper, ink, accent] = PAL[ms[seed % 2]];
+    return `--pg-a:${a};--pg-b:${b};--pg-g:${g};--paper:${paper};--ink:${ink};--accent:${accent}`;
+  }
+  function pageArt(b, seed, motif) {
+    const R = rng(seed * 101 + 5);
+    const [fx, fy] = b.focal || [50, 46];
+    const ang = Math.round(150 + R() * 60);
+    return `<div class="pg-sky" style="--ang:${ang}deg;--gx:${fx}%;--gy:${Math.max(20, fy - 14)}%" aria-hidden="true"></div>
+      ${VIOLENT.has(motif) || b.lay === 'shout' ? speed(seed, 'pg-speed') : ''}
+      <div class="pg-art" style="--fx:${fx};--fy:${fy}">${art(motif, seed)}</div>
+      <div class="pg-tone" aria-hidden="true"></div>${wakeBtn}`;
+  }
+
   function panelHtml(b, i, c) {
     const seed = c * 13 + i;
     if (b.kind === 'event') return { rank: rankPanel, vs: vsPanel, gu: guPanel, dead: deadPanel, faces: facesPanel }[b.lay](b, seed);
-    const violent = VIOLENT.has(b.shot);
-    const box = `<div class="nb${b.kind === 'wiki' ? ' is-long' : ''}${b.kind === 'key' ? ' is-key' : ''}">${b.k ? `<p class="nb-k">${kick(b.k)}</p>` : ''}<p class="nb-t">${words(b.t)}</p></div>`;
+    const pal = paletteFor(b.shot, seed);
     if (b.lay === 'shout') {
-      return `<section class="pn pn-shout" data-ax=".5" data-shot="${b.shot}">
-        <div class="pn-in"><div class="pn-tilt">${speed(seed)}
-          ${b.k ? `<p class="nb-k shout-k">${kick(b.k)}</p>` : ''}<p class="shout-t">${words(b.t)}</p>
-        </div></div></section>`;
+      return `<section class="pn pn-page is-shout" data-ax=".5" data-shot="${b.shot}" style="${pal}">
+        ${pageArt(b, seed, b.shot)}
+        <div class="pg-sfx" style="--rot:${(b.tilt || 0).toFixed(2)}deg">${b.k ? `<p class="pg-k">${kick(b.k)}</p>` : ''}<p class="pg-shout">${words(b.t)}</p></div>
+      </section>`;
     }
-    if (b.lay === 'frame') {
-      return `<section class="pn pn-frame" data-ax="${i % 2 ? '.62' : '.38'}" data-shot="${b.shot}" style="--rot:${b.tilt.toFixed(2)}deg">
-        <div class="pn-in"><div class="pn-tilt">
-          <div class="fr"><div class="fr-art" style="--fx:${b.focal[0]}%;--fy:${b.focal[1]}%">${violent ? speed(seed, 'in-frame') : ''}${art(b.shot, seed)}</div>${wakeBtn}</div>
-          ${box}
-        </div></div></section>`;
-    }
-    return `<section class="pn pn-bleed is-${b.side}" data-ax="${b.side === 'L' ? '.3' : '.7'}" data-shot="${b.shot}">
-      <div class="pn-in"><div class="pn-tilt">
-        <div class="pn-plate" aria-hidden="true"></div>${violent ? speed(seed, 'behind') : ''}
-        <div class="pn-art">${art(b.shot, seed)}${wakeBtn}</div>
-        ${box}
-      </div></div></section>`;
+    // captions alternate top-left / bottom-right like narration boxes on a long-strip page
+    const pos = i % 2 ? 'is-top' : 'is-bot';
+    const box = `<div class="nb pg-cap ${pos}${b.kind === 'wiki' ? ' is-long' : ''}${b.kind === 'key' ? ' is-key' : ''}">${b.k ? `<p class="nb-k">${kick(b.k)}</p>` : ''}<p class="nb-t">${words(b.t)}</p></div>`;
+    return `<section class="pn pn-page" data-ax=".5" data-shot="${b.shot}" style="${pal}">
+      ${pageArt(b, seed, b.shot)}
+      ${box}
+    </section>`;
   }
 
   function splashHtml(c, first) {
@@ -258,17 +292,15 @@
         <div class="pn-in"><div class="pn-tilt">
           <p class="vol-k">Volume</p><p class="vol-n x3d">${roman(vol.n)}</p><p class="vol-t">${esc(vol.title)}</p><p class="vol-h">${esc(vol.han || '')}</p>
         </div></div></section>` : ''}
-      <section class="pn pn-splash" data-ax=".5" data-shot="${sc.motif}">
-        <div class="pn-in"><div class="pn-tilt">
-          <p class="splash-num x3d" aria-hidden="true">${c}</p>
-          <div class="pn-plate" aria-hidden="true"></div>
-          <div class="pn-art">${art(sc.motif, c)}${wakeBtn}</div>
-          <header class="ep-head">
-            <p class="ep-k"><a href="/reverend-insanity/#vol-${vol.n}">Vol. ${roman(vol.n)} · ${esc(vol.short)}</a><span>Chapter ${c} of ${TOTAL}</span></p>
-            <${H} class="ep-title">${words(T[c - 1])}</${H}>
-            <p class="ep-seal"><span class="cv-seal">第${hanNum(c)}章</span>${c === arc.from ? `<b>New arc · ${esc(arc.name)}</b>` : `<i>${esc(arc.name)}</i>`}</p>
-          </header>
-        </div></div></section>`;
+      <section class="pn pn-page pn-splash" data-ax=".5" data-shot="${sc.motif}" style="${paletteFor(sc.motif, c)}">
+        ${pageArt({ focal: [50, 44] }, c, sc.motif)}
+        <p class="splash-num x3d" aria-hidden="true">${c}</p>
+        <header class="ep-head">
+          <p class="ep-k"><a href="/reverend-insanity/#vol-${vol.n}">Vol. ${roman(vol.n)} · ${esc(vol.short)}</a><span>Chapter ${c} of ${TOTAL}</span></p>
+          <${H} class="ep-title">${words(T[c - 1])}</${H}>
+          <p class="ep-seal"><span class="cv-seal">第${hanNum(c)}章</span>${c === arc.from ? `<b>New arc · ${esc(arc.name)}</b>` : `<i>${esc(arc.name)}</i>`}</p>
+        </header>
+      </section>`;
   }
 
   // the first chapter of an arc: a title card with the arc's synopsis and its cast dealt like a hand of cards
